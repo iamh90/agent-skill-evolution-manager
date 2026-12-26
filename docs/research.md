@@ -1,0 +1,14 @@
+# 设计参考
+
+这些项目提供设计思路。运行时使用 Python 标准库和独立的 Git 进程，安装包不分发下列项目的程序或模型。
+
+| 项目 | 在这里怎样应用 |
+|---|---|
+| [Skillshare](https://github.com/runkids/skillshare) | 同步前核对本地改动，避免多个写入者覆盖同一份技能。 |
+| [SkillOpt](https://github.com/microsoft/SkillOpt) | 集中归纳证据，分开维护学习数据与独立保留用例。 |
+| [Lamarck](https://github.com/newdee/lamarck-skill) | 每个技能实例分别授权学习、升级和发布。 |
+| [SkillCompass](https://github.com/Evol-ai/SkillCompass) | 分开审阅正文合并、个人经验和冲突区域。 |
+| [Darwin](https://github.com/alchaincyf/darwin-skill) | 对照变更前后的效果，用可复算的测试辅助人工判断。 |
+| [Skill Evolution Manager](https://github.com/galaxygx1983/skill-evolution-manager) | 将结构化经验与作者正文分开保存，使个人优化能够重新生成。 |
+
+各项目的代码、许可和维护情况以其各自仓库为准。

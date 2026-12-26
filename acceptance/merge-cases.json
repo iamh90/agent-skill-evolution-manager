@@ -1,0 +1,160 @@
+[
+  {
+    "id": "01-upstream-only",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "upstream": "# Demo\nterm=new\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=new\n\n## Output\nformat=text\n\n## Style\ntone=draft\n"
+    }
+  },
+  {
+    "id": "02-local-only",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n"
+    }
+  },
+  {
+    "id": "03-disjoint-v1-v2",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": "# Demo\nterm=new\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=new\n\n## Output\nformat=text\n\n## Style\ntone=polite\n"
+    }
+  },
+  {
+    "id": "04-disjoint-v2-v3",
+    "base": "# Demo\nterm=new\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=new\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": "# Demo\nterm=latest\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=latest\n\n## Output\nformat=text\n\n## Style\ntone=polite\n"
+    }
+  },
+  {
+    "id": "05-same-edit",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n"
+    }
+  },
+  {
+    "id": "06-same-line",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=casual\n",
+    "rules": [],
+    "expected": {
+      "status": "conflict",
+      "merged": null
+    }
+  },
+  {
+    "id": "07-delete-edit",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": null,
+    "rules": [],
+    "expected": {
+      "status": "conflict",
+      "merged": null
+    }
+  },
+  {
+    "id": "08-add-add",
+    "base": null,
+    "local": "red\n",
+    "upstream": "green\n",
+    "rules": [],
+    "expected": {
+      "status": "conflict",
+      "merged": null
+    }
+  },
+  {
+    "id": "09-new-local-file",
+    "base": null,
+    "local": "memo\n",
+    "upstream": null,
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "memo\n"
+    }
+  },
+  {
+    "id": "10-delete-unchanged",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "upstream": null,
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": null
+    }
+  },
+  {
+    "id": "11-empty-not-missing",
+    "base": null,
+    "local": null,
+    "upstream": "",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": ""
+    }
+  },
+  {
+    "id": "12-semantic-conflict",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=polite\n",
+    "upstream": "# Demo\nterm=new\nround=down\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "rules": [
+      "round=up"
+    ],
+    "expected": {
+      "status": "semantic_conflict",
+      "merged": null
+    }
+  },
+  {
+    "id": "13-same-rule",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "upstream": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\nround=up\n",
+    "rules": [
+      "round=up"
+    ],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\nround=up\n"
+    }
+  },
+  {
+    "id": "14-utf8",
+    "base": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "local": "# Demo\nterm=old\n\n## Output\nformat=text\n\n## Style\ntone=敬语\n",
+    "upstream": "# Demo\nterm=서울\n\n## Output\nformat=text\n\n## Style\ntone=draft\n",
+    "rules": [],
+    "expected": {
+      "status": "clean",
+      "merged": "# Demo\nterm=서울\n\n## Output\nformat=text\n\n## Style\ntone=敬语\n"
+    }
+  }
+]

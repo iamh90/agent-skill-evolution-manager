@@ -1,0 +1,220 @@
+<h1 align="center">Skill 自进化管理器</h1>
+
+<p align="center">在 Windows 上更新多个 Skill，保留你的修改。发现冲突时，单独回滚受影响的技能。</p>
+
+<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
+
+<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">下载 v0.2.0</a></p>
+
+## 先试一次离线更新
+
+在程序目录用 PowerShell 7 运行下面的命令。需要 Python 3.12 和 Git，无须安装第三方 Python 包。演示只用虚构技能，结果保存在当前目录的 demo-output 下。
+
+~~~powershell
+pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
+~~~
+
+终端会显示一条结果。
+
+> 报价向下取整被拦截，韩语翻译独立更新成功
+
+报价技能已经连续合并两次作者更新，个人规则都保留下来了。下一次更新把同一笔报价从 11,000 改为 10,900。回归测试发现差异并拦截更新，翻译技能照常升级。演示随后回滚报价，终端中的前后摘要应当相同。输出的 HTML 报告可离线查看，保留了回滚前的冲突现场。
+
+启动脚本优先查找 `SKILLEVO_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
+
+解压和演示不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/skill-evolution-manager/SKILL.md)。
+
+[版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
+
+## 管理自己的技能
+
+以下命令是独立操作示例。先在 PowerShell 7 把变量替换为已核实的实际值。 `$data` 是持久资料库，必须与受管技能同卷，且在技能扫描范围外。 `$folder` 是独占可写的技能目录。 `$source` 是可信本地 Git 仓库，`$commit` 是原始安装时的完整提交号。 `$id` 、 `$rule` 、 `$proposal` 和 `$digest` 使用对应预览返回的完整编号或摘要。
+
+同一个仓库可放多个技能。仅其他目录有改动时，当前技能不会提示升级或新增发布记录。个人经验仍按实例独立处理。
+
+### 第一次保存原件
+
+~~~powershell
+.\skillevo.ps1 scan $folder --home $data
+.\skillevo.ps1 adopt $folder --source $source --ref $commit --home $data
+.\skillevo.ps1 adopt $folder --source $source --ref $commit --home $data --digest $digest --apply
+.\skillevo.ps1 review $id --home $data
+~~~
+
+- 看清安装位置、来源、已有差异和唯一写入者后再接管。无法独占的目录只扫描。插件缓存、系统目录和管理器本身受保护。
+- 找不到原始提交时同时省略 `--source` 和 `--ref` 。此时只保存本地基线，禁止升级。之后用 `bind-source $id $source $commit` 核实原提交，不能用作者最新版代替。子目录用 `--sub` 指定。公开 GitHub 源另需 `--network` ，该许可随实例保存。
+- 项目专用副本加 `--project` 和完整项目目录。共用安装不指定项目。按安装位置和项目识别同名实例。一个项目的私有规则不能直接写进共用目录。
+- 写操作默认预览，核对后把 `--apply` 加在同一命令后。要求审核摘要的操作还须加当前的 `--digest $digest` 。预览中的候选编号以正式落库后的返回值为准。演示、报告会按请求写出独立 HTML。 `--json` 提供完整字段，`--help` 查看参数。
+
+### 学习和升级分开管理
+
+| 选择 | 管理器会做什么 |
+|---|---|
+| 学习 off / observe | 关闭或仅观察。观察只保留最小标记，不补学观察期间的内容。 |
+| 学习 suggest / review | 生成建议，或在运行处理命令时生成并验证候选。审阅后批准、发布。 |
+| 学习 auto | 只有对应实例获准且通过全部门槛，才会自动采用低风险规则。 |
+| 升级 off / notify / review / auto | 分别为关闭、只通知、生成待审候选和符合条件时自动采用。没有可靠来源时只能关闭。 |
+
+~~~powershell
+.\skillevo.ps1 policy $id --learn review --update notify --home $data
+.\skillevo.ps1 group save $groupName --members $id $secondId --home $data
+.\skillevo.ps1 group list --home $data
+.\skillevo.ps1 policy --group $groupName --learn review --update notify --home $data
+.\skillevo.ps1 check --group $groupName --home $data
+.\skillevo.ps1 sync --group $groupName --home $data
+~~~
+
+分组只保存列明的成员。保存、移除分组和按组调整策略时使用当前预览摘要确认。 `group remove $groupName` 只移除清单。单次批量调整策略也可直接传逗号分隔的编号。分组不共享经验。多项规则需要明确的目标和逐项审阅。命令里使用 `--all` 之前先核实整个资料库。
+
+#### 怎样设置证据门槛
+
+用 `policy $id` 查看当前策略和各项门槛。按需设置一项或多项，例如 `policy $id --corrections 3 --successes 4 --review-days 60` 。分组设置须先预览并用当前摘要确认，成员不会互相复制规则。共享规则要同时满足各目标的证据门槛。门槛变化会让旧候选及审批失效，已发布版本保持不变。
+
+| 参数 | 默认值 | 影响 |
+|---|---|---|
+| --corrections | 3 | 同一倾向有认可或验证依据的独立任务数 |
+| --successes | 3 | 几次独立成功可形成效果线索 |
+| --failures | 2 | 几次独立失败后提高同一建议的优先级 |
+| --recoveries | 1 | 几个有失败和恢复两种证据的任务可形成效果线索 |
+| --review-days | 90 | 多少天后在复核中提示检查时效，最长 3650 天 |
+| --min-holdout | 5 | 自动采用所需的独立行为组数，最低 5 组 |
+
+次数为 1 至 1000 的整数。成功和恢复只生成线索，不能证明个人偏好。保留集阈值上限为 1000。调整门槛不会自行启用采集、升级或自动采用。
+
+### 按开发强度整理
+
+把已经确认的同一倾向放在一起计数。同一任务反复改十次、开分支或重放只贡献一次。单技能默认 3 个独立任务。同领域共享需至少 5 个独立任务、2 个不同名称且能力匹配的技能，同名副本不凑数。个人设置中较高的门槛仍有效。
+
+| 使用时机 | 会发生什么 |
+|---|---|
+| 录入反馈 | 先核对阶段、意图、作用范围和执行者。单页调整、试用、随口评价、只选一稿等不进入学习。没有认可或有效性依据的普通纠正只作线索，不生成可用规则。 |
+| 达到门槛 | 通过 `feedback` 或 `collaborate` 提交获准的有效反馈时，只整理相同主题。明确要求记住时可用 `--remember` 或“记住这次修复：匿名结论”，及时记录并进入待审，不能自动发布。仅本次要求优先。 |
+| 日常 | `cadence` 查看上次整理和本月复核。 `organize` 按当前日期和积累量预览，带 `--apply` 只整理资料库，不更新目录。一次性处理命令 `worker --apply` 还会消费队列、按策略同步并生成报告。繁忙时保存已提交线索，到下轮再核对。 |
+| 每周 | 当地周一开始新周。首次运行集中归纳。周内重跑只核对新增主题，积累达标可提前整理。每周报告由处理命令另外生成，证据不足时整周可以没有变化。 |
+| 每月 | 当月首次运行处理命令检查重复、冲突、偏好更正和过时依据。仅列待核项，原有偏好顺序保留。 |
+
+所有自动操作都依赖已获授权的入口。未启用定时任务时，跨日、跨周和跨月工作在下一次手动运行相应命令时处理。历史版本中缺少归属依据的线索不自动补学。已有生效版本和原有单独设置保留。关闭或改为仅观察后再开启，旧的待学证据不能凑数。单独处理队列仍只做入库。手动用 `learn` 全量归纳时也受相同门槛约束， `learn --pending` 可复查待审项。
+
+### 多技能协作
+
+先按步骤判断谁实际执行、反馈针对什么，再判断方法适用对象。扫描到的名称与说明只提供能力建议。可为每个实例设置多个领域、能力、场景的组合。领域不限定为设计或开发。用 `profile` 查看建议，核实后逐个预览并确认。以下命令以程序目录为起点。将变量替换为对应实例编号和资料库路径。写入命令须另加 `--apply` ，标有摘要的动作还须带本次预览返回的 `--digest` 。
+
+~~~powershell
+$area = @{domain='设计';ability='动效';scene='交互'}
+$profile = @{areas=@($area);share=$true} | ConvertTo-Json -Depth 5 -Compress
+.\skillevo.ps1 profile $id --home $data
+$profile | .\skillevo.ps1 profile $id --set --home $data
+~~~
+
+授权后再提交匿名摘要。下例是三个技能共同参与、只对动效提出反馈的情形。实际操作时按事实填写，缺少证据不能填“执行”或“用户认可”。同一个原始任务复用同一个匿名编号。
+
+~~~powershell
+$inputData = @{
+    task=$origin
+    steps=@(
+        @{id=$layoutId;step='布局';role='主';proof='执行'}
+        @{id=$visualId;step='视觉';role='主';proof='执行'}
+        @{id=$id;step='动效';role='辅';proof='执行'}
+    )
+    step='动效'
+    scope='domain'
+    area=$area
+    generalizable=$true
+    cause='缺失'
+    stage='用户认可'
+    text='过渡结束后复核点击区域'
+} | ConvertTo-Json -Depth 5 -Compress
+$inputData | .\skillevo.ps1 collaborate --home $data
+.\skillevo.ps1 sharing $secondId --home $data
+.\skillevo.ps1 sharing $secondId --method $method --action enable --home $data
+.\skillevo.ps1 lookup $secondId 交互 --home $data
+~~~
+
+- 只提到名字、读取说明、同名未区分、分工不清时先待核。同一步有多个执行者，需能确定唯一主责，或用 `actor` 指明有实际执行记录的目标。只批评动效时不改布局与视觉。
+- `scope` 默认 `skill` 。 `turn` 只用于当前任务。 `project` 还需同项目， `domain` 需同领域， `global` 只跨领域复用相同能力和场景。后三项需要明确核实 `generalizable` 和对应授权。项目私有信息、专属风格、授权约束不得泛化。普通个人偏好不勾选共享。
+- `sharing` 只列可核对的共享条目。新加入的同类技能确认能力和共享授权后也能发现。每个目标要单独预览和批准 `enable` 。会检查当前文件、权威依据、冲突、正反场景及启用的用例。没有行为用例时仅能说明结构与作用范围核验通过。单条经验只维护一份，通过 `lookup` 取用，不复制进各个技能正文。未调用查询的宿主不会自动收到它。
+- `pause` 暂停一处， `rollback` 切回该处上个引用状态， `withdraw` 撤回该处且不能靠回滚恢复。 `revoke` 需从原始贡献实例预览并核对全部影响后整体撤回。重装或更换设备恢复时重新核对实例、学习权限和共享授权。
+- 识别结合已提供的阶段、范围、职责、中文和英文常见限定语。复杂省略、反语及不同措辞的含义仍要结合当时任务核对。请先提炼匿名摘要，不粘贴对话原文。
+
+### 从反馈走到发布
+
+~~~powershell
+.\skillevo.ps1 feedback $id --kind correction --origin $origin --cause 缺失 --stage 用户认可 --home $data
+.\skillevo.ps1 learn --pending --home $data
+.\skillevo.ps1 rules list --instance $id --home $data
+.\skillevo.ps1 rules select $rule --home $data
+.\skillevo.ps1 check $id --home $data
+.\skillevo.ps1 sync $id --home $data
+.\skillevo.ps1 diff $proposal --home $data
+.\skillevo.ps1 test $proposal --home $data
+.\skillevo.ps1 approve $proposal --digest $digest --home $data
+.\skillevo.ps1 deploy $proposal --home $data
+.\skillevo.ps1 report --html --home $data
+~~~
+
+输入已脱敏的单行反馈。重试、复述或分支共用同一个原始编号。只有确实缺失且得到用户认可的纠正才填写上述归因和阶段。执行错误、规则冲突和环境故障分开处理。试用、讨论或重复成功不能单独确立长期偏好。反馈关联当时的版本，旧版线索和来源版本不明的记录须重新核实。已有经验原文只建索引，见 [经验的登记与更正](docs/经验治理.md)。
+
+`sync` 的预览不会创建持久候选。加 `--apply` 才会保存结果，仍不切换技能。批准与发布分开执行，批准需使用保存候选时的摘要。多个候选一起发布用逗号分隔。只要有一项失败，整组恢复或等待安全恢复。检查命令的单项冲突不会阻止其他技能继续检查。
+
+### 怎样验证一条规则
+
+用 `case $id` 从标准输入读取单个 JSON 对象。下例仅适用于同时定义了倍率、步长和取整方向的演示数据。
+
+~~~json
+{"family":"金额上界","split":"holdout","kind":"scale","key":"ratio","input":10100,"expected":11000}
+~~~
+
+支持 contains 包含、absent 排除、option 选项和 scale 金额。按任务族区分 train 训练集和 holdout 保留集。每条规则另查指定范围内与范围外的差异。普通句子只能检查文本和路由，不能推断模型理解了语义。自动采用至少需要 5 组独立行为保留用例、两轮连续通过、目标改进、无风险阻断，学习和升级权限须分别满足。
+
+`case $id --list` 核对现有用例。 `--retire $caseId` 停用，`--restore $caseId` 恢复。两者都须附 `--reason` 和当前预览摘要，保留原记录。改动后重新审阅，不能为通过回归随意弱化验收。冲突时先看 `sync` 返回的规则编号、失败用例与可计算的模拟差异。 `review $id` 只保留冲突关联编号，避免再次抄录用例内容。
+
+## 撤回、重装与恢复
+
+| 遇到的情况 | 操作与影响 |
+|---|---|
+| 只想让一个技能停止使用某条规则 | 用 `rules pause $rule --instance $id --reason $reason` 。恢复用 resume。核对摘要后确认，其他绑定不变。 |
+| 错误提议或整条撤回 | `rules reject $rule` 驳回待审建议。 `rules revoke $rule` 撤回所有目标上的已选规则。随后逐项同步、验证、批准和发布，才能移除运行文件里的旧内容。 |
+| 希望回到某个可用版本 | 先查 history，再用 rollback 预览。回滚创建新记录，排除已失效的规则。撤回和遗忘优先，其他实例不跟着回滚。 |
+| 外部修改或重装 | 先用 `reconcile $id inspect` 查现场。import 吸收可无损分离的正文修改。rebuild 接受完全匹配的原始基准或个人正文，upstream 核对同源完整新版。后两项保留原版本和重装现场，重建待审阅候选。受管块被手改时先保留副本。 |
+| 原来源或项目搬迁 | 原 Git 仓库换址使用 `bind-source $id $source $commit --relocate` ，只认相同提交及完整内容。项目迁移须在原目录已不在时给 rebind 加上 `--project` 和新项目绝对路径，保持项目内的相对位置不变。 |
+| 运行被打断 | `recover` 先看未完成事务。已知现场可按日志恢复，状态不明时保留现状，等待核对。 |
+
+~~~powershell
+.\skillevo.ps1 history $id --home $data
+.\skillevo.ps1 rollback $id --to $release --home $data
+.\skillevo.ps1 reconcile $id inspect --home $data
+.\skillevo.ps1 recover --home $data
+.\skillevo.ps1 export $zip --home $data
+.\skillevo.ps1 import $zip --home $newData --current $data
+.\skillevo.ps1 extract $id $release $emptyPath --home $newData
+.\skillevo.ps1 rebind $id $emptyPath --home $newData
+~~~
+
+### 导出前先核对排队反馈
+
+`queue` 只查看待处理反馈、过期标记和异常文件的数量。`queue --apply` 仅按当前许可处理队列，不归纳、联网、更新或发布。超过 48 小时的普通标记会清理，明确纠正保留证据，达到建议门槛后作为待核对的历史线索。若在此期间停用采集、撤回或要求遗忘，不会重新补录。异常文件单独隔离。导出及对照原库恢复时，未处理的明确反馈或异常队列会阻止操作。处理后重新预览。手工反馈直接记入资料库，无须经过队列。
+
+1. 导出到未使用的新文件名。单独保管本次输出的治理摘要 epoch，每次增加反馈、修订经验、撤回、变更用例、分组或门槛后重新导出。压缩包内的规则和用例清单可直接查看。不要手改清单或上传私人资料库、快照和导出包。
+2. 导入只接受可信备份和不存在的目标目录。优先用 `--current` 对照原资料库。原库不在时用另行保管的最新 `--epoch` 。初次交付包的旧摘要没有绑定资料库身份，需要在原库仍可用时核验或重新导出。无法仅靠旧包判断后续撤回。
+3. 导入、提取和重绑均先预览再按对应摘要执行。目标目录在提取前须不存在。旧快照含撤回或暂停项时，给 extract 和 rebind 同时选择 `--filtered` ，逐一核对排除项。每个实例核对后才能解除恢复隔离，默认只观察并关闭升级，原来已解除管理的实例继续关闭。
+4. 程序升级后请为未发布的旧候选重新执行 sync、test 和 approve。原资料、原审批历史和已发布版本保留。本版不自动清理历史版本，请留意资料库所在卷的可用空间。
+
+## 需要时再启用的功能
+
+- `hooks plan` 、 `hooks install` 和 `hooks remove` 都要明确指定 `--codex-home` 和 `--home` 。增删使用对应预览摘要。宿主的信任由本人决定。单行匿名标记如“$demo 纠正：保留标题”仅表示普通纠正。“认可”“验证有效”和“记住”各按实际含义使用。有根任务编号时按根任务合并，没有时保守地按会话去重。隐式使用、重名歧义、未信任或无法确认时用手工反馈。运行时与程序目录变化后先核对原登记。
+- `worker --apply` 执行一次队列处理、更新检查和周期汇总。只有明确选择系统调度之后才会按当前用户在每天 19 点空闲时尝试运行。 `schedule enable` 和 `schedule disable` 分别先预览，再核对摘要。实机计划任务尚未启用验证。
+- `suggest` 只向本机 Ollama 发送经过筛选的单行匿名内容，默认模型预算为零，仅观察和关闭学习时不允许分析。按项目和日期设 `--calls` 与 `--bytes` ，单次连接等待用 `--timeout` 。本机服务可能具备远程能力，使用前需确认服务和所选模型已离线。建议不会自动写入规则。
+- 退出码 0 表示成功或无变化，2 为参数错误，3 需审阅，4 为冲突或漂移，5 为验证失败，6 为运行错误。批量命令逐项列出结果，并返回最高严重级别。详细输出和本机路径仅供本地核对。
+
+## 安装与退出
+
+希望另存程序时，选择一个不存在、末级名称为 skill-evolution-manager 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
+
+~~~powershell
+.\install.ps1 -Destination $program
+.\install.ps1 -Destination $program -Remove
+~~~
+
+更新管理器程序时保留独立资料库。先在旧版核对并停用已授权的任务和钩子，再确认队列已处理。使用新版只读核对原库，检查原件与回滚历史。程序可直接从新解压目录运行，也可先安装到另一个父目录下。旧版卸载请用原来随它安装的 install.ps1，避免混用不同版本的文件清单。原库有版本继承和撤回记录，需要先核对再迁移。不要把两个版本配置成同一个库的两个常驻写入者。
+
+退出前先对已启用的任务和钩子分别停用。 `uninstall --mode keep` 停止学习与升级并保留成品，restore 恢复到接管前版本，detach 解除跟踪并保留当前文件。三种模式都保留资料库和历史。正式退出管理须另加 `--home $data --apply` 。最后再移除程序。卸载只移除清单内经核对未变的程序文件，用户额外添加的资料保留。

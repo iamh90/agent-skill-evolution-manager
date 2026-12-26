@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+/demo-output/
+*.log
+*.sqlite3*
+*.zip
+/install.json
