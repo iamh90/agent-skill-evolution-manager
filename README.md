@@ -41,16 +41,13 @@
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
-<details>
-<summary>如何核对这次运行</summary>
-
-在终端里找到下面这行输出，再核对“之前”和“之后”的完整校验值。两者应当相同。每次运行产生的校验值可能不同。
+**预期结果**
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-打开 `demo-output/reports/` 下的 `demo-*.html` 查看回滚前的状态。报告中的“已更新”表示文件已写入，外部应用能否加载仍需验证。
+**核对回滚**　同一次运行中，“之前”和“之后”的完整校验值应当一致，表示总结技能已恢复到目标版本。不同次运行的值可能不同。
 
-</details>
+**查看报告**　打开 `demo-output/reports/` 下的 `demo-*.html` 查看回滚前的状态。“已更新”表示文件已写入，外部应用能否加载仍需验证。
 
 启动脚本优先查找 `ASEM_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 

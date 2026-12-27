@@ -41,16 +41,13 @@ To try it, extract `agent-skill-evolution-manager-v0.5.4.zip` and open PowerShel
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
-<details>
-<summary>How to verify your run</summary>
-
-Find this line in the terminal. The full checksums under **之前** (before) and **之后** (after rollback) should match. Values can differ between runs.
+**Expected result** The summary stays short and the calendar reminder updates independently. Look for this message in the Chinese terminal output.
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. In the report, **需核对** means the update is on hold for review. **已更新** means the file changed. Loading it in the host application still needs verification.
+**Verify the rollback** Compare the full checksums under **之前** (target version) and **之后** (restored version) in the same run. They should match. Values can differ between runs.
 
-</details>
+**Read the report** Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. **需核对** means the update is on hold for review. **已更新** means the file was written. You still need to check whether the host application can load it.
 
 The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
