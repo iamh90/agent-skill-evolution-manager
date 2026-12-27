@@ -182,33 +182,30 @@ def write_report(target,raw):
                 target=target.with_name(target.stem+'-'+uid()[:8]+'.html')
     raise Block('报告文件名被占用，请重试',6)
 
-MEETING_CSS="""
-.minutes{margin-bottom:36px;border-bottom:1px solid #bdcdcd}
-.minutes h2{font-size:1.55rem;line-height:1.4;margin:0 0 10px;text-wrap:balance}
-.minutes p{display:block;margin:6px 0 16px}
-.compare{display:grid;grid-template-columns:1fr 1fr;background:white;line-height:1.75}
-.compare>div{padding:20px 24px}
-.compare>div+div{background:#e1f2ec;color:#104e49}
-.compare h3{font-size:1.125rem;margin:0 0 10px}
-.compare dl{display:grid;grid-template-columns:6em 1fr;margin:0;row-gap:4px}
-.compare dd{margin:0;font-weight:bold}
-.minutes .updates{margin:15px 0 4px;color:#192f35}
-.minutes small{margin-bottom:14px}
-@media(max-width:700px){.compare{grid-template-columns:1fr}.compare>div{padding:14px}.minutes h2{font-size:1.3rem}}
+SUMMARY_CSS="""
+.summary{margin-bottom:32px;border-bottom:1px solid #bdcdcd}
+.summary h2{font-size:1.55rem;line-height:1.4;margin:0 0 18px;text-wrap:balance}
+.summary dl{margin:0;line-height:1.7;background:white}
+.summary dl div{display:grid;grid-template-columns:5.5em 1fr;gap:6px;padding:14px 20px}
+.summary dl div+div{background:#e1f2ec;color:#104e49}
+.summary dt{font-weight:bold}
+.summary dd{margin:0}
+.summary p{margin:16px 0 6px}
+.summary strong{font-size:1.125rem;color:#192f35}
+.summary small{margin-bottom:16px}
+@media(max-width:700px){.summary h2{font-size:1.3rem}.summary dl div{padding:12px 14px;grid-template-columns:3em 1fr}.summary strong{width:100%}}
 """
 
-def meeting_preview(original,adopted):
-    fields=''.join(f'<dt>{escape(k)}</dt><dd>{escape(v)}</dd>' for k,v in adopted.items())
-    return f"""<div class="minutes">
-<h2>第四场会议，不用再提醒格式</h2>
-<p>前三场会议都确认了同一要求。先写结论，再列任务、负责人和截止时间。测试通过并获批后启用。</p>
-<div class="compare"><div><h3>原来的纪要</h3>{escape(original)}</div>
-<div><h3>采用经验后</h3><dl>{fields}</dl></div></div>
-<p class="updates">两次作者更新都保留了这条经验。第三次更新会改回段落，管理器已拦截。</p>
-<small>回滚前的离线演示 · 虚构会议和反馈 · 模拟审批 · 未调用模型</small></div>"""
+def summary_preview(before,after,answer):
+    return f"""<div class="summary">
+<h2>不用每次都提醒 AI 先说结论</h2>
+<dl><div><dt>以前</dt><dd>{escape(before)}</dd></div>
+<div><dt>现在</dt><dd>{escape(after)}</dd></div></dl>
+<p>两次的回答相同<strong>{escape(answer)}</strong></p>
+<small>离线演示 · 三次独立反馈后生成建议，测试通过并模拟批准后采用 · 未调用模型</small></div>"""
 
-def report(s,demo=False,*,meeting=None):
-    preview=meeting_preview(*meeting) if demo and meeting else ''
+def report(s,demo=False,*,summary=None):
+    preview=summary_preview(*summary) if demo and summary else ''
     rows=[]
     for (i,) in s.sql('select id from instances order by path'):
         view=overview(s,i)
@@ -233,7 +230,7 @@ def report(s,demo=False,*,meeting=None):
     digest=base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
     doc=f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-{digest}';base-uri 'none';form-action 'none'">
-<title>Skill 变更报告</title><style>{CSS}{MEETING_CSS if preview else ''}</style><main>{preview}<header><h1>Skill 变更报告</h1><nav><input type="search" placeholder="搜索技能或版本" aria-label="搜索技能或版本"><select aria-label="筛选结果"><option value="">全部结果</option>{options}</select><button>重置</button></nav></header>
+<title>Skill 变更报告</title><style>{CSS}{SUMMARY_CSS if preview else ''}</style><main>{preview}<header><h1>Skill 变更报告</h1><nav><input type="search" placeholder="搜索技能或版本" aria-label="搜索技能或版本"><select aria-label="筛选结果"><option value="">全部结果</option>{options}</select><button>重置</button></nav></header>
 <p>{'<span>演示数据</span>' if demo else ''}<time>{time.strftime('%Y-%m-%d %H:%M')}</time><output>{len(rows)} 个技能</output></p>
 <section><div class="row head">技能<span>处理结果</span><span>原因与记录</span>当前版本</div>{body}</section>
 <div id="empty" hidden>{'没有匹配项，请重置筛选。' if rows else '尚未接管技能，请先扫描并预览。'}</div>

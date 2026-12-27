@@ -66,37 +66,50 @@ class Releases(Managed):
             self.assertEqual((self.live/'SKILL.md').read_bytes(),self.body)
 
 
-class MeetingDemo(unittest.TestCase):
-    def test_minutes_follow_the_file_and_preserve_unknowns(self):
-        from asem.demo import minutes
-        sample=dict(原文='周一开会',结论='周一开会',任务='订会议室')
-        self.assertEqual(minutes('纪要格式=段落',sample),sample['原文'])
-        fields=minutes('纪要格式=结论、任务、负责人、截止时间',sample)
-        self.assertEqual(list(fields.items()),[('结论','周一开会'),('任务','订会议室'),
-                                               ('负责人','待确认'),('截止时间','待确认')])
+class SummaryDemo(unittest.TestCase):
+    def test_same_short_request_changes_only_after_adoption(self):
+        from asem.demo import summarize,SHORT,FULL
+        sample=('已完成例行检查。','服务恢复。')
+        self.assertEqual(summarize('',SHORT,sample),''.join(sample))
+        self.assertEqual(summarize('',FULL,sample),sample[1])
+        self.assertEqual(summarize('摘要偏好=先说结论，尽量简短',SHORT,sample),sample[1])
+        self.assertEqual(summarize('摘要偏好=先讲背景',SHORT,sample),''.join(sample))
+
+    def test_one_off_detail_request_does_not_replace_the_preference(self):
+        from asem.demo import summarize,SHORT,DETAIL
+        body='摘要偏好=先说结论，尽量简短'
+        sample=('依据已收到。','审核通过。')
+        self.assertEqual(summarize(body,DETAIL,sample),''.join(sample))
+        self.assertEqual(summarize(body,SHORT,sample),sample[1])
+
+    def test_missing_conclusion_is_not_invented(self):
+        from asem.demo import summarize,SHORT
+        self.assertEqual(summarize('摘要偏好=先说结论，尽量简短',SHORT,('还在讨论。','')),'结论待确认。')
 
     def test_preview_escapes_and_does_not_appear_in_normal_reports(self):
-        from asem.report import meeting_preview,report
-        example=('<test>',{'<field>':'<script>unsafe</script>'})
-        self.assertIn('&lt;test&gt;',meeting_preview(*example))
-        self.assertNotIn('<script>',meeting_preview(*example))
-        self.assertNotIn('<field>',meeting_preview(*example))
+        from asem.report import summary_preview,report
+        example=('<test>','<request>','<script>unsafe</script>')
+        self.assertIn('&lt;test&gt;',summary_preview(*example))
+        self.assertNotIn('<script>',summary_preview(*example))
+        self.assertNotIn('<request>',summary_preview(*example))
         with tempfile.TemporaryDirectory() as folder, contextlib.closing(Store(Path(folder)/'state')) as s:
-            html=Path(report(s,meeting=example)['path']).read_text('utf8')
-            self.assertNotIn('第四场会议',html)
+            html=Path(report(s,summary=example)['path']).read_text('utf8')
+            self.assertNotIn('不用每次',html)
             self.assertNotIn('&lt;test&gt;',html)
 
-    def test_new_meeting_after_review_and_independent_rollback(self):
+    def test_new_notice_after_review_and_independent_rollback(self):
         from asem.demo import demo
         with tempfile.TemporaryDirectory() as folder:
             receipt=demo(folder)
             self.assertEqual(receipt['before'],receipt['after'])
             html=Path(receipt['report']).read_text('utf8')
-            self.assertIn('前两个独立任务没有产生建议',' '.join(receipt['steps']))
-            self.assertIn('第四场会议无需重提格式',' '.join(receipt['steps']))
-            for text in ('周五开放报名','发布报名链接','小林','周四 17:00'):
-                self.assertIn('<dd>'+text+'</dd>',html)
-            self.assertIn('会议纪要',html)
+            steps=' '.join(receipt['steps'])
+            self.assertIn('前两次没有产生建议',steps)
+            self.assertIn('以前只用短指令会先讲背景',steps)
+            for text in ('帮我总结一下，先说结论，尽量简短。','帮我总结一下。','活动改到周日，地点不变。'):
+                self.assertIn(text,html)
+                self.assertIn(text,steps)
+            self.assertIn('文本总结',html)
             self.assertIn('日历提醒',html)
             self.assertEqual(html.count('<article '),2)
             self.assertNotIn(str(Path(folder)),html)

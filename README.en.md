@@ -2,53 +2,39 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">Teach agents and skills how you work. Keep approved preferences through updates and roll back one skill at a time.</p>
+<p align="center">Keep the preferences you teach your AI, even when a skill gets an update.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3">Download v0.5.3</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Meeting notes demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">Download v0.5.4</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
-Agent & Skill Evolution Manager runs locally on Windows. It turns feedback you authorize into suggestions, tests changes in a copy and lets you decide what to apply. It stores your preferences separately from the author’s files. Run it directly or use the optional management skill for Chinese instructions in Codex.
+This local Windows app turns feedback you authorize into suggestions. After testing and approval, agents and skills can apply those preferences to new tasks.
 
 ## A worked example
 
-**Will you still have to ask for owners and deadlines after the next meeting?**
+| Before | Now |
+| --- | --- |
+| Summarize this. Lead with the conclusion and keep it short. | Summarize this. |
 
-Imagine a skill that writes your meeting notes as one paragraph. After a planning meeting, a budget review and a retrospective, you confirm the same request each time.
+Both requests get the same answer. **The event has moved to Sunday. The venue is unchanged.**
 
-> Start with the decision. Then list the action, its owner and the deadline. Mark anything undecided as “To be confirmed.”
+![Chinese offline report showing the shorter request and the same concise answer.](docs/demo.png)
 
-In this offline demo the first two confirmations produce no suggestion. After the third, the manager proposes a format for this project’s meeting notes skill. A separate test checks that missing owners and deadlines stay unassigned. The skill changes only after tests pass and the demo simulates approval. A one-off request to put attendees first expires.
-
-**The fourth meeting comes with no formatting reminder.** Here is how the original skill would present the same meeting.
-
-> The team discussed event registration and decided to open it on Friday. Lin will publish the registration link by Thursday at 17:00.
-
-With the approved preference, the same facts are easier to find.
-
-| Decision | Action | Owner | Deadline |
-| --- | --- | --- | --- |
-| Open registration on Friday | Publish the registration link | Lin | Thursday, 17:00 |
-
-**Does the format survive an update?** The first two updates preserve it. A third would restore paragraph mode, so the manager blocks that update. The calendar reminder skill updates independently. Rolling back the notes skill to the first approved format leaves the reminder on its new version.
-
-![Chinese report before rollback showing both formats, the blocked notes update and the successful calendar update.](docs/demo.png)
-
-Meetings, feedback and approvals are simulated. The demo formats preset fields according to the skill file and runs the actual suggestion, test, merge and rollback steps. It does not record audio, transcribe meetings, call a model or verify loading in an external host.
+The demo uses feedback from three independent tasks. Only after tests and simulated approval does the skill apply the new preference to a fresh notice. It selects preset sentences without calling a model.
 
 ### Try an offline update
 
-To try it, extract `agent-skill-evolution-manager-v0.5.3.zip` and open PowerShell 7 in the `agent-skill-evolution-manager` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+To try it, extract `agent-skill-evolution-manager-v0.5.4.zip` and open PowerShell 7 in the `agent-skill-evolution-manager` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
 ~~~powershell
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
-This line in the Chinese output confirms that the meeting format survived and the calendar reminder updated independently.
+Originally, the short request got a reply that started with the weather. The first two updates preserve the concise answer. The manager blocks a third that would put background information first. This Chinese message confirms that the summary preference survived and calendar reminders updated independently.
 
-> 会议纪要保留个人格式，日历提醒独立更新成功
+> 文本总结保留简短结论，日历提醒独立更新成功
 
-Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
+The demo rolls back only the summary skill, keeping its approved preference. Compare the version digests before and after rollback. Open `demo-*.html` in `demo-output/reports/` for the full report captured before rollback.
 
 The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
@@ -73,9 +59,9 @@ flowchart TD
     A -.-> H["Roll back"]
 ```
 
-With authorized data from the host, v0.5.3 also lets you review an agent’s revisions and compare rework, runtime and token use.
+With authorized data from the host, v0.5.4 also lets you review an agent’s revisions and compare rework, runtime and token use.
 
-Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v053)
+Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v054)
 
 ## Try the agent demo
 
@@ -109,6 +95,8 @@ Regressions and hard limits block adoption. A significant cost increase requires
 [Integration and cost controls (Chinese)](docs/经验治理.md#智能体本机接入指南) · [Offline example](asem/agent_cli.py)
 
 ## Manage your own skills
+
+Run the manager directly or use the optional [management skill](skill/agent-skill-evolution-manager/SKILL.md) for Chinese instructions in Codex.
 
 1. Keep a separate data directory on the same volume as the skills, outside all skill discovery paths. Run `scan` first, then preview `adopt`. Verify the original source commit before allowing upgrades. A local baseline alone supports recovery.
 2. Review each instance's learning and update permissions separately. A single trial or a repeated edit does not establish a preference. Ordinary suggestions default to three independent tasks. Sharing a method within a domain requires at least five tasks across two matching skills. Explicit requests to remember a change still require review and tests.

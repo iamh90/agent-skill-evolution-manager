@@ -1,8 +1,8 @@
 # Agent & Skill Evolution Manager（智能体与技能进化管理器） · 更新日志
 
-当前下载版本为 [v0.5.3](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1) 和 [v0.5.2](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2)。
+当前下载版本为 [v0.5.4](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2) 和 [v0.5.3](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3)。
 
-## 2026年12月27日 · v0.5.3
+## 2026年12月27日 · v0.5.4
 
 ### 新增
 
@@ -46,6 +46,7 @@
 4. 新版能识别原有个人经验。检测到旧资料库时，会提示指定原目录，避免误建空库。暂停或撤回的经验仍然受保护。
 5. v0.5.2 的离线演示使用 21 条记录、每页 10 条的清单。能看到管理器拦住少算一页的更新，让表格导出单独升级。中、英、韩三种说明和报告截图同步更新。已有资料和使用命令保持不变。
 6. v0.5.3 改用会议纪要演示。现在可以对照同一场会议采用个人格式前后的结果，查看确认过的做法如何在更新和回滚后保留下来。中、英、韩三种说明与离线报告同步更新。
+7. v0.5.4 用“帮我总结一下”演示如何少说一句提醒。三语首页和离线报告都能直接看到两种请求得到相同的简短回答。
 
 ### 修复
 

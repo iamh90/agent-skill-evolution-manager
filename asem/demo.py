@@ -2,24 +2,30 @@ from .host import *
 from .report import report,write_report
 
 
-FIELDS=('结论','任务','负责人','截止时间')
-FORMAT='、'.join(FIELDS)
+FORMAT='先说结论，尽量简短'
+SHORT='帮我总结一下。'
+FULL='帮我总结一下，'+FORMAT+'。'
+DETAIL='这次请保留原文。'
 
-def minutes(body,meeting):
-    """离线样例仅按技能文件里的格式排列已知字段，不推断会议信息。"""
-    if dict(facts(body)).get('纪要格式')==FORMAT:
-        return {field:meeting.get(field) or '待确认' for field in FIELDS}
-    return meeting['原文']
+def summarize(body,request,notice):
+    """离线示例只选择已标明的句子，不调用模型，也不推断原文没有的结论。"""
+    background,conclusion=notice
+    if request==DETAIL:
+        return background+conclusion
+    require(request in (SHORT,FULL),'未知演示请求')
+    if request==FULL or dict(facts(body)).get('摘要偏好')==FORMAT:
+        return conclusion or '结论待确认。'
+    return background+conclusion
 
 def practice(s,i):
-    require(feedback(s,i,'试排','temporary','这次把参会人放在最前面')['status']=='temporary'
+    require(feedback(s,i,'临时调整','temporary',DETAIL)['status']=='temporary'
             and not learn(s),'临时要求进入了学习')
-    for task in ('排期会','预算会','复盘会'):
-        result=feedback(s,i,task,'correction','纪要格式='+FORMAT,'project_skill',
+    for count,task in enumerate(('邮件','公告','周报'),1):
+        result=feedback(s,i,task,'correction','摘要偏好='+FORMAT,'project_skill',
                         cause='缺失',stage='用户认可')
         require(result['status']=='recorded' and not result['remember'],'反馈来源不符')
         proposals=learn(s)
-        if task!='复盘会':
+        if count<3:
             require(not proposals,'不足三个独立任务就提出了建议')
     require(len(proposals)==1 and proposals[0]['verified']==3
             and len(proposals[0]['evidence'])==3,'应只提出一项有三条独立依据的建议')
@@ -41,7 +47,7 @@ def demo(dest):
                 git(repo,'add','SKILL.md')
                 git(repo,'-c','user.name=demo','-c','user.email=demo@example.invalid','commit','-qm','demo')
                 return git(repo,'rev-parse','HEAD').decode().strip(),raw
-            for name,body in [('会议纪要','版本=1'),('日历提醒','渠道=日历')]:
+            for name,body in [('文本总结','版本=1'),('日历提醒','渠道=日历')]:
                 ref,raw=commit(name,body)
                 live=root/'skills'/name
                 live.mkdir(parents=True)
@@ -62,69 +68,71 @@ def demo(dest):
             original=active(a)
             rule=practice(s,a)
             decision(s,rule['id'],'selected')
-            check=case_add(s,a,dict(family='纪要字段与顺序',split='train',kind='option',
-                                    key='纪要格式',expected=FORMAT))
-            case_add(s,a,dict(family='临时要求不沿用',split='holdout',kind='absent',key='参会人',expected=True))
+            check=case_add(s,a,dict(family='简短结论',split='train',kind='option',
+                                    key='摘要偏好',expected=FORMAT))
+            case_add(s,a,dict(family='临时要求不沿用',split='holdout',kind='absent',key='保留原文',expected=True))
             q=stage(s,a,selected(s,a),False)
             require(active(a)==original,'批准前不应写入技能')
-            # 用独立样本试跑候选。会议未定的事项不得生成具体人名或时间。
             draft=proposal(s,q['proposal'])['new']
             sample=load(s,draft['D'])['SKILL.md'][0].decode('utf-8-sig')
-            pending=minutes(sample,{'原文':'周报安排待定','结论':'改发周报','任务':'整理周报'})
-            require(pending==dict(结论='改发周报',任务='整理周报',负责人='待确认',截止时间='待确认'),
-                    '不得猜测缺失的人名和时间')
+            trial=('系统升级已完成。','现在可以登录。')
+            require(summarize(sample,SHORT,trial)==trial[1]
+                    and summarize(sample,DETAIL,trial)==''.join(trial)
+                    and summarize(sample,SHORT,('方案仍在讨论。',''))=='结论待确认。',
+                    '应先给简短结论，尊重临时要求，不编造未定事项')
             apply_one(q)
             require(active(a)==sample,'已写入的版本与试跑版本不同')
-            meeting=dict(原文='会上讨论了活动报名安排。大家决定周五开放报名，由小林在周四 17:00 前发布报名链接。',
-                         结论='周五开放报名',任务='发布报名链接',负责人='小林',截止时间='周四 17:00')
-            prior=minutes(original,meeting)
-            result=minutes(active(a),meeting)
-            require(prior==meeting['原文'] and list(result)==list(FIELDS)
-                    and all(result[k]==meeting[k] for k in FIELDS),'新会议未按确认的格式输出')
-            steps=['离线模拟使用虚构会议和反馈，不调用模型。单次调整未保留',
-                   '前两个独立任务没有产生建议，第三次确认后才提出一项建议',
-                   '缺失的负责人和截止时间均为待确认。回归通过并模拟批准后才写入',
-                   '第四场会议按原格式输出 · '+prior,
-                   '第四场会议无需重提格式 · '+'、'.join(f'{k}为{v}' for k,v in result.items())]
+
+            # 用未参与学习和试跑的新通知对照，排除短指令原本就有效的情况。
+            notice=('因周六有雨，主办方调整了安排。','活动改到周日，地点不变。')
+            prior=summarize(original,SHORT,notice)
+            requested=summarize(original,FULL,notice)
+            result=summarize(active(a),SHORT,notice)
+            require(prior==''.join(notice) and prior!=result and requested==result==notice[1],
+                    '采用后应能省略格式要求并保留相同结论')
+            steps=['以前说“'+FULL+'”','现在说“'+SHORT+'”','两次的回答都是“'+result+'”',
+                   '以前只用短指令会先讲背景 · '+prior,
+                   '三个独立任务提供了模拟反馈。前两次没有产生建议，第三次才提出一项建议',
+                   '临时要求未被保留。检查简短结论、原文请求和结论未定的情况，通过并模拟批准后才写入']
 
             feedback(s,b,'提醒设置','correction','提前十分钟提醒',remember=True)
             for r in learn(s):
                 decision(s,r['id'],'selected')
-            case_add(s,b,dict(family='隔离',split='holdout',kind='absent',key='纪要格式',expected=True))
+            case_add(s,b,dict(family='隔离',split='holdout',kind='absent',key='摘要偏好',expected=True))
             case_add(s,b,dict(family='提前提醒',split='train',kind='contains',key='提前十分钟提醒',expected=True))
             apply_one(stage(s,b,selected(s,b),False))
             before=instance(s,a)['active']
             first=sha(release(s,a))
-            case_add(s,a,dict(family='作者标题',split='holdout',kind='option',key='标题',expected='活动安排'))
+            case_add(s,a,dict(family='作者标题',split='holdout',kind='option',key='标题',expected='通知摘要'))
             for n in (2,3):
-                commit('会议纪要',f'版本={n}\n标题=活动安排')
+                commit('文本总结',f'版本={n}\n标题=通知摘要')
                 apply_one(stage(s,a,selected(s,a)))
-                require(dict(facts(active(a)))['版本']==str(n) and minutes(active(a),meeting)==result,
-                        '更新后纪要格式发生变化')
+                require(dict(facts(active(a)))['版本']==str(n) and summarize(active(a),SHORT,notice)==result,
+                        '更新后摘要偏好发生变化')
                 require(stage(s,a)['status']=='no_change','重复更新')
-                steps.append(f'第 {n} 版保留了作者的标题和个人格式，重复同步无变化')
+                steps.append(f'第 {n} 版保留了作者的标题和简短结论，重复同步无变化')
             kept=instance(s,a)['active']
             prior_reminder=instance(s,b)['active']
-            conflict='版本=4\n标题=活动安排\n纪要格式=段落'
-            commit('会议纪要',conflict)
+            conflict='版本=4\n标题=通知摘要\n摘要偏好=先讲背景'
+            commit('文本总结',conflict)
             commit('日历提醒','渠道=日历\n时区=本地')
             results=batch(s,[a,b],worker=True)
-            require('语义冲突' in results[0].get('reason','') and minutes(conflict,meeting)==prior
-                    and results[0]['impact']['failed_cases']==[{'case':check}],'应拦截改回段落的更新')
+            require('语义冲突' in results[0].get('reason','') and summarize(conflict,SHORT,notice)==prior
+                    and results[0]['impact']['failed_cases']==[{'case':check}],'应拦截要求先讲背景的更新')
             apply_one(results[1])
             updated=instance(s,b)['active']
-            require(instance(s,a)['active']==kept and minutes(active(a),meeting)==result
+            require(instance(s,a)['active']==kept and summarize(active(a),SHORT,notice)==result
                     and updated!=prior_reminder,'两个技能的更新未正确隔离')
             body=active(b)
-            require('时区=本地' in body and '提前十分钟提醒' in body and '纪要格式' not in body,
+            require('时区=本地' in body and '提前十分钟提醒' in body and '摘要偏好' not in body,
                     '提醒规则未正确合并')
-            steps.append('会议纪要保留个人格式，日历提醒独立更新成功')
-            generated=report(s,True,meeting=(prior,result))
+            steps.append('文本总结保留简短结论，日历提醒独立更新成功')
+            generated=report(s,True,summary=(FULL,SHORT,result))
             publish(s,rollback={a:before})
             after=sha(release(s,a))
-            require(after==first and minutes(active(a),meeting)==result,'回滚校验失败')
-            require(instance(s,b)['active']==updated and active(b)==body,'纪要回滚不应改变日历提醒')
-            steps.append('纪要已回滚到首次采用个人格式的版本，前后摘要一致。日历提醒仍是新版，报告显示回滚前的状态')
+            require(after==first and summarize(active(a),SHORT,notice)==result,'回滚校验失败')
+            require(instance(s,b)['active']==updated and active(b)==body,'总结回滚不应改变日历提醒')
+            steps.append('总结技能已回滚到首次采用简短结论的版本，前后摘要一致。日历提醒仍是新版，报告显示回滚前的状态')
             dest=Path(dest)/'reports'/('demo-'+uid()[:8]+'.html')
             dest=write_report(dest,Path(generated['path']).read_bytes())
             return dict(steps=steps,before=first,after=after,report=str(dest),cleanup='临时仓库已自动清理，报告可单独删除')

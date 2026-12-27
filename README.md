@@ -2,53 +2,39 @@
 
 <h1 align="center">智能体与技能进化管理器</h1>
 
-<p align="center">让智能体和技能沿用你确认过的做法。作者更新后保留个人经验，出问题时单独回滚。</p>
+<p align="center">让 AI 沿用你确认过的习惯，技能更新后也不用重新教。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3">下载 v0.5.3</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">会议纪要演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">下载 v0.5.4</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">总结演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
 
-智能体与技能进化管理器是一个在 Windows 本机运行的程序。它把你授权使用的反馈整理成建议，先在副本中验证，再由你决定是否采用。个人经验和作者版本分开保存。你可以直接运行程序，也可以通过配套的管理技能在 Codex 中用中文操作。
+这个 Windows 本地程序会把你授权使用的反馈整理成建议。通过测试、得到批准后，智能体和技能就能在后续任务中复用。
 
 ## 实际运行示例
 
-**下次开完会，还要再说一遍“谁负责、什么时候交”吗？**
+| 以前要说 | 现在只说 |
+| --- | --- |
+| 帮我总结一下，先说结论，尽量简短。 | 帮我总结一下。 |
 
-假设你用一个技能整理会议纪要，每次拿到的都是一整段话。排期会、预算会和复盘会后，你分别确认了同一个要求。
+两次都得到同一句回答。**活动改到周日，地点不变。**
 
-> 先写结论，再列出要做的事、负责人和截止时间。没定的就写“待确认”。
+![离线演示。管理器保留了先说结论、尽量简短的偏好，下一次可以省去这句提醒。](docs/demo.png)
 
-在这个离线演示里，前两次确认没有产生建议。第三次确认后，管理器提出一条只适用于本项目纪要技能的格式建议。程序还用另一份样例检查了没定的负责人和时间。测试通过并模拟批准后，技能才采用新格式。“这次把参会人放在最前面”没有被保留。
-
-**第四场会议只提供报名安排，不再提格式。** 用原版整理，同一场会议的纪要是这样一段话。
-
-> 会上讨论了活动报名安排。大家决定周五开放报名，由小林在周四 17:00 前发布报名链接。
-
-采用经验后，读者能直接找到每项决定和分工。
-
-| 结论 | 任务 | 负责人 | 截止时间 |
-| --- | --- | --- | --- |
-| 周五开放报名 | 发布报名链接 | 小林 | 周四 17:00 |
-
-**作者更新后，还能保留这个习惯吗？** 前两次更新都保留了个人格式。第三次更新要求改回段落，管理器拦下了这次冲突。日历提醒技能可以照常更新。最后只回滚纪要技能，回到首次采用新格式的版本，提醒技能仍是新版。
-
-![回滚前的离线报告，展示同一场会议的两种纪要、被拦截的更新和独立更新的日历提醒。](docs/demo.png)
-
-会议、反馈和批准均为模拟。演示程序按技能文件中的格式排列预设字段，实际执行建议生成、测试、合并和回滚。它不录音、不转写、不调用模型，也没有验证外部应用能否加载文件。
+演示用三次独立反馈生成建议，测试通过并模拟批准后，才把偏好用于一份新通知。总结内容来自预设句子，未调用模型。
 
 ### 先试一次离线更新
 
-想亲自验证时，下载 `agent-skill-evolution-manager-v0.5.3.zip` ，解压后进入 `agent-skill-evolution-manager` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+想亲自验证时，下载 `agent-skill-evolution-manager-v0.5.4.zip` ，解压后进入 `agent-skill-evolution-manager` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
-终端会显示这行结果。
+原版只收到短请求时会先讲天气背景。启用偏好后，前两次作者更新都保留了简短回答。第三次更新要求先讲背景，被管理器拦下。终端会显示这行结果。
 
-> 会议纪要保留个人格式，日历提醒独立更新成功
+> 文本总结保留简短结论，日历提醒独立更新成功
 
-检查回滚后的摘要是否与最初保存的摘要相同。在 `demo-output/reports/` 目录中打开 `demo-*.html` ，即可离线查看上面的报告。
+演示只回滚总结技能，保留已批准的偏好。检查回滚前后的版本摘要是否一致。打开 `demo-output/reports/` 下的 `demo-*.html` 可查看回滚前的完整报告。
 
 启动脚本优先查找 `ASEM_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 
@@ -75,9 +61,9 @@ flowchart TD
     A -.-> H["按需回滚"]
 ```
 
-**v0.5.3** 还保留了智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
+**v0.5.4** 还保留了智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
 
-程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v053)指定原库。
+程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v054)指定原库。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
@@ -96,7 +82,7 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
 
 管理器不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
 
-[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v053)
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v054)
 
 **再试同一智能体的用户隔离。**
 
