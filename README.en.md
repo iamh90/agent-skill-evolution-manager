@@ -1,12 +1,16 @@
-<h1 align="center">Skill Evolution Manager</h1>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
+
+<h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
 <p align="center">Keep the habits you teach your AI skills, even when their authors ship updates.</p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">Download v0.2.0</a> · <a href="#try-an-offline-update">Try the demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0">Download v0.2.0</a> · <a href="#try-an-offline-update">Try the demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
-Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. Skill Evolution Manager for Windows stores your rules separately from the author’s versions so you can decide what to keep for each skill.
+Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. On Windows, the manager stores your rules separately from the author’s versions so you can decide what to keep for each skill.
+
+**Version note** — v0.2.0 was released under the previous name. It manages skills and does not yet include agent integration. Existing commands and data directories are unchanged.
 
 - **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
 - **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
@@ -36,7 +40,7 @@ flowchart TD
 - **Pricing stays on its current version.** For an input of 10,100, a personal rule sets the quote to 11,000. Two updates preserve that result. The third would return 10,900, so the manager blocks it during testing.
 - **Korean translation updates independently.** This skill passes its own checks. The demo approves and writes its files separately. You still need to verify that the application using the skill loads the new files.
 
-![The demo report flags the rounding conflict and confirms that the Korean translation files were updated.](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+![The demo report flags the rounding conflict and confirms that the Korean translation files were updated.](https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/demo.png)
 
 The report is in Chinese and shows the results before rollback. The demo then restores the pricing skill to its state before the first two updates.
 

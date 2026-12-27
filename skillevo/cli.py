@@ -36,7 +36,7 @@ def parse():
     base.add_argument('--json',action='store_true',help='输出 JSON')
     base.add_argument('--apply',action='store_true',help='执行已授权写入')
     base.add_argument('--digest',help='当前预览的完整摘要')
-    parser=Arguments(prog='skillevo',parents=[base],description='Skill 自进化管理器 · 默认只预览，演示请运行 demo --offline')
+    parser=Arguments(prog='skillevo',parents=[base],description='Agent & Skill Evolution Manager（智能体与技能进化管理器） · 默认只预览，演示请运行 demo --offline')
     sub=parser.add_subparsers(dest='cmd',required=True,metavar='命令')
     def add(name,desc,*args):
         p=sub.add_parser(name,help=desc,description=desc,parents=[base])

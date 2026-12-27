@@ -1,12 +1,16 @@
-<h1 align="center">Skill 自进化管理器</h1>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
+
+<h1 align="center">智能体与技能进化管理器</h1>
 
 <p align="center">让 AI 技能记住你反复确认的做法，更新时也能保留这些经验。</p>
 
-<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
+<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">下载 v0.2.0</a> · <a href="#先试一次离线更新">离线演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0">下载 v0.2.0</a> · <a href="#先试一次离线更新">离线演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
 
-你花时间教会一个技能按自己的习惯做事。作者发布新版后，直接覆盖文件可能丢掉这些调整，手动合并又得一条条核对。Skill 自进化管理器在 Windows 上把个人经验和作者版本分开保存，让你能逐个技能决定保留什么、更新什么。
+你花时间教会一个技能按自己的习惯做事。作者发布新版后，直接覆盖文件可能丢掉这些调整，手动合并又得一条条核对。管理器在 Windows 上把个人经验和作者版本分开保存，让你能逐个技能决定保留什么、更新什么。
+
+**版本说明**　项目现名为 Agent & Skill Evolution Manager。更名前发布的 v0.2.0 支持技能管理，尚未包含智能体接入。原有命令和数据目录保持不变。
 
 - **把反馈变成经验。** 管理器会从你允许使用的反馈中整理改进建议，过滤临时尝试。同一件事改十次，仍只算一次任务。
 - **让经验用在合适的地方。** 每个技能单独设置学习权限。通用方法可以按场景共享，其他技能需逐个获准使用。
@@ -36,7 +40,7 @@ flowchart TD
 - **票务报价保留原版。** 输入 10,100 时，个人规则要求报价 11,000。前两次作者更新都保留了这条规则。第三次改动会让报价变成 10,900，管理器在副本中发现差异，拦下了这次更新。
 - **韩语翻译独立更新。** 翻译技能通过了自己的检查，获批后写入新版文件。要确认新版本是否生效，还需在使用该技能的应用里验证。
 
-![离线报告中，票务报价因取整冲突保留原版，韩语翻译已写入新文件。](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+![离线报告中，票务报价因取整冲突保留原版，韩语翻译已写入新文件。](https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/demo.png)
 
 报告记录的是回滚前的结果。演示最后会把报价技能恢复到前两次更新之前，终端会给出可对照的版本摘要。
 

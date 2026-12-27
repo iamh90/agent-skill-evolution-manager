@@ -1,4 +1,4 @@
-# Skill 自进化管理器更新日志
+# Agent & Skill Evolution Manager（智能体与技能进化管理器） · 更新日志
 
 在本机管理个人经验，核对作者更新并恢复历史版本。
 

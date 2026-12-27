@@ -1,12 +1,16 @@
-<h1 align="center">Skill 자가 개선 관리자</h1>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
+
+<h1 align="center">에이전트 및 스킬 진화 관리자</h1>
 
 <p align="center">AI Skill을 업데이트한 뒤에도 나에게 맞춰 둔 작업 방식을 유지하세요.</p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">v0.2.0 다운로드</a> · <a href="#오프라인으로-업데이트-체험하기">데모 실행</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0">v0.2.0 다운로드</a> · <a href="#오프라인으로-업데이트-체험하기">데모 실행</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
 
-내 작업 방식에 맞춰 수정한 Skill에 새 파일을 덮어쓰면 그동안의 설정이 사라질 수 있습니다. 업데이트할 때마다 변경 사항을 직접 대조하는 일도 번거롭습니다. Windows용 Skill 자가 개선 관리자는 개인 규칙과 제작자 버전을 따로 저장해 Skill마다 어떤 변경을 반영할지 선택할 수 있게 해 줍니다.
+내 작업 방식에 맞춰 수정한 Skill에 새 파일을 덮어쓰면 그동안의 설정이 사라질 수 있습니다. 업데이트할 때마다 변경 사항을 직접 대조하는 일도 번거롭습니다. 이 관리자는 Windows에서 개인 규칙과 제작자 버전을 따로 저장해 스킬마다 어떤 변경을 반영할지 선택할 수 있게 해 줍니다.
+
+**버전 안내**　프로젝트 이름이 Agent & Skill Evolution Manager로 바뀌었습니다. 이름 변경 전에 출시된 v0.2.0은 스킬을 관리하며 에이전트 연동은 아직 포함하지 않습니다. 명령어와 데이터 폴더는 그대로 사용할 수 있습니다.
 
 - **피드백을 개선안으로 정리합니다.** 사용자가 허용한 피드백에서 반복되는 내용을 찾아 제안합니다. 일시적인 시도는 제외하고 한 작업을 열 번 수정해도 한 건으로 셉니다.
 - **적용 범위를 정합니다.** Skill마다 학습 권한을 설정합니다. 다른 Skill에서도 쓸 수 있는 방법은 상황에 맞고 따로 승인을 받은 경우에만 공유합니다.
@@ -36,7 +40,7 @@ flowchart TD
 - **견적 Skill은 현재 버전을 유지합니다.** 10,100을 입력하면 개인 규칙에 따라 견적은 11,000이 됩니다. 두 번의 업데이트를 거쳐도 이 결과는 유지됩니다. 세 번째 업데이트에서는 결과가 10,900으로 바뀌기 때문에 관리자가 적용을 차단합니다.
 - **한국어 번역 Skill은 따로 업데이트됩니다.** 자체 검사를 통과한 번역 파일은 별도로 승인하고 저장합니다. 실제로 사용하는 프로그램에서 새 파일을 불러오는지는 따로 확인해야 합니다.
 
-![오프라인 보고서에 견적 계산 규칙의 충돌과 한국어 번역 파일의 업데이트 결과가 표시됩니다.](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+![오프라인 보고서에 견적 계산 규칙의 충돌과 한국어 번역 파일의 업데이트 결과가 표시됩니다.](https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/demo.png)
 
 이 중국어 보고서는 복원 전의 결과를 보여 줍니다. 마지막에는 견적 Skill을 처음 두 번의 업데이트를 적용하기 전 상태로 복원합니다.
 
