@@ -61,6 +61,10 @@ class Client:
     def request(self, action, payload=None, *, apply=False, digest=''):
         p={} if payload is None else payload
         require(type(p) is dict and type(apply) is bool,'参数必须为 JSON 对象',2)
+        if action=='edits':
+            from .revisions import edits
+            require(not apply,'成果对比只读',2)
+            return edits(p)
         if action=='discover':
             from .discovery import native
             if native(p).get('status')!='gap':
@@ -108,6 +112,7 @@ class Client:
                 item=db.need('version',key)
                 require(sha(item)==key and item['id']==t['id'],'版本链校验失败')
                 result.append(dict(item,version=key,comparison=db.get('assessment',key),
+                                   impact=db.get('meter','followup:impact:'+key),
                                    followup=followup_for(db,t['id'],key)))
                 key=item['parent']
             return dict(items=result)
@@ -166,6 +171,9 @@ class Client:
             return self._reference(db,p,op)
         def snapshot(t,a):
             return versions.plan(db,t,a,self._external)['snapshot']
+        if op in ('revise','reaction','track'):
+            from . import revisions
+            return getattr(revisions,op)(db,p,self.today(),snapshot,self.vault.owner)
         if op=='feedback':
             return learning.feedback(db,p,self.today(),snapshot)
         t=db.need('target',p['id'])

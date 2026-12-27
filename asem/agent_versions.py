@@ -116,6 +116,12 @@ def ban(db,p):
                 '修正必须使用相同范围内的有效候选')
     affected=[i for i,t in db.rows('target') if rid in db.need('version',t['head'])['refs']]
     db.put('ban',rid,dict(reason=reason,replacement=replacement))
+    if 'value' in r:
+        # 后续修改可能漏传原有例外。只留不可逆的范围摘要，不让同一结论借此重新入选。
+        group=sha([r['origin'],r['scope'],r['area'],r['key'],r['value']])
+        db.put('ban','revision:'+group,True)
+    from .revisions import expire
+    expire(db,rule=rid)
     for k in ('rule','topic','dirty','draft'):
         db.drop(k,rid)
     if reason=='遗忘':
@@ -160,6 +166,7 @@ def transition(db,p,op,external,apply):
             require(info['eligible'] and (info['explicit'] or info['tasks']>=t['minimum']),
                     '来源授权或学习门槛改变，需重新核实',3)
         if op=='auto':
+            require(not r.get('from_revision'),'行为证据须独立审阅，不能自动启用',3)
             require(t['mode']=='auto' and not r.get('explicit') and r['scope']=='personal'
                     and r['key']=='format' and not r.get('portable'),'自动采用仅允许获准的低风险个人格式',3)
         for _,other in prior:
@@ -186,6 +193,8 @@ def transition(db,p,op,external,apply):
                     '作者更新和个人经验修改同一项，保留当前版本')
         v.update(author=author,base=base)
     elif op=='rollback':
+        require(not any(s['decision']=='block' for s in db.get('meter','followup:impact:'+p['to'],{}).values()),
+                '目标版本有逐项退化或超限记录，请选择经核实的其他版本',5)
         chosen=db.need('version',p['to'])
         require(chosen['id']==i,'不能跨目标回滚')
         require(t['head']!=p['to'],'目标已经在该版本上')
@@ -204,11 +213,30 @@ def transition(db,p,op,external,apply):
     if improve:
         require(all(sha(row['family']) not in r.get('proof',{}) for row in examples
                     if row['split']=='holdout'),'学习任务不能兼作独立保留用例',5)
+        if r.get('from_revision'):
+            from .revisions import _lines
+            owner=db.need('meta','identity')[1]
+            training={x.get('before_hash') for x in r['proof'].values()}
+            for row in examples:
+                family=sha(row['family'])
+                if row['split']=='holdout':
+                    require(db.get('root_link',family,family) not in r['proof'] and
+                            sha([owner,_lines(row['input'])]) not in training,'重复的学习任务或原稿不能充当独立保留用例',5)
     oldpair=(old,prior)
     newpair=(v,rules)
     for a in t['areas']:
         render(t,*newpair,a,[],True)
     test=replay(t,oldpair,newpair,examples,improvement=improve,db=db)
+    if improve and r.get('from_revision'):
+        metric='prompt_hash' if r['key']=='prompt' else 'output'
+        rows=[item for item in test['metrics'] if item['split']=='holdout' and item['metric']==metric]
+        controls={item['family'] for item in rows if item['before'] and item['after']}
+        if r['except']:
+            controls&={c['family'] for c in examples if applies(r,c['area'],[]) and
+                       not applies(r,c['area'],c['flags'])}
+        if not controls or not any(not item['before'] and item['after'] for item in rows):
+            test['passed']=False
+            test['failures'].append('行为经验需要独立正例和保持原行为的反例，声明例外时须验证例外')
     cost=test['comparison']
     if op=='auto':
         related=[x for x in examples if x['split']=='holdout' and applies(r,x['area'],x['flags'])
@@ -243,7 +271,9 @@ def recover(db,p,external):
     require(set(p)=={'id'},'按目标编号恢复，无须提供外部动作',2)
     i=p['id']
     check=transition(db,p,'validate',external,False)
-    require(not check['test']['passed'],'当前版本未出现退化')
+    alarms=db.get('meter','followup:impact:'+check['version'],{})
+    degraded=any(s['decision']=='block' for s in alarms.values())
+    require(degraded or not check['test']['passed'],'当前版本未出现退化')
     key=db.need('version',check['version'])['parent']
     seen=set()
     while key:
@@ -256,6 +286,7 @@ def recover(db,p,external):
         except Block:
             result=None
         if result and result['test']['passed']:
-            return dict(result,recovered=key,failures=check['test']['failures'])
+            return dict(result,recovered=key,failures=check['test']['failures']+
+                        (['后续效果退化或成本超限'] if degraded else []))
         key=version['parent']
     raise Block('找不到通过当前全部用例的旧版本，保留现状，请核对失败原因',5)

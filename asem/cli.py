@@ -55,7 +55,9 @@ def parse():
     p.add_argument('--manual',action='append',nargs=2,metavar=('编号','说明文件'),
                    help='明确获准读取的技能编号与 SKILL.md 绝对路径，可重复')
     add('developer','本机公共改进审核。支持 summary、propose、publish、retire 和 rollback','op')
-    add('agent-demo','离线对比两位用户实际执行的结果').add_argument('--offline',action='store_true',required=True)
+    p=add('agent-demo','离线对比两位用户实际执行的结果')
+    p.add_argument('--offline',action='store_true',required=True)
+    p.add_argument('--revisions',action='store_true',help='演示连续修改、采用、独立验收和后续复核')
     add('scan','扫描指定目录，默认查找用户和项目入口').add_argument('roots',nargs='*')
     add('demo','运行双技能离线演示').add_argument('--offline',action='store_true',required=True)
     p=add('adopt','预览或接管独占、可写的技能目录','path')

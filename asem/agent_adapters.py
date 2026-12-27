@@ -79,11 +79,16 @@ class MeteredText:
 
 
 def invoke(client,i,task,area,payload,adapter,*,flags=None,role='主',mandatory=False,
-           confirmed=False,capture=False,expected_snapshot=None):
+           confirmed=False,capture=False,expected_snapshot=None,change=None,link=False):
     """仅在明确授权后传入 capture=True。外部调用只执行一次，反馈不存请求和输出。"""
     from .coordination import label
     label(task)
     require(role in ('主','辅') and type(capture) is bool and type(confirmed) is bool,'调用标记无效',2)
+    require(type(link) is bool and (not link or capture),'关联成果须先获准记录收据',3)
+    if change is not None:
+        require(capture and type(change) is dict and change.get('authorized') is True and
+                not set(change).intersection(('after','actor','step','receipts','author')),
+                '自动关联仅接受获准的修改摘要，实际执行者和结果由接入方绑定',3)
     plan=client.request('plan',dict(id=i,area=area,flags=flags or [],mandatory=mandatory))
     require(expected_snapshot is None or expected_snapshot==plan['snapshot'],'执行条件已变化，停止调用',3)
     values=plan['policy']
@@ -120,9 +125,17 @@ def invoke(client,i,task,area,payload,adapter,*,flags=None,role='主',mandatory=
         event=dict(id=i,task=task,area=area,step=area['ability'],role=role,executed=True,
                    success=passed and not issue,snapshot=plan['snapshot'],issue=issue)
         try:
+            if link or change is not None:
+                event['outcome']=sha(result)
             prep=client.request('finish',event)
             if prep.get('receipt'):
                 info['receipt']=client.request('finish',event,apply=True,digest=prep['digest'])['receipt']
-        except (Block,OSError,DatabaseError):
-            info['warning']='外部执行已结束，记录未保存，请勿重复执行外部操作'
+                if change is not None:
+                    data=dict(change,after=result,actor=i,author='执行者',step=area['ability'],
+                              receipts=[info['receipt']])
+                    draft=client.request('revise',data)
+                    info['change']=client.request('revise',data,apply=True,digest=draft['digest'])
+        except (Block,OSError,DatabaseError,KeyError,TypeError,ValueError):
+            info['warning']=('已保存执行收据，未能关联修改，请勿重复执行外部操作' if 'receipt' in info else
+                             '外部执行已结束，记录未保存，请勿重复执行外部操作')
     return info

@@ -6,11 +6,13 @@
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0">下载 v0.4.0</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#先试一次离线更新">技能演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0">下载 v0.5.0</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#先试一次离线更新">技能演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
 
 你花时间教会一个技能按自己的习惯做事。作者发布新版后，直接覆盖文件可能丢掉这些调整，手动合并又得一条条核对。管理器在 Windows 上把个人经验和作者版本分开保存，让你能逐个技能决定保留什么、更新什么。
 
-**v0.4.0**　程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v040)指定原库。
+**v0.5.0**　你说“再小一点”，智能体选了 36 像素。管理器能分清你要求的方向和它选择的数值。获准接入后，还能逐项复核建议生效后是否减少返工、增加耗时或模型用量。
+
+程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v050)指定原库。
 
 - **把反馈变成经验。** 管理器会从你允许使用的反馈中整理改进建议，过滤临时尝试。同一件事改十次，仍只算一次任务。
 - **让经验用在合适的地方。** 每个技能单独设置学习权限。通用方法可以按场景共享，其他技能需逐个获准使用。
@@ -35,7 +37,22 @@ flowchart TD
 
 ## 体验智能体进化
 
-管理器提供 Python 接口和本机 JSON（结构化数据）命令。需要 Windows、Python 3.12 和 Git（版本管理工具）。下载 `agent-skill-evolution-manager-v0.4.0.zip` ，解压后进入 `agent-skill-evolution-manager` 目录，用 PowerShell 7 运行。
+管理器提供 Python 接口和本机 JSON（结构化数据）命令。需要 Windows、Python 3.12 和 Git（版本管理工具）。下载 `agent-skill-evolution-manager-v0.5.0.zip` ，解压后进入 `agent-skill-evolution-manager` 目录，用 PowerShell 7 运行。
+
+**先看一次连续修改。** 这个演示使用合成资料，结束后清理临时目录。
+
+~~~powershell
+pwsh -NoProfile -File .sem.ps1 agent-demo --offline --revisions
+~~~
+
+- 按钮从 48 调到 40，再调到 36 像素，算一个任务。你看过后转去改导航栏，至多算暂时接受。没有查看证据时只记为未知。
+- 三个独立汇总任务提供了足够的采用和效果证据。经正反例测试和批准后，普通汇总只显示首行，要求明细时仍显示全文。会破坏明细的更新被拦截。
+
+管理器不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
+
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v050)
+
+**再试同一智能体的用户隔离。**
 
 ~~~powershell
 pwsh -NoProfile -File .\asem.ps1 agent-demo --offline

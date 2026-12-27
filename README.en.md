@@ -6,11 +6,13 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0">Download v0.4.0</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#try-an-offline-update">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0">Download v0.5.0</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#try-an-offline-update">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
 Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. On Windows, the manager stores your rules separately from the author’s versions so you can decide what to keep for each skill.
 
-**v0.4.0** uses `agent-skill-evolution-manager` for the installation folder and the management skill. The default skill data folder is `AgentSkillEvolutionManager`. Back up existing data and pass its path with `--home`. Use `asem.ps1` or run `python -B -X utf8 -m asem --help` from the extracted folder.
+**v0.5.0** separates the change you requested from the value an agent picked. With authorized results from the host, you can also check whether a change reduced rework and how it affected runtime and token use.
+
+Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v050)
 
 - **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
 - **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
@@ -35,7 +37,22 @@ flowchart TD
 
 ## Try the agent demo
 
-On Windows with Python 3.12, Git and PowerShell 7, extract `agent-skill-evolution-manager-v0.4.0.zip` and run this inside `agent-skill-evolution-manager`.
+On Windows with Python 3.12, Git and PowerShell 7, extract `agent-skill-evolution-manager-v0.5.0.zip` and run this inside `agent-skill-evolution-manager`.
+
+**Try a sequence of revisions.** The demo uses synthetic data and removes its temporary files when it exits.
+
+~~~powershell
+pwsh -NoProfile -File .sem.ps1 agent-demo --offline --revisions
+~~~
+
+- A button goes from 48 to 40 to 36 pixels. That counts as one task. You asked for a smaller button. The agent picked 36. Moving on after seeing the result provides only a weak signal. Without evidence that you saw it, acceptance is unknown.
+- Three separate tasks support a shorter summary. After tests and approval, ordinary summaries show just the first line. Requests for details still get the full text. An update that breaks this exception is blocked.
+
+The manager does not monitor conversations or files. A host integration must supply authorized evidence. Manual edits require reliable authorship and a saved revision. Real model costs remain unknown without usage records. Commands and output are in Chinese.
+
+[Integration guide in Chinese](docs/经验治理.md#连续修改与采用证据) · [Runnable example](asem/revisions.py)
+
+**Try per-user isolation.**
 
 ~~~powershell
 pwsh -NoProfile -File .\asem.ps1 agent-demo --offline

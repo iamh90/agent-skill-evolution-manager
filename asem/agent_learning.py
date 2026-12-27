@@ -10,7 +10,7 @@ def date_key(today):
 
 
 def record(db, t, p, today):
-    require(set(p)-{'issue'}=={'id','task','step','role','area','executed','success','snapshot'},'调用收据字段不匹配',2)
+    require(set(p)-{'issue','outcome'}=={'id','task','step','role','area','executed','success','snapshot'},'调用收据字段不匹配',2)
     require(p['role'] in ('主','辅') and type(p['executed']) is bool and type(p['success']) is bool,
             '执行记录需要步骤、职责和实际结果',2)
     if not p['executed'] or t['mode'] not in ACTIVE or t['access']=='closed':
@@ -20,6 +20,9 @@ def record(db, t, p, today):
     root=sha(co.label(p['task']))
     item=dict(id=t['id'],root=root,step=p['step'],area=a,role=p['role'],success=p['success'],
               snapshot=p['snapshot'],generation=t['generation'],issue=p.get('issue',''))
+    if 'outcome' in p:
+        from .revisions import fingerprint
+        item['outcome']=fingerprint(p['outcome'])
     receipt=sha(item)
     if not db.get('receipt',receipt):
         db.put('receipt',receipt,dict(item,date=today.isoformat(),revision=db.get('meta','revision',0)+1))
@@ -89,6 +92,8 @@ def organize(db,today,only=None):
         for k,r in list(db.rows('receipt')):
             if (today-date.fromisoformat(r['date'])).days>2:
                 db.drop('receipt',k)
+        from .revisions import expire
+        expire(db,today)
         for k,r in list(db.rows('opportunity')):
             if (today-date.fromisoformat(r['date'])).days>2:
                 db.drop('opportunity',k)
@@ -96,11 +101,8 @@ def organize(db,today,only=None):
     return dict(created=created,weekly=weekly,monthly=monthly,alerts=db.get('meta','alerts',[]))
 
 
-def feedback(db,p,today,resolve,*,verified_feature=False):
-    fields={'receipts','step','actor','note','cause','stage','key','value','scope','generalizable',
-            'remember','except','reason','strength','alternatives','counterexample','verify'}
-    require(set(p)<=fields and type(p['receipts']) is list and 0<len(p['receipts'])<=40,
-            '反馈需提供本轮执行收据，不接受完整对话或未声明字段',2)
+def attributed(db,p,today,resolve):
+    require(type(p['receipts']) is list and 0<len(p['receipts'])<=40,'请提供当前任务的执行收据',2)
     step=co.label(p['step'])
     entries=[db.need('receipt',k) for k in p['receipts']]
     require(len({r['root'] for r in entries})==1,'不同任务不能合并归因',3)
@@ -109,17 +111,31 @@ def feedback(db,p,today,resolve,*,verified_feature=False):
         if r['step']!=step:
             continue
         if r['id'] in matches and matches[r['id']]!=r['role']:
-            return dict(status='ambiguous')
+            return None
         matches[r['id']]=r['role']
     actor=co.responsible(matches,p.get('actor'))
     candidates=[r for r in entries if r['step']==step and r['id']==actor]
     if not actor or len(candidates)!=1:
-        return dict(status='ambiguous')
+        return None
     receipt=candidates[0]
     t=db.need('target',actor)
     require(0<=(today-date.fromisoformat(receipt['date'])).days<=2 and t['mode'] in ACTIVE
             and t['generation']==receipt['generation'] and receipt['snapshot']==resolve(t,receipt['area']),
             '来源版本、授权或实际步骤已变化，不补学旧记录',3)
+    return receipt,t
+
+
+def feedback(db,p,today,resolve,*,verified_feature=False,behavior=None):
+    fields={'receipts','step','actor','note','cause','stage','key','value','scope','generalizable',
+            'remember','except','reason','strength','alternatives','counterexample','verify'}
+    require(set(p)<=fields and type(p['receipts']) is list and 0<len(p['receipts'])<=40,
+            '反馈需提供本轮执行收据，不接受完整对话或未声明字段',2)
+    found=attributed(db,p,today,resolve)
+    if not found:
+        return dict(status='ambiguous')
+    receipt,t=found
+    actor,step=receipt['id'],receipt['step']
+    original=db.get('root_link',receipt['root'],receipt['root'])
     stage=p.get('stage','讨论')
     cause=p.get('cause','待核')
     scope=p.get('scope','personal')
@@ -139,7 +155,7 @@ def feedback(db,p,today,resolve,*,verified_feature=False):
             '提前建议需要核实本次执行、效果、成本及本人反馈',3)
     value=p['value']
     policy({field:value},t)
-    if field=='format' and not explicit and stage!='用户认可':
+    if field=='format' and not explicit and stage!='用户认可' and not behavior:
         return dict(status='unconfirmed')
     a=receipt['area']
     if scope!='personal':
@@ -151,15 +167,21 @@ def feedback(db,p,today,resolve,*,verified_feature=False):
     flags=sorted(names(p.get('except',[])))
     origin=actor if scope=='personal' else ''
     key=sha([origin,scope,a,field,value,flags])
+    if behavior:
+        require(not db.get('ban','revision:'+sha([origin,scope,a,field,value])),
+                '同范围结论已失效，不能通过修改例外重新学习',3)
     require(not db.get('ban',key),'此结论已撤回或更正，不能重新学习',3)
+    evidence_row=dict(id=actor,generation=t['generation'],snapshot=receipt['snapshot'],
+                      stage=stage,remember=explicit,step=step)
+    if behavior:
+        evidence_row.update(behavior)
     approved=db.get('rule',key)
     if approved:
-        if scope!='personal' and not approved.get('portable') and receipt['root'] not in approved['proof']:
+        if scope!='personal' and not approved.get('portable') and original not in approved['proof']:
             info=evidence(db,approved)
             # 已过期的授权不可由增补线索复活。有效候选允许继续累积到更严格的目标门槛。
             if info['eligible'] and not info['explicit'] and info['tasks']<1000:
-                approved['proof'][receipt['root']]=dict(id=actor,generation=t['generation'],
-                    snapshot=receipt['snapshot'],stage=stage,remember=False,step=step)
+                approved['proof'][original]=dict(evidence_row,remember=False)
                 approved.update(evidence(db,approved))
                 db.put('rule',key,approved)
         return dict(id=actor,status='existing',rule=key)
@@ -174,10 +196,12 @@ def feedback(db,p,today,resolve,*,verified_feature=False):
             verify=note(p.get('verify','按独立用例复核')),strength=strength,alternatives=alternatives,proof={},
             **{'except':flags})
     proof=r['proof']
-    original=receipt['root']
-    if original not in proof or explicit and not proof[original]['remember']:
-        proof[original]=dict(id=actor,generation=t['generation'],snapshot=receipt['snapshot'],
-                             stage=stage,remember=explicit,step=step)
+    current=proof.get(original)
+    same_change=behavior and current and current.get('revision')==behavior['revision']
+    if not current or same_change or explicit and not current['remember']:
+        proof[original]=evidence_row
+        if behavior:
+            r['from_revision']=True
         db.put('topic',key,r)
         db.put('dirty',key,True)
     info=evidence(db,r)
@@ -187,6 +211,8 @@ def feedback(db,p,today,resolve,*,verified_feature=False):
 
 
 def stop_pending(db,actor):
+    from .revisions import expire
+    expire(db,actor=actor)
     used={rid for _,v in db.rows('version') for rid in v['refs']}
     for key,r in list(db.rows('rule')):
         if key not in used and any(row['id']==actor for row in r['proof'].values()):

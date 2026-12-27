@@ -1,8 +1,8 @@
 # Agent & Skill Evolution Manager（智能体与技能进化管理器） · 更新日志
 
-当前下载版本为 [v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0) 和 [v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)。
+当前下载版本为 [v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0) 和 [v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)。
 
-## 2026年12月27日 · v0.2.0
+## 2026年12月27日 · v0.5.0
 
 ### 新增
 
@@ -30,6 +30,13 @@
 1. 通过已接入的智能体提出目标时，即使没有说出功能名，也可以在确有遗漏时得到简短建议。智能体已经完成的步骤不会再做一遍。
 2. 同一任务的相关建议合并提醒，拒绝后不再追问。技能更新、权限改变或功能移除后，旧建议不能继续调用。
 3. 可以查看补充功能前后的任务结果、遗漏、无效调用、误推荐、询问次数、耗时和 Token。没有可靠收益时沿用原来的做法。
+
+#### 5. 连续修改与采用（v0.5.0）
+
+1. 可把连续几次修改连起来看，分清你要求的方向和智能体自己选择的数值。看完转去做下一项，只能说明可能暂时接受。
+2. 有真实选择机会时持续保留，或主动要求其他同类任务沿用，经核实有效后可作为学习依据。只试一次、重复保存和同一份成果在不同对话里重放不会增加学习次数。
+3. 经单独授权，可核对本人保存的修订片段，查看删减、改写、新增和保留情况。只读预览或来源不明的变化不算本人手改。
+4. 采用后可按任务复核效果、返工、时间和模型用量。发现单项变差可单独检查并恢复相应智能体。缺少反馈时不会显示为已改善。
 
 ### 优化
 

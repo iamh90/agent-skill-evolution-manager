@@ -42,6 +42,10 @@ def exercise():
         def checked(*args,database=db):
             q=cli(*args,database=database)[0]
             return cli(*args,'--apply','--digest',q['digest'],database=database)[0]
+        revisions=cli('agent-demo','--offline','--revisions')[0]
+        assert revisions['regression']=='blocked' and revisions['verdict']=='有改善'
+        assert revisions['button']['tasks']==1 and revisions['evidence']==3
+        print('安装版连续修改、三项证据、独立正反例、后续任务及退化拦截通过。')
         live=root/'实例甲'
         sibling=root/'实例乙'
         def install_fixture(path,name):

@@ -12,6 +12,9 @@ from .evaluate import METER_LABELS,comparison_summary
 def run(a):
     if a.cmd=='agent-demo':
         require(not a.apply and not a.digest,'离线演示无需额外授权',2)
+        if a.revisions:
+            from .revisions import demo as revision_demo
+            return revision_demo()
         return demo()
     if a.cmd=='developer':
         host=Developer(a.home)
@@ -85,7 +88,14 @@ def display(result):
             unconfirmed='待核实',ambiguous='归属不明',recorded='已登记',existing='已存在',
             accepted='回归通过',revoked='已撤销',granted='同意共享',contributed='已汇总')
     names.update(METER_LABELS)
-    names.update(count='次数')
+    names.update(count='次数',level='采用依据',revision='修改编号',history='修改过程',subject='对象',
+                 chosen_by='数值来源',corrected='后续要求再改',verified='核实通过',direction='修改方向',
+                 role='职责',manual='手改统计',behavior='行为来源',rework='返工次数',verdict='效果判断',
+                 impact='后续汇总',duplicate='重复事件',changed='实质变化',live='宿主实测',replay='隔离回放',
+                 button='按钮',evidence='学习任务数',controls_passed='正反例通过',details='保留明细',
+                 from_revision='源于修改过程',before_hash='原稿摘要',artifact='成果摘要',regression='退化拦截')
+    names.update(modifier='修改者',verified='已核实',decision='效果与成本判断')
+    states.update(compared='已对比',duplicate='重复事件',redirected='须先处理现有问题')
     names.update(counts='行为计数',missed='遗漏',wasted='无效调用',false_offers='误推荐',
                  conditions='条件摘要',named='须点名',source='证据类别')
     states.update(native='沿用宿主')
@@ -117,7 +127,9 @@ def display(result):
                                       value.get('executed') is False):
                 value=dict(value,items={k:states.get(v,v) for k,v in value['items'].items()})
             labels={'replay':'隔离回放','live':'宿主实测','within':'未超限','over':'超限','unknown':'未知'}
-            return {names.get(k,k):states.get(v,v) if k=='status' else
+            if 'decision' in value and isinstance(value['decision'],str):
+                value=dict(value,decision={'pass':'通过','review':'须复核','block':'已拦截'}.get(value['decision'],value['decision']))
+            return {names.get(k,k):states.get(v,v) if k in ('status','regression') else
                     labels.get(v,v) if k in ('source','cost') and isinstance(v,str) else translate(v)
                     for k,v in value.items()}
         return value
