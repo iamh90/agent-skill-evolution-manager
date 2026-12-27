@@ -1,10 +1,14 @@
 <h1 align="center">Skill 自进化管理器</h1>
 
-<p align="center">在 Windows 上更新多个 Skill，保留你的修改。发现冲突时，单独回滚受影响的技能。</p>
+<p align="center">在 Windows 上合并 Skill 作者的更新，保留个人规则。每个技能都能单独测试和回滚。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">下载 v0.2.0</a></p>
+<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">下载 v0.2.0</a> · <a href="#先试一次离线更新">离线演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+
+![同一轮更新中，报价技能因取整规则冲突保留原版，韩语翻译技能独立更新。](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+
+报价技能保留原版，韩语翻译单独更新。图为回滚前的演示报告，翻译文件写入后还需验证宿主能否加载。
 
 ## 先试一次离线更新
 
@@ -18,7 +22,7 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 
 > 报价向下取整被拦截，韩语翻译独立更新成功
 
-报价技能已经连续合并两次作者更新，个人规则都保留下来了。下一次更新把同一笔报价从 11,000 改为 10,900。回归测试发现差异并拦截更新，翻译技能照常升级。演示随后回滚报价，终端中的前后摘要应当相同。输出的 HTML 报告可离线查看，保留了回滚前的冲突现场。
+输入 10,100 时，原规则报价为 11,000。连续合并两次作者更新后，这条个人规则仍然有效。第三次更新会把报价改为 10,900，回归测试将它拦下。演示最后回滚报价技能，终端中的前后摘要应当相同。打开 `demo-output/reports/` 里的 `demo-*.html` 即可离线查看报告。
 
 启动脚本优先查找 `SKILLEVO_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 

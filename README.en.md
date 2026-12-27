@@ -1,10 +1,14 @@
 <h1 align="center">Skill Evolution Manager</h1>
 
-<p align="center">Keep local edits when updating skills on Windows. Review conflicts and roll back each skill independently.</p>
+<p align="center">Merge upstream skill updates on Windows while keeping your own rules. Test and roll back each skill independently.</p>
 
 <p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">Download v0.2.0</a></p>
+<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">Download v0.2.0</a> · <a href="#try-an-offline-update">Try the demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+
+![A rounding conflict blocks the pricing update. The Korean translation skill updates independently.](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+
+The pricing update was blocked. The Korean translation files were updated and still need verification in the host. This Chinese report shows the sample data before rollback.
 
 ## Try an offline update
 
@@ -18,7 +22,7 @@ The command prints its results in Chinese. Look for this line.
 
 > 报价向下取整被拦截，韩语翻译独立更新成功
 
-Two upstream updates preserve a local pricing rule. A third would change a quote from 11,000 to 10,900. The regression test blocks it while an unrelated translation skill updates successfully. The demo then rolls back the pricing skill. Compare the before and after digests and open the HTML report in **demo-output** to inspect the conflict.
+For an input of 10,100, a local rule produces a quote of 11,000. Two upstream updates preserve that result. The third would return 10,900, so the regression test blocks it. The demo then rolls back the pricing skill. Check that the before and after digests match and open `demo-*.html` in `demo-output/reports/` to review the conflict offline.
 
 The launcher checks `SKILLEVO_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 

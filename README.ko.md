@@ -1,10 +1,14 @@
 <h1 align="center">Skill 자가 개선 관리자</h1>
 
-<p align="center">Windows에서 Skill을 업데이트할 때 개인 설정을 유지하고, 충돌이 발생한 Skill만 이전 버전으로 되돌릴 수 있습니다.</p>
+<p align="center">Windows에서 개인 규칙을 유지하면서 Skill 제작자의 업데이트를 반영하세요. 각 Skill을 따로 테스트하고 이전 버전으로 복원할 수 있습니다.</p>
 
 <p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">v0.2.0 다운로드</a></p>
+<p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">v0.2.0 다운로드</a> · <a href="#오프라인으로-업데이트-체험하기">데모 실행</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
+
+![반올림 방향이 달라져 견적 업데이트만 차단되고 한국어 번역 Skill은 정상적으로 업데이트됩니다.](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+
+견적 업데이트만 차단되고 한국어 번역 파일은 업데이트됐습니다. 번역 파일이 실제 프로그램에서 로드되는지는 별도로 확인해야 합니다. 위 중국어 보고서는 복원 전의 예시입니다.
 
 ## 오프라인으로 업데이트 체험하기
 
@@ -18,7 +22,7 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 
 > 报价向下取整被拦截，韩语翻译独立更新成功
 
-두 번의 업데이트에서 개인 견적 규칙을 유지합니다. 세 번째 업데이트를 적용하면 같은 견적이 11,000에서 10,900으로 바뀝니다. 회귀 테스트가 이 변경을 차단해도 한국어 번역 Skill은 정상적으로 업데이트됩니다. 이어서 견적 Skill을 이전 버전으로 복원합니다. 복원 전후의 해시값을 비교하고 **demo-output** 폴더의 HTML 보고서에서 충돌 내역을 확인하세요.
+10,100을 입력하면 개인 규칙에 따라 견적이 11,000으로 계산됩니다. 처음 두 번의 업데이트에서는 이 결과가 유지됩니다. 세 번째 업데이트에서는 10,900으로 바뀌어 회귀 테스트가 적용을 차단합니다. 마지막에 견적 Skill을 복원하면 전후 해시값이 일치해야 합니다. `demo-output/reports/` 폴더에서 `demo-*.html` 파일을 열어 충돌 내역을 확인하세요.
 
 실행 스크립트는 `SKILLEVO_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
 
