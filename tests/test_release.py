@@ -64,3 +64,39 @@ class Releases(Managed):
                 publish(self.db,[p],inject=fault)
             recover(self.db)
             self.assertEqual((self.live/'SKILL.md').read_bytes(),self.body)
+
+
+class MeetingDemo(unittest.TestCase):
+    def test_minutes_follow_the_file_and_preserve_unknowns(self):
+        from asem.demo import minutes
+        sample=dict(原文='周一开会',结论='周一开会',任务='订会议室')
+        self.assertEqual(minutes('纪要格式=段落',sample),sample['原文'])
+        fields=minutes('纪要格式=结论、任务、负责人、截止时间',sample)
+        self.assertEqual(list(fields.items()),[('结论','周一开会'),('任务','订会议室'),
+                                               ('负责人','待确认'),('截止时间','待确认')])
+
+    def test_preview_escapes_and_does_not_appear_in_normal_reports(self):
+        from asem.report import meeting_preview,report
+        example=('<test>',{'<field>':'<script>unsafe</script>'})
+        self.assertIn('&lt;test&gt;',meeting_preview(*example))
+        self.assertNotIn('<script>',meeting_preview(*example))
+        self.assertNotIn('<field>',meeting_preview(*example))
+        with tempfile.TemporaryDirectory() as folder, contextlib.closing(Store(Path(folder)/'state')) as s:
+            html=Path(report(s,meeting=example)['path']).read_text('utf8')
+            self.assertNotIn('第四场会议',html)
+            self.assertNotIn('&lt;test&gt;',html)
+
+    def test_new_meeting_after_review_and_independent_rollback(self):
+        from asem.demo import demo
+        with tempfile.TemporaryDirectory() as folder:
+            receipt=demo(folder)
+            self.assertEqual(receipt['before'],receipt['after'])
+            html=Path(receipt['report']).read_text('utf8')
+            self.assertIn('前两个独立任务没有产生建议',' '.join(receipt['steps']))
+            self.assertIn('第四场会议无需重提格式',' '.join(receipt['steps']))
+            for text in ('周五开放报名','发布报名链接','小林','周四 17:00'):
+                self.assertIn('<dd>'+text+'</dd>',html)
+            self.assertIn('会议纪要',html)
+            self.assertIn('日历提醒',html)
+            self.assertEqual(html.count('<article '),2)
+            self.assertNotIn(str(Path(folder)),html)

@@ -2,24 +2,62 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">Keep the preferences you teach agents and skills across updates, and roll back a single change if it makes things worse.</p>
+<p align="center">Teach agents and skills how you work. Keep approved preferences through updates and roll back one skill at a time.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2">Download v0.5.2</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3">Download v0.5.3</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Meeting notes demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
-Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. On Windows, the manager stores your rules separately from the author’s versions so you can decide what to keep for each skill.
+Agent & Skill Evolution Manager runs locally on Windows. It turns feedback you authorize into suggestions, tests changes in a copy and lets you decide what to apply. It stores your preferences separately from the author’s files. Run it directly or use the optional management skill for Chinese instructions in Codex.
 
-**v0.5.2** separates the change you requested from the value an agent picked. With authorized results from the host, you can also check whether a change reduced rework and how it affected runtime and token use.
+## A worked example
 
-Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v052)
+**Will you still have to ask for owners and deadlines after the next meeting?**
+
+Imagine a skill that writes your meeting notes as one paragraph. After a planning meeting, a budget review and a retrospective, you confirm the same request each time.
+
+> Start with the decision. Then list the action, its owner and the deadline. Mark anything undecided as “To be confirmed.”
+
+In this offline demo the first two confirmations produce no suggestion. After the third, the manager proposes a format for this project’s meeting notes skill. A separate test checks that missing owners and deadlines stay unassigned. The skill changes only after tests pass and the demo simulates approval. A one-off request to put attendees first expires.
+
+**The fourth meeting comes with no formatting reminder.** Here is how the original skill would present the same meeting.
+
+> The team discussed event registration and decided to open it on Friday. Lin will publish the registration link by Thursday at 17:00.
+
+With the approved preference, the same facts are easier to find.
+
+| Decision | Action | Owner | Deadline |
+| --- | --- | --- | --- |
+| Open registration on Friday | Publish the registration link | Lin | Thursday, 17:00 |
+
+**Does the format survive an update?** The first two updates preserve it. A third would restore paragraph mode, so the manager blocks that update. The calendar reminder skill updates independently. Rolling back the notes skill to the first approved format leaves the reminder on its new version.
+
+![Chinese report before rollback showing both formats, the blocked notes update and the successful calendar update.](docs/demo.png)
+
+Meetings, feedback and approvals are simulated. The demo formats preset fields according to the skill file and runs the actual suggestion, test, merge and rollback steps. It does not record audio, transcribe meetings, call a model or verify loading in an external host.
+
+### Try an offline update
+
+To try it, extract `agent-skill-evolution-manager-v0.5.3.zip` and open PowerShell 7 in the `agent-skill-evolution-manager` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+
+~~~powershell
+pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
+~~~
+
+This line in the Chinese output confirms that the meeting format survived and the calendar reminder updated independently.
+
+> 会议纪要保留个人格式，日历提醒独立更新成功
+
+Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
+
+The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
+
+## From feedback to an update
 
 - **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
 - **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
 - **Test before updating.** Merge changes in a copy and run your existing tests. A conflict leaves the current version in place and shows you what needs review.
 - **Undo one update at a time.** Inspect the version history and roll back a single skill without changing the others.
-
-## From feedback to an update
 
 Save the original skill first. When feedback meets the learning criteria, the manager proposes changes. In this manual review workflow, you select the rules to test with an update and decide whether to apply it.
 
@@ -35,34 +73,9 @@ flowchart TD
     A -.-> H["Roll back"]
 ```
 
-## A worked example
+With authorized data from the host, v0.5.3 also lets you review an agent’s revisions and compare rework, runtime and token use.
 
-**A list has 21 entries and each page holds 10. Will the last entry survive an update?**
-
-Imagine preparing a list of event registrations. One fictional skill calculates the page count and another handles export settings. Your rule keeps the last page even if it contains just one entry.
-
-- **Pagination keeps all 3 pages.** The first two updates preserve your rule. A third would return only 2 pages and omit entry 21. The manager catches this in a test copy and blocks the update. With exactly 20 entries, both versions return 2 pages.
-- **Table export updates independently.** The new encoding setting and your column headers both survive. The demo checks and approves this update, then writes the files. Loading those files in a host application still needs a separate check.
-
-![The Chinese report shows a blocked pagination update and a successful table export update before rollback.](docs/demo.png)
-
-The screenshot shows the state before rollback. The demo then restores pagination to its original version and leaves the export skill on its new version.
-
-### Try an offline update
-
-To try it, extract `agent-skill-evolution-manager-v0.5.2.zip` and open PowerShell 7 in the `agent-skill-evolution-manager` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
-
-~~~powershell
-pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
-~~~
-
-The terminal prints this line in Chinese. It confirms that pagination kept 3 pages and the export skill updated independently.
-
-> 清单分页保留 3 页，表格导出独立更新成功
-
-Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
-
-The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
+Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v053)
 
 ## Try the agent demo
 
