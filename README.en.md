@@ -2,13 +2,22 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">Keep the preferences you teach your AI, even when a skill gets an update.</p>
+<p align="center">Teach your AI how you work. Keep those improvements across updates.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">Download v0.5.4</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
-This local Windows app turns feedback you authorize into suggestions. After testing and approval, agents and skills can apply those preferences to new tasks.
+Do you have to teach every new assistant the same preferences? Have you ever put off a skill update because it might undo your changes?
+
+Agent & Skill Evolution Manager keeps your preferences separate from the author’s releases on your Windows PC. You can reuse proven ways of working across agents and skills and try new versions without giving up your changes.
+
+- **Fewer reminders.** Recurring feedback you authorize becomes a suggestion. Once tested and approved, it can guide future tasks. One-off experiments stay with the task.
+- **Less setup for each assistant.** Reuse a method in similar tasks. Each connected agent or skill needs permission and must pass its own checks.
+- **Your changes survive updates.** Merge new features with your rules. If they conflict, the current version stays in place and you can inspect the differences.
+- **Catch regressions early.** Run tests on a copy first. A failing test blocks the update before it can disrupt your work.
+- **Roll back one skill.** Each skill has its own version history. Restore one without changing the others.
+- **Control over your data.** Keep records on your PC, separated by user and project. Choose which skills may learn and which to monitor without changing them.
 
 ## A worked example
 
@@ -16,17 +25,13 @@ This local Windows app turns feedback you authorize into suggestions. After test
 | --- | --- |
 | Summarize this. Lead with the conclusion and keep it short. | Summarize this. |
 
-Both requests get the same answer. **The event has moved to Sunday. The venue is unchanged.**
+The shorter request used to get an explanation about the weather first. Now it gets straight to the same answer as the longer one. **The event has moved to Sunday. The venue is unchanged.**
 
 The demo uses simulated feedback from three independent tasks. After tests and a simulated approval, the skill applies the preference to a new notice. The answers use preset sentences. No model runs.
 
 ### Does the preference survive a skill update?
 
-The first two updates keep the answer short. The third would put the weather first. A calendar reminder update arrives at the same time.
-
-<p align="center"><img src="docs/demo.png" width="476" alt="The report flags a conflict and keeps the summary skill in place. Reminders update separately. The terminal confirms that only the summary skill rolled back, with its preference intact and matching checksums."></p>
-
-In the Chinese report, **需核对** means the update is on hold for review. **已更新** means the file changed. The terminal excerpt below the report shows the rollback check.
+The first two updates kept both the author’s new heading and your preference for a short answer. The third would have put the weather first. The manager blocked it while the calendar reminder updated normally. Rolling back just the summary skill kept the answer short and left the calendar on its new version.
 
 ### Try an offline update
 
@@ -39,11 +44,11 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 <details>
 <summary>How to verify your run</summary>
 
-Find this line in the terminal. The full checksums under **之前** (before) and **之后** (after rollback) should match. The image shows only the first ten characters. Values can differ between runs.
+Find this line in the terminal. The full checksums under **之前** (before) and **之后** (after rollback) should match. Values can differ between runs.
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. Loading the updated file in a host application still needs verification.
+Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. In the report, **需核对** means the update is on hold for review. **已更新** means the file changed. Loading it in the host application still needs verification.
 
 </details>
 
@@ -51,12 +56,7 @@ The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system
 
 ## From feedback to an update
 
-- **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
-- **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
-- **Test before updating.** Merge changes in a copy and run your existing tests. A conflict leaves the current version in place and shows you what needs review.
-- **Undo one update at a time.** Inspect the version history and roll back a single skill without changing the others.
-
-Save the original skill first. When feedback meets the learning criteria, the manager proposes changes. In this manual review workflow, you select the rules to test with an update and decide whether to apply it.
+Save the original skill first. Ten edits to one task still count as one task. For routine feedback, the manager waits for enough independent tasks and evidence of what worked before suggesting changes. In the manual review process below, you select rules to test, review the differences after the tests pass and approve the update before it takes effect.
 
 ```mermaid
 flowchart TD
