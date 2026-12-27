@@ -6,13 +6,13 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0">v0.5.0 다운로드</a> · <a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#오프라인으로-업데이트-체험하기">스킬 데모</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1">v0.5.1 다운로드</a> · <a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#오프라인으로-업데이트-체험하기">스킬 데모</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
 
 내 작업 방식에 맞춰 수정한 Skill에 새 파일을 덮어쓰면 그동안의 설정이 사라질 수 있습니다. 업데이트할 때마다 변경 사항을 직접 대조하는 일도 번거롭습니다. 이 관리자는 Windows에서 개인 규칙과 제작자 버전을 따로 저장해 스킬마다 어떤 변경을 반영할지 선택할 수 있게 해 줍니다.
 
-**v0.5.0**에서는 사용자가 요청한 변경 방향과 에이전트가 정한 수치를 구분합니다. 연동 프로그램이 권한 범위 안에서 결과를 제공하면 재작업 횟수, 소요 시간, 토큰 사용량도 적용 전후로 비교할 수 있습니다.
+**v0.5.1**에서는 사용자가 요청한 변경 방향과 에이전트가 정한 수치를 구분합니다. 연동 프로그램이 권한 범위 안에서 결과를 제공하면 재작업 횟수, 소요 시간, 토큰 사용량도 적용 전후로 비교할 수 있습니다.
 
-기존 데이터를 백업하고 새 패키지를 별도 폴더에 풀어 주세요. v0.4.0의 폴더 이름과 명령어를 그대로 사용합니다. 이전 프로그램의 쓰기 작업을 중지한 후 `--home` 으로 기존 데이터 경로를 지정하세요. [업그레이드 안내(중국어)](docs/plan.md#升级到-v050)
+기존 데이터를 백업하고 새 패키지를 별도 폴더에 풀어 주세요. v0.4.0의 폴더 이름과 명령어를 그대로 사용합니다. 이전 프로그램의 쓰기 작업을 중지한 후 `--home` 으로 기존 데이터 경로를 지정하세요. [업그레이드 안내(중국어)](docs/plan.md#升级到-v051)
 
 - **피드백을 개선안으로 정리합니다.** 사용자가 허용한 피드백에서 반복되는 내용을 찾아 제안합니다. 일시적인 시도는 제외하고 한 작업을 열 번 수정해도 한 건으로 셉니다.
 - **적용 범위를 정합니다.** Skill마다 학습 권한을 설정합니다. 다른 Skill에서도 쓸 수 있는 방법은 상황에 맞고 따로 승인을 받은 경우에만 공유합니다.
@@ -37,12 +37,12 @@ flowchart TD
 
 ## 에이전트 데모 실행하기
 
-Windows에서 Python 3.12, Git, PowerShell 7을 준비하세요. `agent-skill-evolution-manager-v0.5.0.zip` 의 압축을 푼 뒤 `agent-skill-evolution-manager` 폴더에서 실행하세요.
+Windows에서 Python 3.12, Git, PowerShell 7을 준비하세요. `agent-skill-evolution-manager-v0.5.1.zip` 의 압축을 푼 뒤 `agent-skill-evolution-manager` 폴더에서 실행하세요.
 
 **연속 수정 과정을 확인해 보세요.** 데모는 가상 데이터를 사용하며 종료 시 임시 파일을 정리합니다.
 
 ~~~powershell
-pwsh -NoProfile -File .sem.ps1 agent-demo --offline --revisions
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
 ~~~
 
 - 버튼 크기를 48에서 40으로, 다시 36픽셀로 줄여도 작업은 한 건입니다. 사용자는 더 작게 해 달라고 했고 36이라는 수치는 에이전트가 정했습니다. 결과를 보고 다음 작업으로 넘어가면 잠정적으로 받아들였을 가능성만 기록합니다. 결과를 봤는지 알 수 없으면 판단을 보류합니다.

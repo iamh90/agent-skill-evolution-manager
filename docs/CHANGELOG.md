@@ -1,8 +1,8 @@
 # Agent & Skill Evolution Manager（智能体与技能进化管理器） · 更新日志
 
-当前下载版本为 [v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0) 和 [v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)。
+当前下载版本为 [v0.5.1](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0) 和 [v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)。
 
-## 2026年12月27日 · v0.5.0
+## 2026年12月27日 · v0.5.1
 
 ### 新增
 
@@ -49,6 +49,7 @@
 
 1. 同一仓库的其他技能更新时，当前技能不会再误报有新版。作者撤回更新后，旧的升级确认也会失效。
 2. 修复 Windows PowerShell 5.1 误报安装清单异常、导致无法卸载的问题。已改动的文件仍会受到保护。
+3. v0.5.1 修正了中文、英文、韩文首页和验收说明里的连续修改演示命令。可直接复制运行，已安装 v0.5.0 的用户无需重装。
 
 ## 2026年12月26日 · v0.1.0
 
