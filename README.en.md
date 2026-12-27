@@ -19,12 +19,13 @@ Save the original skill first. When feedback meets the learning criteria, the ma
 
 ```mermaid
 flowchart TD
-    F["Review feedback"] --> P["Select rules"]
+    F["Feedback"] --> P["Select rules"]
     P --> C["Merge in a copy"]
     U["Author update"] --> C
     C --> T{"Checks pass?"}
+    T -->|Pass| R["Review changes"]
     T -->|Fail| K["Skip update"]
-    T -->|Pass| A["Approve & apply"]
+    R --> A["Approve & apply"]
     A -.-> H["Roll back"]
 ```
 
