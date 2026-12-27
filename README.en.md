@@ -6,13 +6,13 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1">Download v0.5.1</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#try-an-offline-update">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2">Download v0.5.2</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
 Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. On Windows, the manager stores your rules separately from the author’s versions so you can decide what to keep for each skill.
 
-**v0.5.1** separates the change you requested from the value an agent picked. With authorized results from the host, you can also check whether a change reduced rework and how it affected runtime and token use.
+**v0.5.2** separates the change you requested from the value an agent picked. With authorized results from the host, you can also check whether a change reduced rework and how it affected runtime and token use.
 
-Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v051)
+Back up your data and extract the new package to a separate folder. The folder and command names from v0.4.0 still work. Use `--home` to point to the original data. Stop the old writer before switching. [Upgrade guide in Chinese](docs/plan.md#升级到-v052)
 
 - **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
 - **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
@@ -35,9 +35,38 @@ flowchart TD
     A -.-> H["Roll back"]
 ```
 
+## A worked example
+
+**A list has 21 entries and each page holds 10. Will the last entry survive an update?**
+
+Imagine preparing a list of event registrations. One fictional skill calculates the page count and another handles export settings. Your rule keeps the last page even if it contains just one entry.
+
+- **Pagination keeps all 3 pages.** The first two updates preserve your rule. A third would return only 2 pages and omit entry 21. The manager catches this in a test copy and blocks the update. With exactly 20 entries, both versions return 2 pages.
+- **Table export updates independently.** The new encoding setting and your column headers both survive. The demo checks and approves this update, then writes the files. Loading those files in a host application still needs a separate check.
+
+![The Chinese report shows a blocked pagination update and a successful table export update before rollback.](docs/demo.png)
+
+The screenshot shows the state before rollback. The demo then restores pagination to its original version and leaves the export skill on its new version.
+
+### Try an offline update
+
+To try it, extract `agent-skill-evolution-manager-v0.5.2.zip` and open PowerShell 7 in the `agent-skill-evolution-manager` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+
+~~~powershell
+pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
+~~~
+
+The terminal prints this line in Chinese. It confirms that pagination kept 3 pages and the export skill updated independently.
+
+> 清单分页保留 3 页，表格导出独立更新成功
+
+Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
+
+The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
+
 ## Try the agent demo
 
-On Windows with Python 3.12, Git and PowerShell 7, extract `agent-skill-evolution-manager-v0.5.1.zip` and run this inside `agent-skill-evolution-manager`.
+Run the following commands from the same folder in PowerShell 7.
 
 **Try a sequence of revisions.** The demo uses synthetic data and removes its temporary files when it exits.
 
@@ -58,40 +87,13 @@ The manager does not monitor conversations or files. A host integration must sup
 pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ~~~
 
-A user asks for just the first line of a summary. Details remain visible during review. After the checks pass and the change is approved, only that user gets the shorter answer. A second user still sees details. Pausing the rule restores the previous output.
+Two people use the same assistant to read a check report. One wants just the verdict. The other needs the details. Both see the full report during review. After testing and approval, only the first person gets the short version. Pausing that rule brings the details back.
 
 The host chooses skills first. A missing optional feature can be suggested only after comparable tasks show a benefit and permissions match. Declining it ends the prompt for that task. The host must implement the integration and any actual calls.
 
 Regressions and hard limits block adoption. A significant cost increase requires review. Offline replays make no model calls. Missing provider usage is marked unverified. Back up the existing data, recheck pending changes, and keep agent data in a separate directory. The Python and local JSON interfaces start no network service.
 
 [Integration and cost controls (Chinese)](docs/经验治理.md#智能体本机接入指南) · [Offline example](asem/agent_cli.py)
-
-## A worked example
-
-**Can one skill update if another fails its checks?** The offline demo uses two fictional skills to show what happens.
-
-- **Pricing stays on its current version.** For an input of 10,100, a personal rule sets the quote to 11,000. Two updates preserve that result. The third would return 10,900, so the manager blocks it during testing.
-- **Korean translation updates independently.** This skill passes its own checks. The demo approves and writes its files separately. You still need to verify that the application using the skill loads the new files.
-
-![The demo report flags the rounding conflict and confirms that the Korean translation files were updated.](https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/demo.png)
-
-The report is in Chinese and shows the results before rollback. The demo then restores the pricing skill to its state before the first two updates.
-
-### Try an offline update
-
-Open PowerShell 7 in the project directory. Use Python 3.12 and Git. No third-party Python packages are required.
-
-~~~powershell
-pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
-~~~
-
-The command prints its results in Chinese. Look for this line.
-
-> 报价向下取整被拦截，韩语翻译独立更新成功
-
-Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
-
-The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
 ## Manage your own skills
 

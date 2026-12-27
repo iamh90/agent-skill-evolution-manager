@@ -6,13 +6,13 @@
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1">下载 v0.5.1</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#先试一次离线更新">技能演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2">下载 v0.5.2</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">技能演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
 
 你花时间教会一个技能按自己的习惯做事。作者发布新版后，直接覆盖文件可能丢掉这些调整，手动合并又得一条条核对。管理器在 Windows 上把个人经验和作者版本分开保存，让你能逐个技能决定保留什么、更新什么。
 
-**v0.5.1**　你说“再小一点”，智能体选了 36 像素。管理器能分清你要求的方向和它选择的数值。获准接入后，还能逐项复核建议生效后是否减少返工、增加耗时或模型用量。
+**v0.5.2**　你说“再小一点”，智能体选了 36 像素。管理器能分清你要求的方向和它选择的数值。获准接入后，还能逐项复核建议生效后是否减少返工、增加耗时或模型用量。
 
-程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v051)指定原库。
+程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v052)指定原库。
 
 - **把反馈变成经验。** 管理器会从你允许使用的反馈中整理改进建议，过滤临时尝试。同一件事改十次，仍只算一次任务。
 - **让经验用在合适的地方。** 每个技能单独设置学习权限。通用方法可以按场景共享，其他技能需逐个获准使用。
@@ -35,9 +35,42 @@ flowchart TD
     A -.-> H["按需回滚"]
 ```
 
+## 实际运行示例
+
+**21 条记录，每页放 10 条。更新后，最后一条还在吗？**
+
+假设你在整理一份报名清单。离线演示用两个虚构技能分别计算页数和设置表格导出格式。你的规则是最后一页哪怕只有 1 条也要保留。
+
+- **清单分页保留 3 页。** 前两次更新都保留了这条规则。第三次更新只算出 2 页，会漏掉第 21 条。管理器在副本里发现差异，拦下了这次更新。用 20 条再试，两种算法都是 2 页。
+- **表格导出照常更新。** 新版增加了文件编码设置，也保留了你要求的表头。演示通过检查并单独批准后写入文件，实际应用是否加载还要另行验证。
+
+![回滚前的离线报告。清单分页因规则冲突保留当前版，表格导出已更新。](docs/demo.png)
+
+图中是回滚前的结果。演示最后只把分页技能恢复到前两次更新之前，表格导出仍是新版。
+
+### 先试一次离线更新
+
+想亲自验证时，下载 `agent-skill-evolution-manager-v0.5.2.zip` ，解压后进入 `agent-skill-evolution-manager` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+
+~~~powershell
+pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
+~~~
+
+看终端中的这一行。
+
+> 清单分页保留 3 页，表格导出独立更新成功
+
+检查回滚后的摘要是否与最初保存的摘要相同。在 `demo-output/reports/` 目录中打开 `demo-*.html` ，即可离线查看上面的报告。
+
+启动脚本优先查找 `ASEM_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
+
+演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/agent-skill-evolution-manager/SKILL.md)。
+
+[版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
+
 ## 体验智能体进化
 
-管理器提供 Python 接口和本机 JSON（结构化数据）命令。需要 Windows、Python 3.12 和 Git（版本管理工具）。下载 `agent-skill-evolution-manager-v0.5.1.zip` ，解压后进入 `agent-skill-evolution-manager` 目录，用 PowerShell 7 运行。
+管理器提供 Python 接口和本机 JSON（结构化数据）命令。以下演示沿用上面的运行环境和程序目录。
 
 **先看一次连续修改。** 这个演示使用合成资料，结束后清理临时目录。
 
@@ -50,7 +83,7 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
 
 管理器不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
 
-[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v051)
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v052)
 
 **再试同一智能体的用户隔离。**
 
@@ -58,7 +91,7 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
 pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ~~~
 
-同一位用户提出“汇总只给首行结论”后，待审期间仍有明细。独立用例通过并批准后，下一次汇总只显示结论。另一位用户仍有明细，暂停后第一位用户也恢复原样。演示在临时目录中执行，结束即清理。
+两个人用同一个助手看检查报告。第一位只想看“检查通过”，第二位还要看“明细可查”。审核期间两人都看到完整报告。测试通过并批准后，只有第一位收到简短结论。暂停这条规则，两人又都能看到明细。演示在临时目录运行，结束即清理。
 
 [开发者接入与权限](docs/经验治理.md) · [查看可执行示例](asem/agent_cli.py) · [Python 接口](asem/agents.py)
 
@@ -71,37 +104,6 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 比如用户想让手机上的表格更好读。宿主已经完成排版时就结束。还存在横向滚动时，经过核验的可选分栏可以和相关建议一起提示，用户拒绝后本任务不再问。仅有说明、没有依赖或权限时不会执行。管理器不会自行接管 Codex。
 
 [查看接入范围和操作步骤](docs/经验治理.md#按需补足原生遗漏) · [复核示例与限制](docs/验收.md)
-
-## 实际运行示例
-
-**一个技能更新失败，另一个还能升级吗？** 离线演示用两个虚构技能验证这一点。
-
-- **票务报价保留原版。** 输入 10,100 时，个人规则要求报价 11,000。前两次作者更新都保留了这条规则。第三次改动会让报价变成 10,900，管理器在副本中发现差异，拦下了这次更新。
-- **韩语翻译独立更新。** 翻译技能通过了自己的检查，获批后写入新版文件。要确认新版本是否生效，还需在使用该技能的应用里验证。
-
-![离线报告中，票务报价因取整冲突保留原版，韩语翻译已写入新文件。](https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/demo.png)
-
-报告记录的是回滚前的结果。演示最后会把报价技能恢复到前两次更新之前，终端会给出可对照的版本摘要。
-
-### 先试一次离线更新
-
-在程序目录用 PowerShell 7 运行下面的命令。需要 Python 3.12 和 Git，无须安装第三方 Python 包。
-
-~~~powershell
-pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
-~~~
-
-终端会显示一条结果。
-
-> 报价向下取整被拦截，韩语翻译独立更新成功
-
-检查回滚后的摘要是否与最初保存的摘要相同。在 `demo-output/reports/` 目录中打开 `demo-*.html` ，即可离线查看上面的报告。
-
-启动脚本优先查找 `ASEM_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
-
-演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/agent-skill-evolution-manager/SKILL.md)。
-
-[版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
 ## 管理自己的技能
 
@@ -235,13 +237,13 @@ $inputData | .\asem.ps1 collaborate --home $data
 
 ### 怎样验证一条规则
 
-用 `case $id` 从标准输入读取单个 JSON 对象。下例仅适用于同时定义了倍率、步长和取整方向的演示数据。
+用 `case $id` 从标准输入读取单个 JSON 对象。下例沿用每页 10 条的规则。只有同时定义了 `ratio=0.1` 、 `step=1` 和 `round=up` 的技能才适用。另用 31 条记录验证最后一页也算在内，预期共 4 页。
 
 ~~~json
-{"family":"金额上界","split":"holdout","kind":"scale","key":"ratio","input":10100,"expected":11000}
+{"family":"最后一页","split":"holdout","kind":"scale","key":"ratio","input":31,"expected":4}
 ~~~
 
-支持 contains 包含、absent 排除、option 选项和 scale 金额。按任务族区分 train 训练集和 holdout 保留集。每条规则另查指定范围内与范围外的差异。普通句子只能检查文本和路由，不能推断模型理解了语义。自动采用至少需要 5 组独立行为保留用例、两轮连续通过、目标改进、无风险阻断，学习和升级权限须分别满足。
+支持 contains 包含、absent 排除、option 选项和 scale 数值换算。按任务族区分 train 训练集和 holdout 保留集。每条规则另查指定范围内与范围外的差异。普通句子只能检查文本和路由，不能推断模型理解了语义。自动采用至少需要 5 组独立行为保留用例、两轮连续通过、目标改进、无风险阻断，学习和升级权限须分别满足。
 
 `case $id --list` 核对现有用例。 `--retire $caseId` 停用，`--restore $caseId` 恢复。两者都须附 `--reason` 和当前预览摘要，保留原记录。改动后重新审阅，不能为通过回归随意弱化验收。冲突时先看 `sync` 返回的规则编号、失败用例与可计算的模拟差异。 `review $id` 只保留冲突关联编号，避免再次抄录用例内容。
 
