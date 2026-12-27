@@ -1,18 +1,47 @@
 <h1 align="center">Skill 自进化管理器</h1>
 
-<p align="center">在 Windows 上合并 Skill 作者的更新，保留个人规则。每个技能都能单独测试和回滚。</p>
+<p align="center">让 AI 技能记住你反复确认的做法，更新时也能保留这些经验。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
 <p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">下载 v0.2.0</a> · <a href="#先试一次离线更新">离线演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
 
-![同一轮更新中，报价技能因取整规则冲突保留原版，韩语翻译技能独立更新。](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+你花时间教会一个技能按自己的习惯做事。作者发布新版后，直接覆盖文件可能丢掉这些调整，手动合并又得一条条核对。Skill 自进化管理器在 Windows 上把个人经验和作者版本分开保存，让你能逐个技能决定保留什么、更新什么。
 
-报价技能保留原版，韩语翻译单独更新。图为回滚前的演示报告，翻译文件写入后还需验证宿主能否加载。
+- **把反馈变成经验。** 管理器会从你允许使用的反馈中整理改进建议，过滤临时尝试。同一件事改十次，仍只算一次任务。
+- **让经验用在合适的地方。** 每个技能单独设置学习权限。通用方法可以按场景共享，其他技能需逐个获准使用。
+- **更新前先验证。** 在副本里合并作者的改动，用已有测试检查结果。发生冲突就保留当前版本，列出需要核对的差异。
+- **按需回滚。** 如果更新后效果不理想，可以单独回滚这个技能，让其他技能继续使用各自的版本。
 
-## 先试一次离线更新
+## 从反馈到更新，经验如何保留下来
 
-在程序目录用 PowerShell 7 运行下面的命令。需要 Python 3.12 和 Git，无须安装第三方 Python 包。演示只用虚构技能，结果保存在当前目录的 demo-output 下。
+先保存技能原件。积累了足够的有效反馈后，管理器会提出改进建议。在下图的手动审阅流程中，你先选出要保留的规则，管理器再用新版试跑。即使测试通过，也要经你批准才会更新。
+
+```mermaid
+flowchart TD
+    F["从获准的反馈中提炼建议"] --> P["选定个人规则"]
+    P --> C["在副本中合并"]
+    U["作者更新"] --> C
+    C --> T{"冲突检查与测试"}
+    T -->|未通过| K["保留当前版"]
+    T -->|通过| A["审阅批准后更新"]
+    A -.-> H["按需回滚"]
+```
+
+## 实际运行示例
+
+**一个技能更新失败，另一个还能升级吗？** 离线演示用两个虚构技能验证这一点。
+
+- **票务报价保留原版。** 输入 10,100 时，个人规则要求报价 11,000。前两次作者更新都保留了这条规则。第三次改动会让报价变成 10,900，管理器在副本中发现差异，拦下了这次更新。
+- **韩语翻译独立更新。** 翻译技能通过了自己的检查，获批后写入新版文件。要确认新版本是否生效，还需在使用该技能的应用里验证。
+
+![离线报告中，票务报价因取整冲突保留原版，韩语翻译已写入新文件。](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+
+报告记录的是回滚前的结果。演示最后会把报价技能恢复到前两次更新之前，终端会给出可对照的版本摘要。
+
+### 先试一次离线更新
+
+在程序目录用 PowerShell 7 运行下面的命令。需要 Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
 pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
@@ -22,11 +51,11 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 
 > 报价向下取整被拦截，韩语翻译独立更新成功
 
-输入 10,100 时，原规则报价为 11,000。连续合并两次作者更新后，这条个人规则仍然有效。第三次更新会把报价改为 10,900，回归测试将它拦下。演示最后回滚报价技能，终端中的前后摘要应当相同。打开 `demo-output/reports/` 里的 `demo-*.html` 即可离线查看报告。
+检查回滚后的摘要是否与最初保存的摘要相同。在 `demo-output/reports/` 目录中打开 `demo-*.html` ，即可离线查看上面的报告。
 
 启动脚本优先查找 `SKILLEVO_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 
-解压和演示不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/skill-evolution-manager/SKILL.md)。
+演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/skill-evolution-manager/SKILL.md)。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 

@@ -1,16 +1,45 @@
 <h1 align="center">Skill Evolution Manager</h1>
 
-<p align="center">Merge upstream skill updates on Windows while keeping your own rules. Test and roll back each skill independently.</p>
+<p align="center">Keep the habits you teach your AI skills, even when their authors ship updates.</p>
 
 <p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
 <p align="center"><a href="https://github.com/iamh90/skill-evolution-manager/releases/tag/v0.2.0">Download v0.2.0</a> · <a href="#try-an-offline-update">Try the demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
-![A rounding conflict blocks the pricing update. The Korean translation skill updates independently.](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. Skill Evolution Manager for Windows stores your rules separately from the author’s versions so you can decide what to keep for each skill.
 
-The pricing update was blocked. The Korean translation files were updated and still need verification in the host. This Chinese report shows the sample data before rollback.
+- **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
+- **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
+- **Test before updating.** Merge changes in a copy and run your existing tests. A conflict leaves the current version in place and shows you what needs review.
+- **Undo one update at a time.** Inspect the version history and roll back a single skill without changing the others.
 
-## Try an offline update
+## From feedback to an update
+
+Save the original skill first. When feedback meets the learning criteria, the manager proposes changes. In this manual review workflow, you select the rules to test with an update and decide whether to apply it.
+
+```mermaid
+flowchart TD
+    F["Suggest rules from feedback"] --> P["Select rules"]
+    P --> C["Merge in a copy"]
+    U["Author update"] --> C
+    C --> T{"Checks and tests"}
+    T -->|Fail| K["Keep current version"]
+    T -->|Pass| A["Apply after approval"]
+    A -.-> H["Roll back if needed"]
+```
+
+## A worked example
+
+**Can one skill update if another fails its checks?** The offline demo uses two fictional skills to show what happens.
+
+- **Pricing stays on its current version.** For an input of 10,100, a personal rule sets the quote to 11,000. Two updates preserve that result. The third would return 10,900, so the manager blocks it during testing.
+- **Korean translation updates independently.** This skill passes its own checks. The demo approves and writes its files separately. You still need to verify that the application using the skill loads the new files.
+
+![The demo report flags the rounding conflict and confirms that the Korean translation files were updated.](https://raw.githubusercontent.com/iamh90/skill-evolution-manager/main/docs/demo.png)
+
+The report is in Chinese and shows the results before rollback. The demo then restores the pricing skill to its state before the first two updates.
+
+### Try an offline update
 
 Open PowerShell 7 in the project directory. Use Python 3.12 and Git. No third-party Python packages are required.
 
@@ -22,7 +51,7 @@ The command prints its results in Chinese. Look for this line.
 
 > 报价向下取整被拦截，韩语翻译独立更新成功
 
-For an input of 10,100, a local rule produces a quote of 11,000. Two upstream updates preserve that result. The third would return 10,900, so the regression test blocks it. The demo then rolls back the pricing skill. Check that the before and after digests match and open `demo-*.html` in `demo-output/reports/` to review the conflict offline.
+Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
 
 The launcher checks `SKILLEVO_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
