@@ -1,16 +1,16 @@
 <p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">智能体与技能进化管理器</h1>
+<h1 align="center">智能体与技能<br>进化管理器</h1>
 
 <p align="center">让你的 AI 越用越懂你，也让每一次进步都能保留下来。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">下载 v0.5.4</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">总结演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">下载 v0.5.4</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">总结演示</a></p>
 
 好不容易把 AI 调顺手，换个助手又得从头教？技能作者发布了新功能，却担心一更新就覆盖自己的修改？
 
-这款 Windows 本地管理器把你的经验和作者版本分开保存。你可以让多个智能体和技能沿用已经验证的工作方法，也能在保留个人设置的同时试用作者的新功能。
+智能体与技能进化管理器把你的经验和作者版本分开保存在 Windows 电脑上。你可以让多个智能体和技能沿用已经验证的工作方法，也能在保留个人设置的同时试用作者的新功能。
 
 - **常用要求不用反复说。** 你授权的反馈会被整理成改进建议，通过验证和审批后就能复用。临时尝试不会变成长期偏好。
 - **换个助手也能沿用。** 同一种方法可以按场景复用。每个接入的智能体或技能都要单独获准并通过验证。

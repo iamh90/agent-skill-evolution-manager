@@ -1,12 +1,12 @@
 <p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">에이전트 및 스킬 진화 관리자</h1>
+<h1 align="center">에이전트 및 스킬<br> 진화 관리자</h1>
 
 <p align="center">쓸수록 내게 맞춰지는 AI, 업데이트 후에도 내 작업 방식은 그대로.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">v0.5.4 다운로드</a> · <a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#실행-예시">요약 데모</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">v0.5.4 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#실행-예시">요약 데모</a></p>
 
 새 AI 비서를 쓸 때마다 같은 요청을 반복하시나요? 스킬에 새 기능이 나와도 직접 바꾼 설정이 사라질까 봐 업데이트를 미룬 적이 있나요?
 

@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">Download v0.5.4</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">Download v0.5.4</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a></p>
 
 Do you have to teach every new assistant the same preferences? Have you ever put off a skill update because it might undo your changes?
 
