@@ -8,9 +8,9 @@ from time import perf_counter_ns
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from skillevo import discovery
-from skillevo.agents import Client,MeteredText
-from skillevo.core import sha
+from asem import discovery
+from asem.agents import Client,MeteredText
+from asem.core import sha
 from test_discovery import setup_skill,query,write,local,GROUP,A,GOAL
 
 

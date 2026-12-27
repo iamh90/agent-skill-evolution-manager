@@ -48,8 +48,8 @@ def adopt(s,path,src='',ref='',project='',sub='',network=False,apply=False,confi
     local=read_tree(path)
     require('SKILL.md' in local,'入口缺失')
     name=metadata(local['SKILL.md'][0])['name']
-    require(name.casefold()!='skill-evolution-manager','管理器不能接管自身')
-    require(b'<!-- skillevo:' not in local['SKILL.md'][0],'目录已有其他管理器标记，请使用原库核对')
+    require(name.casefold() not in MANAGER_IDS,'管理器不能接管自身')
+    require(not has_marker(local['SKILL.md'][0]),'目录已有其他管理器标记，请使用原库核对')
     checked_access(path)
     require(not confidential(local),'疑似凭据，不能保存')
     require(not any(path.is_relative_to(p) or p.is_relative_to(path) for p in (Path(row[0])
@@ -121,7 +121,7 @@ def thresholds(s,i):
     return validate_thresholds(json.loads(row[0])) if row else DEFAULTS.copy()
 
 def policy_key(s,row):
-    return sha(['engine-6',row,thresholds(s,row['id']),s.sql("select count(*) from audit where i=? and action in ('drift','rebind','policy','thresholds','bind_source','upstream_changed','case_retire','case_restore','pause','resume')",row['id']).fetchone()[0],xp.stamp(s,row['id']),[list(x) for x in s.sql('select * from cases where i=? order by id',row['id'])],
+    return sha(['engine-6',MANAGER_ID,row,thresholds(s,row['id']),s.sql("select count(*) from audit where i=? and action in ('drift','rebind','policy','thresholds','bind_source','upstream_changed','case_retire','case_restore','pause','resume')",row['id']).fetchone()[0],xp.stamp(s,row['id']),[list(x) for x in s.sql('select * from cases where i=? order by id',row['id'])],
                 [list(x) for x in target_rules(s,row['id']) if row['id'] in json.loads(x['data'])['targets']]])
 
 def observed_source(s,i,parent,commit):
@@ -196,7 +196,7 @@ def _stage(s,i,rules,update,cache):
             from .evaluate import explain_conflict
             exc.impact=explain_conflict(s,i,merged,rules,exc.field)
         raise
-    if (not job and ref==old['commit'] and base==u and merged==local and live==out and
+    if (not job and ref==old['commit'] and base==u and merged==local and same_output(live,out) and
             rules==old['R'] and covered==old['covered']):
         # B and L have already been read and verified. Also verify D if distinct.
         if old['D'] not in (old['B'],old['L']):

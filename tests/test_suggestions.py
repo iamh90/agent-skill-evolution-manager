@@ -2,7 +2,7 @@
 from io import StringIO
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.cli import *
+from asem.cli import *
 
 class Suggestions(Managed):
     def setUp(self):
@@ -98,7 +98,7 @@ class Suggestions(Managed):
             provider.suggest('保留页码')
             with self.assertRaises(Block):
                 provider.suggest('保留页码')
-        with patch('skillevo.evaluate.time.strftime',return_value='next-day'):
+        with patch('asem.evaluate.time.strftime',return_value='next-day'):
             provider.suggest('保留页码')
         self.assertEqual(self.http.call_count,3)
 

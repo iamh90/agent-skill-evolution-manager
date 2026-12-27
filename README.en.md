@@ -6,11 +6,11 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0">Download v0.3.0</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#try-an-offline-update">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0">Download v0.4.0</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#try-an-offline-update">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
 Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. On Windows, the manager stores your rules separately from the author’s versions so you can decide what to keep for each skill.
 
-**v0.3.0** adds agent policies scoped to a user and project. Compare results, elapsed time and token use before adopting a change. Existing skill commands and data directories still work.
+**v0.4.0** uses `agent-skill-evolution-manager` for the installation folder and the management skill. The default skill data folder is `AgentSkillEvolutionManager`. Back up existing data and pass its path with `--home`. Use `asem.ps1` or run `python -B -X utf8 -m asem --help` from the extracted folder.
 
 - **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
 - **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
@@ -35,10 +35,10 @@ flowchart TD
 
 ## Try the agent demo
 
-On Windows with Python 3.12, Git and PowerShell 7, extract `agent-skill-evolution-manager-v0.3.0.zip` and run this inside `skill-evolution-manager`.
+On Windows with Python 3.12, Git and PowerShell 7, extract `agent-skill-evolution-manager-v0.4.0.zip` and run this inside `agent-skill-evolution-manager`.
 
 ~~~powershell
-pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ~~~
 
 A user asks for just the first line of a summary. Details remain visible during review. After the checks pass and the change is approved, only that user gets the shorter answer. A second user still sees details. Pausing the rule restores the previous output.
@@ -47,7 +47,7 @@ The host chooses skills first. A missing optional feature can be suggested only 
 
 Regressions and hard limits block adoption. A significant cost increase requires review. Offline replays make no model calls. Missing provider usage is marked unverified. Back up the existing data, recheck pending changes, and keep agent data in a separate directory. The Python and local JSON interfaces start no network service.
 
-[Integration and cost controls (Chinese)](docs/经验治理.md#智能体本机接入指南) · [Offline example](skillevo/agent_cli.py)
+[Integration and cost controls (Chinese)](docs/经验治理.md#智能体本机接入指南) · [Offline example](asem/agent_cli.py)
 
 ## A worked example
 
@@ -65,7 +65,7 @@ The report is in Chinese and shows the results before rollback. The demo then re
 Open PowerShell 7 in the project directory. Use Python 3.12 and Git. No third-party Python packages are required.
 
 ~~~powershell
-pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
+pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
 The command prints its results in Chinese. Look for this line.
@@ -74,7 +74,7 @@ The command prints its results in Chinese. Look for this line.
 
 Check that the digest after rollback matches the original. Open `demo-*.html` in `demo-output/reports/` to view the report offline.
 
-The launcher checks `SKILLEVO_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
+The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
 ## Manage your own skills
 

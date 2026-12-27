@@ -1,5 +1,5 @@
 from test_release import Managed
-from skillevo.cli import *
+from asem.cli import *
 import unittest
 
 class EndToEnd(Managed):
@@ -97,17 +97,17 @@ class EndToEnd(Managed):
     @unittest.skipUnless(os.name=='nt','Windows only')
     def test_A25_windows(self):
         shell=shutil.which('pwsh') or shutil.which('powershell')
-        target=self.root/'程序 空格'/'skill-evolution-manager'
+        target=self.root/'程序 空格'/'agent-skill-evolution-manager'
         def run(file,*args,ok=True):
             r=subprocess.run([shell,'-NoProfile','-NonInteractive','-File',str(file),*map(str,args)],
-                             capture_output=True,timeout=45,env=dict(os.environ,SKILLEVO_PYTHON=sys.executable))
+                             capture_output=True,timeout=45,env=dict(os.environ,ASEM_PYTHON=sys.executable))
             self.assertEqual(r.returncode==0,ok,r.stderr.decode(errors='replace'))
             return r.stdout
         args=ROOT/'install.ps1','-Destination',target
         run(*args)
         self.assertFalse(target.exists())
         run(*args,'-Apply')
-        self.assertEqual(json.loads(run(target/'skillevo.ps1','scan',self.live,'--json'))['items'][0]['name'],'demo')
+        self.assertEqual(json.loads(run(target/'asem.ps1','scan',self.live,'--json'))['items'][0]['name'],'demo')
         other=target/'note.txt'
         other.write_text('user')
         file=target/'README.md'

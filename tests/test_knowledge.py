@@ -1,8 +1,8 @@
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.host import *
-from skillevo.archive import export
-from skillevo.release import xp
+from asem.host import *
+from asem.archive import export
+from asem.release import xp
 
 class Knowledge(Managed):
     def setUp(self):

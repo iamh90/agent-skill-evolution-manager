@@ -1,8 +1,8 @@
 """跨版本信号、反向用例诊断和范围检查。全部文件、任务和仓库为隔离夹具。"""
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.cli import *
-from skillevo.report import overview
+from asem.cli import *
+from asem.report import overview
 
 class Attribution(Managed):
     def setUp(self):
@@ -162,7 +162,7 @@ class Attribution(Managed):
         self.assertFalse(evaluate(self.s,q['proposal'])['passed'])
         with self.assertRaisesRegex(Block,'未通过'):
             approve(self.s,q['proposal'],q['digest'])
-        with patch('skillevo.evaluate.applicable',side_effect=lambda rules,target:rules):
+        with patch('asem.evaluate.applicable',side_effect=lambda rules,target:rules):
             self.assertFalse(rule_checks(self.s,self.i,'',[r],r['text'])[0]['excluded_elsewhere'])
 
     def test_C188_shared_even_when_single_target(self):

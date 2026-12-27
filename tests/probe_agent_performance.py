@@ -6,8 +6,8 @@ from statistics import median
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from test_agents import Client,A,call,case,enroll,learn,write
-from skillevo.agent_versions import register
-from skillevo.core import sha,pack
+from asem.agent_versions import register
+from asem.core import sha,pack
 def stats(xs):
     return dict(p50_ms=round(median(xs)*1000,2),p95_ms=round(sorted(xs)[int(len(xs)*.95)-1]*1000,2))
 def measure(count,lookups,calls):

@@ -2,7 +2,7 @@ import io
 import importlib
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.host import *
+from asem.host import *
 
 class Assurance(Managed):
     def setUp(self):
@@ -14,7 +14,7 @@ class Assurance(Managed):
         b=self.bind(self.live.with_name('b'))
         self.commit(self.body+b'new=yes\n')
         calls=[]
-        mod=importlib.import_module('skillevo.merge')
+        mod=importlib.import_module('asem.merge')
         original=mod.git
         def tracked(*args,**kwargs):
             if 'fetch' in args:

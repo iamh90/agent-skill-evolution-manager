@@ -2,8 +2,8 @@
 import contextlib,json,os,statistics,sys,tempfile,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from skillevo.host import Store,adopt,policy,capture,queue,queue_status,learn,selected
-from skillevo.archive import export,restore
+from asem.host import Store,adopt,policy,capture,queue,queue_status,learn,selected
+from asem.archive import export,restore
 
 def run():
     with tempfile.TemporaryDirectory(prefix='queue-soak-') as tmp,contextlib.closing(Store(Path(tmp)/'state')) as s:

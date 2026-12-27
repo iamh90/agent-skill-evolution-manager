@@ -1,4 +1,4 @@
-from skillevo.core import *
+from asem.core import *
 import unittest
 
 class Lab(unittest.TestCase):

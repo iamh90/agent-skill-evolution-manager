@@ -1,5 +1,5 @@
 from test_release import Managed
-from skillevo.learning import *
+from asem.learning import *
 
 class Learning(Managed):
     def test_A01_A02(self):

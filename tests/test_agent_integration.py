@@ -3,8 +3,8 @@ from datetime import date
 from pathlib import Path
 import tempfile
 import unittest
-from skillevo.agents import Client, Developer, SkillSource, ToolAdapter
-from skillevo.core import Block, sha
+from asem.agents import Client, Developer, SkillSource, ToolAdapter
+from asem.core import Block, sha
 from test_agents import A,B,write,enroll,call,teach,case,learn
 
 

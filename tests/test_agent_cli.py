@@ -67,14 +67,14 @@ class LocalProtocol(unittest.TestCase):
         self.addCleanup(f.doCleanups)
         f.setUp()
         f.install()
-        f.env.update(SEM_WRAPPER=str(f.target/'skillevo.ps1'),AGENT_DATA=str(self.home))
-        demo=f.shell('pwsh','& $env:SEM_WRAPPER agent-demo --offline --json; exit $LASTEXITCODE')
+        f.env.update(ASEM_WRAPPER=str(f.target/'asem.ps1'),AGENT_DATA=str(self.home))
+        demo=f.shell('pwsh','& $env:ASEM_WRAPPER agent-demo --offline --json; exit $LASTEXITCODE')
         r=json.loads(demo)['items'][0]
         self.assertEqual(r['before'],r['other'])
         self.assertEqual(r['after'],'检查通过')
         self.assertTrue(r['passed'])
         body='''$payload='{"id":"one","name":"本机","kind":"agent","access":"owned","author":"初版","platform":"测试","areas":[{"domain":"开发","ability":"检查","scene":"交付"}]}'
-$payload | & $env:SEM_WRAPPER agent register --user 代号甲 --project 项目甲 --home $env:AGENT_DATA --json
+$payload | & $env:ASEM_WRAPPER agent register --user 代号甲 --project 项目甲 --home $env:AGENT_DATA --json
 exit $LASTEXITCODE'''
         out=json.loads(f.shell('pwsh',body))['items'][0]
         self.assertEqual(out['profile']['name'],'本机')

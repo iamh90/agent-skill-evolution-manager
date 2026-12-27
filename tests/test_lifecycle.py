@@ -1,7 +1,7 @@
 """生命周期：实例独立暂停、显式撤换过时用例、队列关闭与审阅。"""
 from test_release import Managed
-from skillevo.cli import *
-from skillevo.archive import epoch
+from asem.cli import *
+from asem.archive import epoch
 
 class Lifecycle(Managed):
     def setUp(self):

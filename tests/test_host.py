@@ -1,5 +1,5 @@
 from test_release import Managed
-from skillevo.host import *
+from asem.host import *
 
 class Host(Managed):
     def test_A23(self):

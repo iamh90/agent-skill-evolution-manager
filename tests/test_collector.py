@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.host import *
+from asem.host import *
 
 class Collector(Managed):
     def setUp(self):

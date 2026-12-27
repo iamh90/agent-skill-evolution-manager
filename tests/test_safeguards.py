@@ -1,9 +1,9 @@
 """失效记录优先。所有真实文件均为测试创建的临时夹具。"""
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.archive import export,restore
-from skillevo.cli import preview
-from skillevo.host import *
+from asem.archive import export,restore
+from asem.cli import preview
+from asem.host import *
 
 class Safeguards(Managed):
     def setUp(self):
@@ -134,7 +134,7 @@ class Safeguards(Managed):
     def test_C143_restore_rechecks_authority(self):
         proof=export(self.s,self.zip)
         dest=self.root/'copy'
-        from skillevo import archive
+        from asem import archive
         real=archive.atomic
         def concurrent_write(*args):
             real(*args)

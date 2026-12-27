@@ -1,8 +1,8 @@
 from test_release import Managed
-from skillevo.restore import *
-from skillevo.archive import export,restore
-from skillevo.report import report
-from skillevo.host import *
+from asem.restore import *
+from asem.archive import export,restore
+from asem.report import report
+from asem.host import *
 import unittest
 
 class Recovery(Managed):

@@ -2,8 +2,8 @@
 from pathlib import Path
 import tempfile
 import unittest
-from skillevo.agents import Client,Router
-from skillevo.core import Block,sha
+from asem.agents import Client,Router
+from asem.core import Block,sha
 from test_agents import A,B,case,enroll,call,learn,teach,write
 
 

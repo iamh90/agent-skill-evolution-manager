@@ -1,6 +1,11 @@
 import contextlib, hashlib, json, os, re, shutil, sqlite3, stat, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
 
+# 两代目录都是管理器自身。旧标识只用于识别和保护历史文件。
+MANAGER_ID = 'agent-skill-evolution-manager'
+MANAGER_IDS = frozenset({MANAGER_ID, 'skill-evolution-manager'})
+DATA_DIRECTORY = 'AgentSkillEvolutionManager'
+
 class Block(Exception):
     def __init__(self, message, code=4):
         super().__init__(message)
@@ -104,7 +109,7 @@ def scan(roots):
                 yield dict(name=p.name,path=str(p),status='invalid')
 
 def protected(p):
-    return bool(set(map(str.lower,p.parts)) & {'.system','plugins','plugin-cache','windowsapps','program files','skill-evolution-manager'})
+    return bool(set(map(str.lower,p.parts)) & {'.system','plugins','plugin-cache','windowsapps','program files',*MANAGER_IDS})
 
 def doctor():
     out={'python':sys.version.split()[0],'platform':sys.platform,'desktop':'未验证','CLI事件':'未验证','WSL':'未探测','user':Path.home().name,

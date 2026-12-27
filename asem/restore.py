@@ -178,7 +178,7 @@ def reconcile(s,i,mode='inspect',apply=False,seal=''):
         xp.check_body(s,i,local)
         require(xp.valid(s,i,old['R'])==old['R'],'新增修改与撤回同时存在，须人工拆分')
         out,covered=render(local,old['R'])
-        require(index(out)==prior,'无法无损区分个人块，需人工处理')
+        require(same_output(files,out),'无法无损区分个人块，需人工处理')
         new=dict(old,L=index(local),D=prior,covered=covered)
     else:
         base=load(s,old['B'])

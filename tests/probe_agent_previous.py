@@ -1,12 +1,13 @@
-"""单独运行。仅执行已核对的公开 v0.2.0 下载包，测试旧库读写、并存与回退。"""
+"""单独运行。仅执行已核对的公开 v0.2.0 与 v0.3.0 下载包，测试旧库读写、并存与回退。"""
 from contextlib import closing
 from pathlib import Path
 import hashlib, json, os, subprocess, sys, tempfile, zipfile, io
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from skillevo.core import Store,sha
-from skillevo.agents import Client
-from skillevo.release import instance,release
+from asem.core import Store,sha
+from asem.agents import Client
+from asem.release import instance,release,stage,publish
+from asem.learning import selected,binding
 from test_agents import enroll,learn,call,case,write
 
 CREATE=r"""
@@ -51,9 +52,15 @@ with contextlib.closing(Store(Path.cwd().parent/'old')) as s:
 """
 
 
-def run():
-    raw=(ROOT.parent/'skill-evolution-manager-v0.2.0.zip').read_bytes()
-    if hashlib.sha256(raw).hexdigest()!=SHA or not __debug__:
+PACKAGES={
+    'v0.2.0':('skill-evolution-manager-v0.2.0.zip',SHA),
+    'v0.3.0':('agent-skill-evolution-manager-v0.3.0.zip','871aa1ec26f9d76c992abf3011e6a573694d93209a9edacc22a11458efca83b4'),
+}
+
+def run(version):
+    name,expected=PACKAGES[version]
+    raw=(ROOT.parent/name).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=expected or not __debug__:
         raise RuntimeError('原包不匹配或断言关闭')
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp).resolve()
@@ -87,8 +94,23 @@ def run():
         assert old(CHECK,data['id'],data['active']).strip()=='verified'
         assert original!=sha(path.read_bytes())
         assert live.read_bytes()==body and call(c)['output']=='甲'
-        print('v0.2.0 -> v0.3.0 -> v0.2.0 旧库可读写，个人规则和原件一致，智能体资料独立保留')
+        i=data['id']
+        with closing(Store(home)) as s:
+            assert stage(s,i,selected(s,i),False)['status']=='no_change'
+            assert instance(s,i)['active']==data['active'] and live.read_bytes()==body
+            publish(s,rollback={i:data['first']})
+            assert b'style=plain' not in live.read_bytes()
+            publish(s,rollback={i:data['active']})
+            # 退回无规则的版本会暂停该实例的规则。历史快照不能越过暂停。
+            assert b'style=plain' not in live.read_bytes() and not selected(s,i)
+            args=(s,i,data['rule'],'resume','已核实旧版规则')
+            binding(*args,True,binding(*args)['digest'])
+            publish(s,rollback={i:data['active']})
+            assert live.read_bytes()==body and live.read_bytes().count(b'style=plain')==1
+        print(f'{version} → v0.4.0 → {version} 旧库可读写，个人规则无重复，原件可回滚，智能体资料独立保留')
 
 
 if __name__=='__main__':
-    run()
+    if len(sys.argv)>2 or (len(sys.argv)==2 and sys.argv[1] not in PACKAGES):
+        raise SystemExit('可选的旧版本为 v0.2.0 或 v0.3.0')
+    run(sys.argv[1] if len(sys.argv)>1 else 'v0.2.0')

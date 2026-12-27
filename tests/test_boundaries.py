@@ -1,7 +1,7 @@
 from test_release import Managed
-from skillevo.host import *
-from skillevo.restore import *
-from skillevo.archive import export,restore
+from asem.host import *
+from asem.restore import *
+from asem.archive import export,restore
 
 class Boundaries(Managed):
     def test_B21_auto_learning(self):

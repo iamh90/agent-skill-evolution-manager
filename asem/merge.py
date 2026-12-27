@@ -402,11 +402,33 @@ def verify_documents(tree):
             require(resolved in tree or any(k.startswith(resolved+'/') for k in tree),
                     '缺失引用 '+name+' → '+link,5)
 
+# 只在核对已登记的快照时容许旧标记。写入始终使用当前技能标识。
+BLOCK_START=('<!-- '+MANAGER_ID+':').encode()
+BLOCK_END=('<!-- /'+MANAGER_ID+' -->').encode()
+PREVIOUS_START=b'<!-- skillevo:'
+PREVIOUS_END=b'<!-- /skillevo -->'
+
+def has_marker(raw):
+    return any(mark in raw for mark in (BLOCK_START,BLOCK_END,PREVIOUS_START,PREVIOUS_END))
+
+def same_output(actual,expected):
+    if actual==expected:
+        return True
+    raw,mode=expected['SKILL.md']
+    body,mark,tail=raw.partition(BLOCK_START)
+    if not mark or not tail.startswith(b'v1 '):
+        return False
+    content,end,newline=tail.rpartition(BLOCK_END)
+    if not end or newline not in (b'\n',b'\r\n'):
+        return False
+    previous=body+PREVIOUS_START+content+PREVIOUS_END+newline
+    return actual=={**expected,'SKILL.md':(previous,mode)}
+
 def render(tree,rules):
     raw,mode=tree['SKILL.md']
     metadata(raw)
     text=raw.decode()
-    require('<!-- skillevo:' not in text,'检测到未知受管块')
+    require(not has_marker(raw),'检测到未知受管块')
     conflict=semantic(text,[r['text'] for r in rules])
     if conflict:
         problem=Block('语义冲突 '+str(conflict)+'，个人规则与正文不能同时满足')
@@ -416,13 +438,14 @@ def render(tree,rules):
     covered=[]
     for r in rules:
         line=r['text']
+        require(not has_marker(line.encode()),'规则中不能嵌入管理器标记')
         if line in text.splitlines():
             covered.append(r['id'])
         elif line not in extra:
             extra.append(line)
     if extra:
         nl='\r\n' if b'\r\n' in raw else '\n'
-        block=nl.join(['','',f'<!-- skillevo:v1 {sha(rules)} -->','## 个人经验',*extra,'<!-- /skillevo -->',''])
+        block=nl.join(['','',f'{BLOCK_START.decode()}v1 {sha(rules)} -->','## 个人经验',*extra,BLOCK_END.decode(),''])
         require(len(block.encode())<=8192,'经验超长，需整理')
         raw+=block.encode()
     out={**tree,'SKILL.md':(raw,mode)}

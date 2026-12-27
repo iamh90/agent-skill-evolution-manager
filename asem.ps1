@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$python=$env:SKILLEVO_PYTHON
+$python=$env:ASEM_PYTHON
 if(!$python){
     $python=Get-ChildItem -Path 'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime*\dependencies\python\python.exe' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
 }

@@ -1,7 +1,7 @@
 """使用合成的多技能协作和隔离仓库验收，不读取真实会话。"""
 from test_release import Managed
-from skillevo.cli import *
-from skillevo.archive import epoch
+from asem.cli import *
+from asem.archive import epoch
 from unittest.mock import patch
 from datetime import date
 import io
@@ -102,7 +102,7 @@ class Cooperation(Managed):
         self.assertFalse(release(self.s,self.i)['R'])
 
     def test_D04_volume_and_weekly(self):
-        with patch('skillevo.learning.learn',wraps=learn) as fn:
+        with patch('asem.learning.learn',wraps=learn) as fn:
             self.assertEqual(co.organize(self.s,MON)['mode'],'每周整理')
             self.assertFalse(co.organize(self.s,MON)['items'])
             for n in (1,2):

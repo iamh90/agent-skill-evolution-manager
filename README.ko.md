@@ -6,11 +6,11 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0">v0.3.0 다운로드</a> · <a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#오프라인으로-업데이트-체험하기">스킬 데모</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0">v0.4.0 다운로드</a> · <a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#오프라인으로-업데이트-체험하기">스킬 데모</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
 
 내 작업 방식에 맞춰 수정한 Skill에 새 파일을 덮어쓰면 그동안의 설정이 사라질 수 있습니다. 업데이트할 때마다 변경 사항을 직접 대조하는 일도 번거롭습니다. 이 관리자는 Windows에서 개인 규칙과 제작자 버전을 따로 저장해 스킬마다 어떤 변경을 반영할지 선택할 수 있게 해 줍니다.
 
-**v0.3.0**에서는 에이전트의 경험을 사용자와 프로젝트별로 관리합니다. 변경 전후의 결과, 소요 시간, 토큰 사용량을 비교할 수 있습니다. 기존 스킬 명령과 데이터 폴더는 그대로 사용할 수 있습니다.
+**v0.4.0**부터 설치 폴더와 관리 스킬의 이름은 `agent-skill-evolution-manager`입니다. 스킬 데이터의 기본 폴더는 `AgentSkillEvolutionManager`입니다. 기존 데이터는 먼저 백업한 뒤 `--home`으로 경로를 지정하세요. 새 실행 스크립트는 `asem.ps1`입니다. 프로그램 폴더에서 `python -B -X utf8 -m asem --help` 명령으로도 시작할 수 있습니다.
 
 - **피드백을 개선안으로 정리합니다.** 사용자가 허용한 피드백에서 반복되는 내용을 찾아 제안합니다. 일시적인 시도는 제외하고 한 작업을 열 번 수정해도 한 건으로 셉니다.
 - **적용 범위를 정합니다.** Skill마다 학습 권한을 설정합니다. 다른 Skill에서도 쓸 수 있는 방법은 상황에 맞고 따로 승인을 받은 경우에만 공유합니다.
@@ -35,10 +35,10 @@ flowchart TD
 
 ## 에이전트 데모 실행하기
 
-Windows에서 Python 3.12, Git, PowerShell 7을 준비하세요. `agent-skill-evolution-manager-v0.3.0.zip` 의 압축을 푼 뒤 `skill-evolution-manager` 폴더에서 실행하세요.
+Windows에서 Python 3.12, Git, PowerShell 7을 준비하세요. `agent-skill-evolution-manager-v0.4.0.zip` 의 압축을 푼 뒤 `agent-skill-evolution-manager` 폴더에서 실행하세요.
 
 ~~~powershell
-pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ~~~
 
 한 사용자가 요약의 첫 줄만 보여 달라고 요청합니다. 검토 중에는 세부 내용도 표시됩니다. 테스트를 통과하고 승인을 받으면 요청한 사용자에게만 첫 줄이 보입니다. 다른 사용자는 계속 세부 내용을 볼 수 있습니다. 규칙을 일시 중지하면 이전 출력으로 돌아갑니다.
@@ -47,7 +47,7 @@ pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
 
 이전에 통과한 검사를 통과하지 못하거나 상한을 넘으면 변경을 차단합니다. 비용이 크게 늘면 검토가 필요합니다. 오프라인 검증은 모델을 호출하지 않으며 실제 사용량이 없으면 미확인으로 표시합니다. 업그레이드 전에 기존 데이터를 백업하고 대기 중인 변경을 다시 검토하세요. 에이전트 데이터는 별도 폴더에 보관합니다. Python 인터페이스와 로컬 JSON 명령은 네트워크 서비스를 시작하지 않습니다.
 
-[연동 및 비용 관리 안내(중국어)](docs/经验治理.md#智能体本机接入指南) · [오프라인 예제](skillevo/agent_cli.py)
+[연동 및 비용 관리 안내(중국어)](docs/经验治理.md#智能体本机接入指南) · [오프라인 예제](asem/agent_cli.py)
 
 ## 실행 예시
 
@@ -65,7 +65,7 @@ pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
 프로그램 폴더에서 PowerShell 7을 열고 아래 명령을 실행하세요. Python 3.12와 Git이 필요합니다. 별도로 설치할 Python 패키지는 없습니다.
 
 ~~~powershell
-pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
+pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
 실행 결과는 중국어로 표시됩니다. 다음 문구를 확인하세요.
@@ -74,7 +74,7 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 
 복원 후의 해시값이 처음 저장한 값과 같은지 확인하세요. `demo-output/reports/` 폴더에서 `demo-*.html` 파일을 열면 보고서를 오프라인으로 볼 수 있습니다.
 
-실행 스크립트는 `SKILLEVO_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
+실행 스크립트는 `ASEM_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
 
 ## 내 Skill 관리하기
 

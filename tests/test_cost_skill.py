@@ -4,8 +4,8 @@ from test_release import Managed
 from test_cost import observation,pair
 import test_cooperation
 import test_endtoend
-from skillevo.cli import *
-from skillevo.evaluate import skill_meter
+from asem.cli import *
+from asem.evaluate import skill_meter
 
 
 class Skills(Managed):
@@ -82,7 +82,7 @@ class Skills(Managed):
 
     def test_F18_baseline_and_repeat_exactly_twice(self):
         self.candidate()
-        with patch('skillevo.evaluate.run_case',wraps=run_case) as run:
+        with patch('asem.evaluate.run_case',wraps=run_case) as run:
             result=batch(self.s,[self.i],worker=True)[0]
             self.assertEqual(result['status'],'active')
             # 一个旧的缓存结果不能充当必须独立的回放。两轮三方各 5 个断言。
@@ -160,7 +160,7 @@ class Skills(Managed):
             self.s.sql("insert into proposals values(?,?,'approved',?,?)",sha(legacy)[:32],self.i,pack(legacy),sha(legacy))
         with self.assertRaises(Block):
             publish(self.s,[sha(legacy)[:32]])
-        with patch('skillevo.evaluate.run_case',wraps=run_case) as run:
+        with patch('asem.evaluate.run_case',wraps=run_case) as run:
             item=batch(self.s,[self.i],worker=True)[0]
             self.assertEqual(item['status'],'active')
             self.assertEqual(run.call_count,30)

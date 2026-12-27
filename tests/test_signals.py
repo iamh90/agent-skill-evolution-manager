@@ -1,5 +1,5 @@
 from test_release import Managed
-from skillevo.cli import *
+from asem.cli import *
 
 class Signals(Managed):
     def setUp(self):

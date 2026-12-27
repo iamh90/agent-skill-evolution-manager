@@ -1,5 +1,5 @@
 from support import *
-from skillevo.release import *
+from asem.release import *
 
 class Managed(Lab):
     def bind(self,path=None,project=''):

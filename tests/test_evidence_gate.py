@@ -1,7 +1,7 @@
 """反馈入库、归纳或审批期间换版，以及每条规则的独立对照。"""
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.cli import *
+from asem.cli import *
 
 class EvidenceGate(Managed):
     def setUp(self):
@@ -130,7 +130,7 @@ class EvidenceGate(Managed):
                 raw,mode=files['SKILL.md']
                 return {'SKILL.md':(raw+b'density=compact\n',mode)},[]
             return render(files,rules)
-        with patch('skillevo.evaluate.render',side_effect=leak):
+        with patch('asem.evaluate.render',side_effect=leak):
             result=evaluate(self.s,q['proposal'])
             self.assertFalse(result['passed'])
             self.assertFalse(result['rule_checks'][0]['excluded_elsewhere'])

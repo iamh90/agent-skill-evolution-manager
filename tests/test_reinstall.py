@@ -1,7 +1,7 @@
 """重装、外部更新与发布依据。原文件始终由发布器以外的测试步骤主动改动。"""
 from test_release import Managed
-from skillevo.cli import *
-from skillevo.archive import epoch
+from asem.cli import *
+from asem.archive import epoch
 
 class Reinstall(Managed):
     def setUp(self):

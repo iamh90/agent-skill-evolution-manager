@@ -6,11 +6,11 @@
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0">下载 v0.3.0</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#先试一次离线更新">技能演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0">下载 v0.4.0</a> · <a href="#体验智能体进化">智能体演示</a> · <a href="#先试一次离线更新">技能演示</a> · <a href="#管理自己的技能">管理自己的技能</a></p>
 
 你花时间教会一个技能按自己的习惯做事。作者发布新版后，直接覆盖文件可能丢掉这些调整，手动合并又得一条条核对。管理器在 Windows 上把个人经验和作者版本分开保存，让你能逐个技能决定保留什么、更新什么。
 
-**v0.3.0**　智能体也能按用户和项目分别保留经验。评估改动时，可以一起比较结果、耗时和 Token（模型用量单位）。已有技能命令和资料目录保持兼容。
+**v0.4.0**　程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v040)指定原库。
 
 - **把反馈变成经验。** 管理器会从你允许使用的反馈中整理改进建议，过滤临时尝试。同一件事改十次，仍只算一次任务。
 - **让经验用在合适的地方。** 每个技能单独设置学习权限。通用方法可以按场景共享，其他技能需逐个获准使用。
@@ -35,15 +35,15 @@ flowchart TD
 
 ## 体验智能体进化
 
-v0.3.0 新增 Python 接口和本机 JSON（结构化数据）命令。需要 Windows、Python 3.12 和 Git（版本管理工具）。下载 `agent-skill-evolution-manager-v0.3.0.zip` ，解压后进入 `skill-evolution-manager` 目录，用 PowerShell 7 运行。
+管理器提供 Python 接口和本机 JSON（结构化数据）命令。需要 Windows、Python 3.12 和 Git（版本管理工具）。下载 `agent-skill-evolution-manager-v0.4.0.zip` ，解压后进入 `agent-skill-evolution-manager` 目录，用 PowerShell 7 运行。
 
 ~~~powershell
-pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ~~~
 
 同一位用户提出“汇总只给首行结论”后，待审期间仍有明细。独立用例通过并批准后，下一次汇总只显示结论。另一位用户仍有明细，暂停后第一位用户也恢复原样。演示在临时目录中执行，结束即清理。
 
-[开发者接入与权限](docs/经验治理.md) · [查看可执行示例](skillevo/agent_cli.py) · [Python 接口](skillevo/agents.py)
+[开发者接入与权限](docs/经验治理.md) · [查看可执行示例](asem/agent_cli.py) · [Python 接口](asem/agents.py)
 
 每位用户、每个项目有独立分区。请为智能体指定独立资料目录。已有技能可按授权只读引用。程序不启动网络服务，不自动接收真实会话，不会替代宿主的身份核实和操作确认。
 
@@ -71,7 +71,7 @@ pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
 在程序目录用 PowerShell 7 运行下面的命令。需要 Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
-pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
+pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
 终端会显示一条结果。
@@ -80,9 +80,9 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 
 检查回滚后的摘要是否与最初保存的摘要相同。在 `demo-output/reports/` 目录中打开 `demo-*.html` ，即可离线查看上面的报告。
 
-启动脚本优先查找 `SKILLEVO_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
+启动脚本优先查找 `ASEM_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 
-演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/skill-evolution-manager/SKILL.md)。
+演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/agent-skill-evolution-manager/SKILL.md)。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
@@ -95,10 +95,10 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 ### 第一次保存原件
 
 ~~~powershell
-.\skillevo.ps1 scan $folder --home $data
-.\skillevo.ps1 adopt $folder --source $source --ref $commit --home $data
-.\skillevo.ps1 adopt $folder --source $source --ref $commit --home $data --digest $digest --apply
-.\skillevo.ps1 review $id --home $data
+.\asem.ps1 scan $folder --home $data
+.\asem.ps1 adopt $folder --source $source --ref $commit --home $data
+.\asem.ps1 adopt $folder --source $source --ref $commit --home $data --digest $digest --apply
+.\asem.ps1 review $id --home $data
 ~~~
 
 - 看清安装位置、来源、已有差异和唯一写入者后再接管。无法独占的目录只扫描。插件缓存、系统目录和管理器本身受保护。
@@ -116,12 +116,12 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 | 升级 off / notify / review / auto | 分别为关闭、只通知、生成待审候选和符合条件时自动采用。没有可靠来源时只能关闭。 |
 
 ~~~powershell
-.\skillevo.ps1 policy $id --learn review --update notify --home $data
-.\skillevo.ps1 group save $groupName --members $id $secondId --home $data
-.\skillevo.ps1 group list --home $data
-.\skillevo.ps1 policy --group $groupName --learn review --update notify --home $data
-.\skillevo.ps1 check --group $groupName --home $data
-.\skillevo.ps1 sync --group $groupName --home $data
+.\asem.ps1 policy $id --learn review --update notify --home $data
+.\asem.ps1 group save $groupName --members $id $secondId --home $data
+.\asem.ps1 group list --home $data
+.\asem.ps1 policy --group $groupName --learn review --update notify --home $data
+.\asem.ps1 check --group $groupName --home $data
+.\asem.ps1 sync --group $groupName --home $data
 ~~~
 
 分组只保存列明的成员。保存、移除分组和按组调整策略时使用当前预览摘要确认。 `group remove $groupName` 只移除清单。单次批量调整策略也可直接传逗号分隔的编号。分组不共享经验。多项规则需要明确的目标和逐项审阅。命令里使用 `--all` 之前先核实整个资料库。
@@ -162,8 +162,8 @@ pwsh -NoProfile -File .\skillevo.ps1 demo --offline --home "$PWD\demo-output"
 ~~~powershell
 $area = @{domain='设计';ability='动效';scene='交互'}
 $profile = @{areas=@($area);share=$true} | ConvertTo-Json -Depth 5 -Compress
-.\skillevo.ps1 profile $id --home $data
-$profile | .\skillevo.ps1 profile $id --set --home $data
+.\asem.ps1 profile $id --home $data
+$profile | .\asem.ps1 profile $id --set --home $data
 ~~~
 
 授权后再提交匿名摘要。下例是三个技能共同参与、只对动效提出反馈的情形。实际操作时按事实填写，缺少证据不能填“执行”或“用户认可”。同一个原始任务复用同一个匿名编号。
@@ -184,10 +184,10 @@ $inputData = @{
     stage='用户认可'
     text='过渡结束后复核点击区域'
 } | ConvertTo-Json -Depth 5 -Compress
-$inputData | .\skillevo.ps1 collaborate --home $data
-.\skillevo.ps1 sharing $secondId --home $data
-.\skillevo.ps1 sharing $secondId --method $method --action enable --home $data
-.\skillevo.ps1 lookup $secondId 交互 --home $data
+$inputData | .\asem.ps1 collaborate --home $data
+.\asem.ps1 sharing $secondId --home $data
+.\asem.ps1 sharing $secondId --method $method --action enable --home $data
+.\asem.ps1 lookup $secondId 交互 --home $data
 ~~~
 
 - 只提到名字、读取说明、同名未区分、分工不清时先待核。同一步有多个执行者，需能确定唯一主责，或用 `actor` 指明有实际执行记录的目标。只批评动效时不改布局与视觉。
@@ -199,17 +199,17 @@ $inputData | .\skillevo.ps1 collaborate --home $data
 ### 从反馈走到发布
 
 ~~~powershell
-.\skillevo.ps1 feedback $id --kind correction --origin $origin --cause 缺失 --stage 用户认可 --home $data
-.\skillevo.ps1 learn --pending --home $data
-.\skillevo.ps1 rules list --instance $id --home $data
-.\skillevo.ps1 rules select $rule --home $data
-.\skillevo.ps1 check $id --home $data
-.\skillevo.ps1 sync $id --home $data
-.\skillevo.ps1 diff $proposal --home $data
-.\skillevo.ps1 test $proposal --home $data
-.\skillevo.ps1 approve $proposal --digest $digest --home $data
-.\skillevo.ps1 deploy $proposal --home $data
-.\skillevo.ps1 report --html --home $data
+.\asem.ps1 feedback $id --kind correction --origin $origin --cause 缺失 --stage 用户认可 --home $data
+.\asem.ps1 learn --pending --home $data
+.\asem.ps1 rules list --instance $id --home $data
+.\asem.ps1 rules select $rule --home $data
+.\asem.ps1 check $id --home $data
+.\asem.ps1 sync $id --home $data
+.\asem.ps1 diff $proposal --home $data
+.\asem.ps1 test $proposal --home $data
+.\asem.ps1 approve $proposal --digest $digest --home $data
+.\asem.ps1 deploy $proposal --home $data
+.\asem.ps1 report --html --home $data
 ~~~
 
 输入已脱敏的单行反馈。重试、复述或分支共用同一个原始编号。只有确实缺失且得到用户认可的纠正才填写上述归因和阶段。执行错误、规则冲突和环境故障分开处理。试用、讨论或重复成功不能单独确立长期偏好。反馈关联当时的版本，旧版线索和来源版本不明的记录须重新核实。已有经验原文只建索引，见 [经验的登记与更正](docs/经验治理.md)。
@@ -255,14 +255,14 @@ $inputData | .\skillevo.ps1 collaborate --home $data
 | 运行被打断 | `recover` 先看未完成事务。已知现场可按日志恢复，状态不明时保留现状，等待核对。 |
 
 ~~~powershell
-.\skillevo.ps1 history $id --home $data
-.\skillevo.ps1 rollback $id --to $release --home $data
-.\skillevo.ps1 reconcile $id inspect --home $data
-.\skillevo.ps1 recover --home $data
-.\skillevo.ps1 export $zip --home $data
-.\skillevo.ps1 import $zip --home $newData --current $data
-.\skillevo.ps1 extract $id $release $emptyPath --home $newData
-.\skillevo.ps1 rebind $id $emptyPath --home $newData
+.\asem.ps1 history $id --home $data
+.\asem.ps1 rollback $id --to $release --home $data
+.\asem.ps1 reconcile $id inspect --home $data
+.\asem.ps1 recover --home $data
+.\asem.ps1 export $zip --home $data
+.\asem.ps1 import $zip --home $newData --current $data
+.\asem.ps1 extract $id $release $emptyPath --home $newData
+.\asem.ps1 rebind $id $emptyPath --home $newData
 ~~~
 
 ### 导出前先核对排队反馈
@@ -283,7 +283,7 @@ $inputData | .\skillevo.ps1 collaborate --home $data
 
 ## 安装与退出
 
-希望另存程序时，选择一个不存在、末级名称为 skill-evolution-manager 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
+希望另存程序时，选择一个不存在、末级名称为 `agent-skill-evolution-manager` 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
 
 ~~~powershell
 .\install.ps1 -Destination $program

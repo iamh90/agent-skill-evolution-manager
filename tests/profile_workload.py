@@ -2,15 +2,15 @@
 import sys,time,contextlib,json,tempfile,statistics
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from skillevo.host import Store,adopt,policy,pack,sha,worker,release,read_tree,index
-from skillevo.report import report,review
-from skillevo.learning import bucket,co,instance
+from asem.host import Store,adopt,policy,pack,sha,worker,release,read_tree,index
+from asem.report import report,review
+from asem.learning import bucket,co,instance
 
 def footprint(root):
     return sum(f.stat().st_size for f in root.rglob('*') if f.is_file())
 
 def run(n,events,rounds):
-    with tempfile.TemporaryDirectory(prefix='sem-soak-') as tmp,contextlib.closing(Store(Path(tmp)/'data')) as s:
+    with tempfile.TemporaryDirectory(prefix='asem-soak-') as tmp,contextlib.closing(Store(Path(tmp)/'data')) as s:
         root=s.home.parent
         (s.home/'sandbox').touch()
         ids=[]

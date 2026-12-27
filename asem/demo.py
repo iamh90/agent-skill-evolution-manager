@@ -2,7 +2,7 @@ from .host import *
 from .report import report,write_report
 
 def demo(dest):
-    with tempfile.TemporaryDirectory(prefix='skillevo-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='asem-') as tmp:
         root=Path(tmp).resolve()
         with contextlib.closing(Store(root/'state')) as s:
             (s.home/'sandbox').touch()

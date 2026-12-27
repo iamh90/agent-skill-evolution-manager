@@ -3,9 +3,9 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from skillevo.core import Block,sha,pack
-from skillevo.agents import Client,Developer,MeteredText,local_text
-from skillevo.evaluate import summarize_usage,focus,comparison_summary
+from asem.core import Block,sha,pack
+from asem.agents import Client,Developer,MeteredText,local_text
+from asem.evaluate import summarize_usage,focus,comparison_summary
 from test_agents import enroll,call,learn,case,teach,write,A
 import test_agent_cli
 
@@ -193,7 +193,7 @@ class Costs(unittest.TestCase):
     def test_F10_jitter_and_clock_regression(self):
         self.candidate()
         def clock(ms):
-            return patch('skillevo.evaluate.time.perf_counter_ns',side_effect=[0,1000000,2000000,2000000+ms*1000000])
+            return patch('asem.evaluate.time.perf_counter_ns',side_effect=[0,1000000,2000000,2000000+ms*1000000])
         with clock(2):
             first=self.client.request('enable',self.p)
         with clock(3):

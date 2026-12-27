@@ -1,7 +1,7 @@
 """固定分组只筛选实例，不能改变来源、规则作用域与批准范围。"""
 from test_release import Managed
-from skillevo.cli import *
-from skillevo.archive import epoch,references
+from asem.cli import *
+from asem.archive import epoch,references
 from unittest.mock import patch
 
 class Groups(Managed):

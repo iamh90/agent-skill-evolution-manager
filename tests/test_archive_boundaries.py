@@ -1,10 +1,10 @@
 from unittest.mock import patch
 from test_release import Managed
-from skillevo.archive import *
-from skillevo.restore import extract,rebind
-from skillevo.cli import preview
-from skillevo.host import hooks,schedule
-from skillevo.learning import policy,feedback,learn,decision
+from asem.archive import *
+from asem.restore import extract,rebind
+from asem.cli import preview
+from asem.host import hooks,schedule
+from asem.learning import policy,feedback,learn,decision
 
 class ArchiveBoundaries(Managed):
     def setUp(self):
@@ -117,7 +117,7 @@ class ArchiveBoundaries(Managed):
         decision(s,rule['id'],'selected')
         q=export(s,self.file)
         decision(s,rule['id'],'revoked')
-        with patch('skillevo.archive.atomic',side_effect=AssertionError('不应写磁盘')):
+        with patch('asem.archive.atomic',side_effect=AssertionError('不应写磁盘')):
             with self.assertRaises(Block):
                 restore(self.fresh,self.file,True,q['digest'],current=self.home)
         self.assertFalse(self.fresh.exists())

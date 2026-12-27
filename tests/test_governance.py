@@ -1,8 +1,8 @@
 from test_release import Managed
-from skillevo.host import *
-from skillevo.archive import export,restore
-from skillevo.restore import extract,rebind
-from skillevo.cli import preview
+from asem.host import *
+from asem.archive import export,restore
+from asem.restore import extract,rebind
+from asem.cli import preview
 
 class Governance(Managed):
     def setUp(self):
