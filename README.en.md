@@ -2,15 +2,15 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">Keep the habits you teach your AI skills, even when their authors ship updates.</p>
+<p align="center">Keep the preferences you teach agents and skills across updates, and roll back a single change if it makes things worse.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0">Download v0.2.0</a> · <a href="#try-an-offline-update">Try the demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0">Download v0.3.0</a> · <a href="#try-the-agent-demo">Agent demo</a> · <a href="#try-an-offline-update">Skill demo</a> · <a href="#manage-your-own-skills">Manage your skills</a></p>
 
 Once you’ve tuned a skill to the way you work, replacing its files can undo those changes. Checking each update by hand takes time. On Windows, the manager stores your rules separately from the author’s versions so you can decide what to keep for each skill.
 
-**Version note** — v0.2.0 was released under the previous name. It manages skills and does not yet include agent integration. Existing commands and data directories are unchanged.
+**v0.3.0** adds agent policies scoped to a user and project. Compare results, elapsed time and token use before adopting a change. Existing skill commands and data directories still work.
 
 - **Learn from feedback you choose to share.** The manager turns recurring feedback into suggestions and filters out one-off experiments. Ten edits to one task still count as one task.
 - **Keep each skill independent.** Set learning permissions per skill. Share a reusable method only with skills that fit the context and have your approval.
@@ -32,6 +32,22 @@ flowchart TD
     R --> A["Approve & apply"]
     A -.-> H["Roll back"]
 ```
+
+## Try the agent demo
+
+On Windows with Python 3.12, Git and PowerShell 7, extract `agent-skill-evolution-manager-v0.3.0.zip` and run this inside `skill-evolution-manager`.
+
+~~~powershell
+pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
+~~~
+
+A user asks for just the first line of a summary. Details remain visible during review. After the checks pass and the change is approved, only that user gets the shorter answer. A second user still sees details. Pausing the rule restores the previous output.
+
+The host chooses skills first. A missing optional feature can be suggested only after comparable tasks show a benefit and permissions match. Declining it ends the prompt for that task. The host must implement the integration and any actual calls.
+
+Regressions and hard limits block adoption. A significant cost increase requires review. Offline replays make no model calls. Missing provider usage is marked unverified. Back up the existing data, recheck pending changes, and keep agent data in a separate directory. The Python and local JSON interfaces start no network service.
+
+[Integration and cost controls (Chinese)](docs/经验治理.md#智能体本机接入指南) · [Offline example](skillevo/agent_cli.py)
 
 ## A worked example
 

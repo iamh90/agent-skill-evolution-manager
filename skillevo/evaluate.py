@@ -3,7 +3,352 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 import random
 from .learning import *
 
-RUNNER='offline-v5'
+RUNNER='offline-v6'
+
+# 只计量原有执行器；此模块不发起模型请求，不执行用户提供的代码。
+DEFAULT_BUDGET=dict(max_ms=120000,max_tokens=65536,require_usage=False)
+
+
+def _budget(data):
+    require(type(data) is dict and set(data)==set(DEFAULT_BUDGET)
+            and type(data['require_usage']) is bool
+            and type(data['max_ms']) is int and 1<=data['max_ms']<=86400000
+            and type(data['max_tokens']) is int and 0<=data['max_tokens']<=10**9,
+            '请核对每项时间上限、Token 上限和是否要求宿主用量',2)
+    return data
+
+
+def _fingerprint(value):
+    return type(value) is str and bool(re.fullmatch('[a-f0-9]{64}',value))
+
+
+def _numbers(row):
+    require(type(row) is dict and set(row)=={'task','conditions','passed','elapsed_ms',
+            'input_tokens','output_tokens'} and _fingerprint(row['task']) and _fingerprint(row['conditions'])
+            and type(row['passed']) is bool and type(row['elapsed_ms']) is int
+            and 0<=row['elapsed_ms']<=86400000,'需要同任务、同环境的脱敏结果和实际毫秒数',2)
+    parts=(row['input_tokens'],row['output_tokens'])
+    require(all(x is None or (type(x) is int and 0<=x<=10**9) for x in parts),
+            'Token 必须是非负整数，未知请用 null',2)
+    return dict(passed_count=int(row['passed']),checks=1,elapsed_ms=row['elapsed_ms'],
+                input_tokens=parts[0],output_tokens=parts[1],
+                tokens=None if None in parts else sum(parts))
+
+
+def _rise(a,b,minimum):
+    return a is not None and b is not None and b-a>=minimum and 5*b>=6*a
+
+
+def _delta(a,b):
+    return {k:None if a[k] is None or b[k] is None else round(b[k]-a[k],6) for k in a}
+
+
+def _aggregate(samples):
+    return {k:None if any(row[k] is None for row in samples) else sum(row[k] for row in samples)
+            for k in samples[0]}
+
+
+def summarize_usage(rows):
+    """可信宿主提交相同输入、评分标准和运行条件的观测。仅保存数字汇总。"""
+    require(type(rows) is list and 1<=len(rows)<=128,'每批须有 1 到 128 对既有记录',2)
+    seen=set()
+    missing=[]
+    before,after=[],[]
+    lost=slower=larger=0
+    for pair in rows:
+        require(type(pair) is dict and set(pair)=={'before','after'},'需要完整配对记录',2)
+        a,b=pair['before'],pair['after']
+        old,new=_numbers(a),_numbers(b)
+        require(a['task']==b['task'] and a['conditions']==b['conditions'] and a['task'] not in seen,
+                '任务或条件不一致，或同一任务重复计数',5)
+        seen.add(a['task'])
+        for side in ('before','after'):
+            for field in ('input_tokens','output_tokens'):
+                if pair[side][field] is None:
+                    missing.append([len(before),side,field])
+        before.append(old)
+        after.append(new)
+        lost+=int(a['passed'] and not b['passed'])
+        slower+=int(_rise(old['elapsed_ms'],new['elapsed_ms'],1000))
+        larger+=int(_rise(old['tokens'],new['tokens'],64))
+    old,new=_aggregate(before),_aggregate(after)
+    return dict(before=old,after=new,delta=_delta(old,new),regressions=lost,
+                slower=slower,larger=larger,peak_ms=max(v['elapsed_ms'] for v in after),
+                peak_tokens=max(v['tokens'] if v['tokens'] is not None else
+                                (v['input_tokens'] or 0)+(v['output_tokens'] or 0) for v in after),
+                missing=missing,batch_hash=sha(rows))
+
+
+def _fills_missing(previous,rows,stats):
+    """只能一次补齐缺少的计数，原任务、环境、耗时、效果及已有用量均不可改。"""
+    if not previous.get('missing') or stats['missing'] or len(rows)!=previous['before']['checks']:
+        return False
+    stripped=[{k:dict(v) for k,v in row.items()} for row in rows]
+    for index,side,field in previous['missing']:
+        stripped[index][side][field]=None
+    return sha(stripped)==previous['batch_hash']
+
+
+def _meter_read(db,name):
+    if hasattr(db,'sql'):
+        row=db.sql('select data from jobs where id=?','meter:'+name).fetchone()
+        return json.loads(row[0]) if row else None
+    return db.get('meter',name)
+
+
+def _meter_write(db,name,value):
+    if hasattr(db,'sql'):
+        db.sql('insert or replace into jobs values(?,?,?)','meter:'+name,time.time(),pack(value))
+    else:
+        db.put('meter',name,value)
+
+
+def budget_for(db,i):
+    value=_meter_read(db,'budget:'+i)
+    return _budget(DEFAULT_BUDGET.copy() if value is None else value)
+
+
+def _scope(db,i):
+    if hasattr(db,'sql'):
+        row=instance(db,i)
+        return [i,row['active'],row['learn'],row['updating'],co.share_fence(db,i)]
+    owner=db.get('meta','identity')
+    if owner[1]=='community':
+        require(i=='public','公共对照只使用公共目标',2)
+        return [owner,db.get('meta','active')]
+    t=db.need('target',i)
+    return [owner,i,t['head'],t['generation']]
+
+
+def _ticket(db,i,change):
+    return dict(change=change,binding=sha([RUNNER,_scope(db,i),change]))
+
+
+def _live_versions(db,i):
+    if hasattr(db,'sql'):
+        row=instance(db,i)
+        check_live(db,row,record=False)
+        v=row['active']
+        parent=db.one('select parent from releases where id=? and i=?',v,i)['parent']
+    elif db.get('meta','identity')[1]=='community':
+        v=db.get('meta','active')
+        require(v,'没有当前公共版本',3)
+        parent=db.need('publication',v)['previous']
+    else:
+        v=db.need('target',i)['head']
+        parent=db.need('version',v)['parent']
+    require(parent,'尚无对应的前一版本',3)
+    return [parent,v]
+
+
+def followup_for(db,i,version):
+    return _meter_read(db,'followup:'+sha([i,version]))
+
+
+def meter_change(db,op,p):
+    i=p['id']
+    _scope(db,i)
+    if op=='measure':
+        if hasattr(db,'sql'):
+            require(instance(db,i)['learn'] not in ('off','observe'),'该目标没有记录授权',3)
+        elif db.get('meta','identity')[1]!='community':
+            target=db.need('target',i)
+            require(target['enabled'] and target['mode'] not in ('observe','off')
+                    and target['access']!='closed','该目标没有记录授权',3)
+    limits=budget_for(db,i)
+    if op=='budget':
+        require(set(p)=={'id','limits'} and type(p['limits']) is dict and p['limits'],
+                '请提供本目标的预算设置',2)
+        new=_budget({**limits,**p['limits']})
+        _meter_write(db,'budget:'+i,new)
+        return dict(id=i,before=limits,after=new)
+    if op=='measure' and 'version' in p:
+        require(set(p)=={'id','previous','version','pairs','authorized'} and p['authorized'] is True,
+                '版本复核只接收授权的脱敏配对',3)
+        require([p['previous'],p['version']]==_live_versions(db,i),'版本已变化或不是相邻版本',3)
+        stats=summarize_usage(p['pairs'])
+        key='followup:'+sha([i,p['version']])
+        old=_meter_read(db,key)
+        if old and _fills_missing(old['usage'],p['pairs'],stats):
+            old=None
+        require(old is None or old['usage']==stats,'已有复核结果，不能替换或重复计数',3)
+        report=old or _decision(_ticket(db,i,sha([p['previous'],p['version']])),limits,
+                                None,None,stats,True,0)
+        if old is None:
+            _meter_write(db,key,report)
+            _meter_write(db,'observed:'+i,True)
+        return dict(id=i,version=p['version'],followup=report,duplicate=old is not None,
+                    advice='建议复查并评估独立回滚' if report['decision']!='pass' else '本批实测符合成本要求')
+    require(op=='measure' and set(p)=={'id','ticket','pairs','authorized'}
+            and p['authorized'] is True,'只接收经授权的脱敏实测记录',3)
+    ticket=p['ticket']
+    require(type(ticket) is dict and _fingerprint(ticket.get('change'))
+            and ticket==_ticket(db,i,ticket['change']),'不属于当前用户、实例或当前版本的对照',3)
+    stats=summarize_usage(p['pairs'])
+    key='pair:'+ticket['binding']
+    old=_meter_read(db,key)
+    if old and _fills_missing(old,p['pairs'],stats):
+        old=None
+    require(old is None or old==stats,'该对照已入库，不能覆盖已有测量',3)
+    if old is None:
+        _meter_write(db,key,stats)
+        # 已接入宿主数据的目标，缺少新样本时不回退到自动采用。
+        _meter_write(db,'observed:'+i,True)
+    return dict(id=i,ticket=ticket,usage=stats,duplicate=old is not None)
+
+
+def skill_meter(s,i,op,data,apply=False,digest=''):
+    """与智能体端共用计量规则，写入时重新验证目标和预览。"""
+    require(type(data) is dict and 'id' not in data,'参数应为对象，目标由命令指定',2)
+    def calculate(db):
+        result=meter_change(db,op,dict(data,id=i))
+        return dict(result,digest=sha([op,_scope(db,i),result]),applied=apply)
+    if not apply:
+        from .cli import preview
+        return preview(s,lambda db:[calculate(db)])['items'][0]
+    with s.db:
+        s.sql('begin immediate')
+        result=calculate(s)
+        require(digest==result['digest'],'请核对测量或预算预览摘要',3)
+        if not result.get('duplicate') and (op!='budget' or result['before']!=result['after']):
+            s.sql("update proposals set state='awaiting_review' where i=? and state='approved'",i)
+            s.log(i,op,digest)
+        return result
+
+
+def meter_stamp(db,i,ticket):
+    return sha([budget_for(db,i),_meter_read(db,'observed:'+i),_meter_read(db,'pair:'+ticket['binding'])])
+
+
+class ReplayClock:
+    """复用当前回归的函数调用，分别累加两边的单调时钟。"""
+    def __init__(self):
+        self.ns=[0,0]
+
+    def run(self,side,fn,*args):
+        start=time.perf_counter_ns()
+        result=fn(*args)
+        self.ns[side]+=time.perf_counter_ns()-start
+        return result
+
+    def compare(self,db,i,identity,checks,**details):
+        counts=[dict(passed_count=sum(bool(pair[k]) for pair in checks),checks=len(checks),
+                     elapsed_ms=round(self.ns[k]/1000000,6) if self.ns[k] else None,
+                     input_tokens=0,output_tokens=0,tokens=0)
+                for k in (0,1)]
+        a,b=counts
+        ticket=_ticket(db,i,sha(identity))
+        limits=budget_for(db,i)
+        usage=_meter_read(db,'pair:'+ticket['binding'])
+        watched=bool(_meter_read(db,'observed:'+i))
+        return _decision(ticket,limits,a,b,usage,watched,sum(1 for x,y in checks if x and not y),**details)
+
+
+def _decision(ticket,limits,a,b,usage,watched,regressions,**details):
+    hard,review=[],[]
+    if regressions:
+        hard.append('本机逐项效果退化')
+    if b and b['elapsed_ms'] is not None and b['elapsed_ms']>limits['max_ms']:
+        hard.append('本机候选回放超时')
+    if b and _rise(a['elapsed_ms'],b['elapsed_ms'],50):
+        review.append('本机回放明显变慢')
+    if usage:
+        if usage['regressions']:
+            hard.append('宿主实测有任务退化')
+        if usage['peak_ms']>limits['max_ms']:
+            hard.append('单项实测耗时超过硬上限')
+        if usage['peak_tokens']>limits['max_tokens']:
+            hard.append('单项实测 Token 超过硬上限')
+        if usage['slower'] or _rise(usage['before']['elapsed_ms'],usage['after']['elapsed_ms'],1000):
+            review.append('实测耗时明显增加')
+        if usage['larger'] or _rise(usage['before']['tokens'],usage['after']['tokens'],64):
+            review.append('实测 Token 明显增加')
+    complete=bool(usage and usage['delta']['tokens'] is not None)
+    if not complete and (limits['require_usage'] or watched):
+        (hard if limits['require_usage'] else review).append('宿主用量不完整，无法核实真实成本')
+    result=dict(ticket=ticket,limits=limits,usage=usage,verified=complete,model_calls=0,regressions=regressions,
+                blockers=hard,review=review,decision='block' if hard else 'review' if review else 'pass')
+    if b:
+        result.update(before=a,after=b,delta=_delta(a,b),**details)
+    gain=usage['delta']['passed_count'] if usage else b['passed_count']-a['passed_count']
+    result['advice']=('修复退化或超限项后重测' if hard else
+                      '复核额外开销，优先精简上下文或执行步骤' if review else
+                      '保留已验证的改进，下一次沿用相同检查' if gain>0
+                      else '没有证明额外收益，不扩大使用范围')
+    if b and review and not hard:
+        result['review_digest']=sha(stable_comparison(result))
+    return result
+
+
+def stable_comparison(data):
+    # 仅剔除随机器负载波动的本机纳秒读数；实测数字、门槛、判定和行为均参与摘要。
+    return {k:({field:v for field,v in value.items() if field!='elapsed_ms'}
+               if k in ('before','after','delta') else value) for k,value in data.items()}
+
+
+def stable_test(test):
+    return dict(test,comparison=stable_comparison(test['comparison'])) if 'comparison' in test else test
+
+
+def stable_preview(result):
+    test=result.get('test')
+    return dict(result,test=stable_test(test)) if type(test) is dict else result
+
+
+def check_cost(report,ack=None):
+    require(not report['blockers'],'、'.join(report['blockers']),5)
+    if report['review']:
+        require(ack==report['review_digest'],'须核对额外成本并提供本次成本复核摘要',3)
+
+
+def compare_host(db,i,identity,pairs):
+    """沿用相同的配对、逐例退化、预算和额外成本复核规则。"""
+    usage=summarize_usage(pairs)
+    ticket=_ticket(db,i,sha(identity))
+    return _decision(ticket,budget_for(db,i),None,None,usage,True,0)
+
+
+def comparison_summary(report):
+    def line(group):
+        def show(value):
+            return '未知' if value is None else str(value)
+        a,b=group['before'],group['after']
+        effect=(f"{a['passed_count']} → {b['passed_count']} / {b['checks']}" if b['checks'] else '无行为断言')
+        return (f"通过 {effect}，耗时 {show(a['elapsed_ms'])} → {show(b['elapsed_ms'])} 毫秒，"
+                f"Token {show(a['tokens'])} → {show(b['tokens'])}")
+    observed=line(report['usage']) if report['usage'] else '未验证'
+    local='离线回放 '+line(report)+'。' if 'before' in report else ''
+    return local+'宿主记录 '+observed+'。'+'、'.join(report['blockers']+report['review'])
+
+
+METER_LABELS=dict(comparison='进化对照',review_digest='成本复核摘要',ticket='对照凭据',change='变更指纹',
+        followup='启用后复核',context_bytes='正文 UTF-8 字节数',context_delta='正文增减字节数',
+        binding='范围指纹',limits='成本上限',max_ms='毫秒上限',max_tokens='Token 上限',
+        require_usage='必须有完整用量',elapsed_ms='耗时毫秒',input_tokens='输入 Token',output_tokens='输出 Token',
+        tokens='总 Token',checks='断言数',passed_count='通过数',delta='净变化',usage='宿主配对实测',
+        model_calls='回放模型调用数',regressions='退化数',verified='宿主用量完整',review='成本复核原因',
+        blockers='禁止采用原因',advice='下一步建议',meter_stamp='成本依据摘要',decision='成本判断',
+        slower='明显变慢任务数',larger='用量明显增加任务数',peak_ms='候选单项最长毫秒',
+        peak_tokens='候选单项最高已知 Token',batch_hash='批次摘要',cached='沿用上次回放',duplicate='已登记',
+        missing='待补计数位置',
+        focus='下次核对重点',rounds='独立回放轮数',sources_changed='本次变更来源',
+        joint='只验证了组合效果',credited='保留组改善数')
+
+
+def focus(reports):
+    """只从同一目标近期对照提取下一次检查重点。重复回放不计为新经验。"""
+    seen=set()
+    counts={}
+    for r in reports:
+        if not r or r['ticket']['binding'] in seen:
+            continue
+        seen.add(r['ticket']['binding'])
+        for reason in r['blockers']+r['review']:
+            counts[reason]=counts.get(reason,0)+1
+        if len(seen)>=10:
+            break
+    return [dict(reason=k,count=v) for k,v in sorted(counts.items(),key=lambda item:-item[1])]
+
 
 def numeric(value):
     if type(value) not in (int,str,float):
@@ -205,12 +550,15 @@ def rule_checks(s,i,tree,rules,body,files=None):
 def evaluate(s,p,save_run=True,reuse=False):
     obj=proposal(s,p)
     i=obj['i']
+    change=['skill',sha(obj)]
+    stamp=meter_stamp(s,i,_ticket(s,i,sha(change)))
     if reuse:
         cached=s.sql('select data from runs where i=? order by rowid desc limit 1',i).fetchone()
         if cached:
             result=json.loads(cached[0])
-            if result.get('runner')==RUNNER and result.get('digest')==sha(obj):
-                return result
+            if (result.get('runner')==RUNNER and result.get('digest')==sha(obj)
+                    and result.get('meter_stamp')==stamp):
+                return dict(result,cached=True)
     live=release(s,i)
     new=obj['new']
     bodies=[load(s,v).get('SKILL.md',(b'',))[0].decode('utf-8-sig') for v in (live['D'],new['B'],new['D'])]
@@ -221,13 +569,16 @@ def evaluate(s,p,save_run=True,reuse=False):
     identities={}
     family_split={}
     improvements=0
+    clock=ReplayClock()
     for case in enabled:
         c=case["data"]
         identity=validate_case(c)
         family=xp.key(c['family'])
         require(family_split.setdefault(family,c['split'])==c['split'],'旧库用例族跨集合，需复核',5)
         require(identities.get(identity,c['split'])==c['split'],'用例跨集合重复',5)
-        passed=[run_case(t,c)==c['expected'] for t in bodies]
+        passed=[clock.run(0,run_case,bodies[0],c)==c['expected'],
+                run_case(bodies[1],c)==c['expected'],
+                clock.run(1,run_case,bodies[2],c)==c['expected']]
         results.append(dict(case=case['case'],split=c['split'],family=c['family'],current=passed[0],upstream=passed[1],candidate=passed[2]))
         improvements+=int(not passed[0] and passed[2])
         if identity not in identities and c['split']=='holdout' and c['kind'] in ('option','scale'):
@@ -276,19 +627,28 @@ def evaluate(s,p,save_run=True,reuse=False):
         original=load(s,live['B'])['SKILL.md'][0].decode('utf-8-sig')
         if set(original.splitlines())-set(bodies[1].splitlines()):
             reasons.append('上游移除或改写原句，须核实兼容性')
-    out=dict(proposal=p,passed=passed,holdout=len(families),reasons=reasons,results=results,rule_checks=checks,
-             model='未测',cost=0,runner=RUNNER,digest=sha(obj))
+    pairs=[(r['current'],r['candidate']) for r in results]
+    sizes=[len(t.encode('utf8')) for t in (bodies[0],bodies[2])]
+    origins=['作者更新'] if live['commit']!=new['commit'] else []
+    origins+=['领域或共享' if len(rule.get('targets',[]))>1 else '目标专属' for rule in changed]
+    if any(r not in new['R'] for r in live['R']):
+        origins.append('停用旧经验')
+    comparison=clock.compare(s,i,change,pairs,context_bytes=sizes,context_delta=sizes[1]-sizes[0],
+            sources_changed=sorted(set(origins)),joint=len(origins)>1,
+            credited=sum(1 for t in results if t['split']=='holdout' and t['candidate'] and not t['current']))
+    reasons.extend(comparison['blockers']+comparison['review'])
+    out=dict(proposal=p,passed=passed and not comparison['blockers'],holdout=len(families),
+             reasons=reasons,results=results,rule_checks=checks,comparison=comparison,
+             meter_stamp=stamp,model='未测',cost=None,runner=RUNNER,digest=sha(obj))
     if save_run:
         with s.db:
             s.sql('insert into runs values(?,?,?)',uid(),i,pack(out))
     return out
 
-def auto(s,p):
-    first=evaluate(s,p)
+def auto(s,p,initial=None):
+    first=initial if initial is not None and not initial.get('cached') else evaluate(s,p)
     require(not first['reasons'],'、'.join(first['reasons']),3)
-    second=evaluate(s,p)
-    require(first==second,'复测不一致',5)
-    approve(s,p,first['digest'])
+    approve(s,p,first['digest'],repeat=first)
     return publish(s,[p])
 
 def blind(a,b,judge):
@@ -357,7 +717,11 @@ class LocalProvider:
                     '返回结果的模型与请求不一致',3)
             out=json.loads(answer['response'],object_pairs_hook=unique_fields)
             require(type(out) is dict and set(out)=={'text'},'模型建议越界，待处理',3)
-            return dict(text=model_text(out['text']),provider=self.model)
+            result=dict(text=model_text(out['text']),provider=self.model)
+            if all(type(answer.get(k)) is int and 0<=answer[k]<=10**9 for k in ('prompt_eval_count','eval_count')):
+                result.update(input_tokens=answer['prompt_eval_count'],output_tokens=answer['eval_count'],
+                              tokens=answer['prompt_eval_count']+answer['eval_count'])
+            return result
         except (OSError,ValueError,TypeError,KeyError,RecursionError,http.client.HTTPException):
             raise Block('模型不可用或结果格式错误，待处理',3)
         finally:

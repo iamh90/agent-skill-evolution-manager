@@ -14,7 +14,7 @@ HINTS=(
     ('写作','校对','审阅',r'校对|proofread'),
 )
 LOCAL=re.compile(r'本次|仅此|暂时|临时|试试看|试一下|试一试|先试|先用(?![^，。]{0,14}(?:再|然后|之后))|试用|试验|尝试|改着看|先看看|先看.{0,8}(?:效果|决定)|看看效果|再决定|对比一下|做一版看看|换个.{0,6}看看|不代表以后|其他地方不动|试一版|试下|试试|暂用|局部调整|先这样|这回|这次|这一?[版页轮稿次]|(?:仅|只|当前|本|这个|当前这|这一|就这).{0,9}(?:页|版|轮|稿|一处|一回|界面|模块|组件|屏幕)|其他.{0,3}(?:页|版|地方|项目).{0,4}(?:原样|不变|别动|不动)|保持原样|先(?:(?:把|将|给).{0,12}?)?(?:改|调(?!试|用|度|查)|换|缩|放大)|(?:换|切|改).{0,8}看一?下|(?:别的|其他).{0,5}别动|\b(?:just this|for now|try out|only this|experiment)\b',re.I)
-UNCERTAIN=re.compile(r'可能|随便|感觉|好像|有点|不好看|难看|太丑|糟糕|太(?:差|快|慢|大|小|丑|重|亮|暗|突兀|生硬)|生硬|不太合适|不舒服|不好用|很奇怪|垃圾|讨厌|怎么又|不满意|不喜欢|不太好|不行|很差|不对劲|再看看|不确定|考虑一下|算了|[?？]|(?:选|换成|改用|要|换回|切回)[了用]?\s*(?:方案)?[a-z甲乙丙一二三](?:[版稿项]|[吧呀啊了，。,! ]|$)|(?:缩小|放大|大|小|慢|快|淡|浅|深)(?:一?点|些)',re.I)
+UNCERTAIN=re.compile(r'可能|随便|感觉|好像|有点|不好看|难看|太丑|糟糕|太(?:差|快|慢|大|小|丑|重|亮|暗|突兀|生硬)|生硬|不太合适|不舒服|不好用|很奇怪|垃圾|讨厌|怎么又|不满意|不喜欢|不太好|不行|很差|不对劲|再看看|不确定|考虑一下|算了|[?？]|(?:选|换成|改用|要|换回|切回)[了用]?\s*(?:方案\s*)?[a-z甲乙丙一二三](?:[版稿项]|[吧呀啊了，。,! ]|$)|(?:缩小|放大|大|小|慢|快|淡|浅|深)(?:一?点|些)',re.I)
 MEMORY=re.compile(r'^(?:请|帮我|请帮我|以后)?(?:记住(?:这次(?:的)?(?:修复|改动|修改|经验))?|记录这次(?:的)?(?:修复|改动|修改|经验)|记下来|请记录)[\s:：,，。]+(.+)$')
 PRIVATE=re.compile(r'[/\\]|项目|客户|公司|代码片段|专属|私有|私人|专用|品牌|我喜欢|我偏好|我的偏好|我习惯|个人风格|我的|此产品|本产品|保密|内部|工号|订单|\.com\b|@|#(?:[0-9a-f]{3}){1,2}\b|品牌色|只用.{1,8}风|苹果风|配色偏好',re.I)
 
@@ -125,7 +125,10 @@ def route(s,data):
         if actor in matches and matches[actor]!=rec['role']:
             return None
         matches[actor]=rec['role']
-    target=data.get('actor')
+    return responsible(matches,data.get('actor'))
+
+
+def responsible(matches,target=None):
     if target:
         return target if target in matches else None
     leads=[i for i,r in matches.items() if r=='主']
@@ -244,8 +247,8 @@ def context_for(body,methods,scene):
     extra=[m['text'] for m in methods if m['match']['scene']==scene and m['text'] not in body.splitlines()]
     return body.rstrip()+'\n'+'\n'.join(extra)+'\n' if extra else body
 
-def check_methods(s,i,methods):
-    from .evaluate import case_rows,run_case
+def check_methods(s,i,methods,previous=None):
+    from .evaluate import case_rows,run_case,ReplayClock
     current=instance(s,i)
     require(current['learn'] in ('review','auto'),'仅审阅或自动档可启用引用',3)
     body=check_live(s,current,record=False)['SKILL.md'][0].decode('utf-8-sig')
@@ -258,14 +261,23 @@ def check_methods(s,i,methods):
     require(all(line not in body.splitlines() for line in items),'现行技能已包含此项，避免重复引用')
     for text in items:
         require(not xp.MANDATE.search(text) and not PRIVATE.search(text) and intent(text)[0]=='ordinary','不适合共享')
-    testbody=context_for(body,methods,scene)
+    clock=ReplayClock()
+    testbody=clock.run(1,context_for,body,methods,scene)
     require(context_for(body,methods,None)==body,'跨场景泄漏',5)
     cases=[r for r in case_rows(s,i) if r['status']=='enabled']
-    failed=[r['case'] for r in cases if run_case(testbody,r['data'])!=r['data']['expected']]
-    require(not failed,'目标回归未通过，保留原状',5)
+    def checks(text):
+        return [run_case(text,r['data'])==r['data']['expected'] for r in cases]
+    verified=clock.run(1,checks,testbody)
+    require(all(verified),'目标回归未通过，保留原状',5)
     # Positive rendering in the requested scene, negative with the scene excluded.
     require(all(item in testbody.splitlines() for item in items),'场景注入不完整',5)
-    return dict(cases=len(cases),controls=2,baseline=sha(body),candidate=sha(testbody),passed=True)
+    result=dict(cases=len(cases),controls=2,baseline=sha(body),candidate=sha(testbody),passed=True)
+    if previous is not None:
+        old=clock.run(0,context_for,body,previous,scene)
+        pairs=list(zip(clock.run(0,checks,old),verified))
+        identity=['sharing',scene,sha(old),sha(testbody),[m['id'] for m in methods],cases]
+        result['comparison']=clock.compare(s,i,identity,pairs,sources_changed=['场景共享'],joint=len(methods)>1)
+    return result
 
 def related(s,i,scene):
     matches=[]
@@ -289,7 +301,8 @@ def use(s,i,scene):
     return [dict(id=m['id'],value=m['text'],kind='共享经验',state='有效',scene=scene,
                  evidence=m['tasks'],scope=m['match']['scope']) for m in methods]
 
-def link(s,i,rid,op,apply=False,digest=''):
+def link(s,i,rid,op,apply=False,digest='',review_digest=''):
+    from .evaluate import stable_test,check_cost
     require(op in ('enable','pause','rollback','withdraw','revoke'),'引用操作无效',2)
     key='link:'+i+':'+rid
     with s.db:
@@ -311,12 +324,15 @@ def link(s,i,rid,op,apply=False,digest=''):
         test={}
         if active:
             require(available(s,i,m),'共享依据失效或该实例未获授权',3)
-            test=check_methods(s,i,others+[m])
+            test=check_methods(s,i,others+[m],previous=others+([m] if state.get('active') else []))
         targets=sorted(r[0] for r in s.sql('select id from instances') if
                        op=='revoke' and (job(s,'link:'+r[0]+':'+rid) or available(s,r[0],m)))
-        seal=sha([str(s.home),op,i,row,m,state,test,targets,others,job(s,'profile:'+i),policy_key(s,row)])
+        seal=sha([str(s.home),op,i,row,m,state,stable_test(test),targets,others,job(s,'profile:'+i),policy_key(s,row)])
         if apply:
             require(digest==seal,'请按当前实例、用例和影响范围重新核对摘要',3)
+            if active:
+                check_cost(test['comparison'],review_digest)
+                s.sql('insert into runs values(?,?,?)',uid(),i,pack(dict(test,action=op,method=rid)))
             if op=='revoke':
                 put(s,'method:'+rid,dict(id=rid,revoked=True))
                 put(s,'retired-method:'+rid,True)

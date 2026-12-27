@@ -11,7 +11,7 @@ while($null -ne $dir){
 }
 if([IO.Path]::GetFileName($target) -ne 'skill-evolution-manager'){throw '程序目录名须为 skill-evolution-manager。'}
 $files=@('skillevo.ps1','run.py','install.ps1','requirements.lock','README.md','skill/skill-evolution-manager/SKILL.md')
-$files+=@('__init__','archive','cli','coordination','core','demo','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'skillevo/'+$_+'.py'}
+$files+=@('__init__','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'skillevo/'+$_+'.py'}
 $files+=@('CHANGELOG.md','plan.md','research.md','经验治理.md','验收.md') | ForEach-Object {'docs/'+$_}
 $optional=@('续测.md','candidate.log','reference.log','regression.log','ps51.log','demo.log','host-check.log','cli-invocation.log',
             'perf-before.log','perf-after.log','perf-large.log','perf-workload.log','perf-workload-before.log','previous-release.log','installed-flow.log','perf-queue.log',

@@ -209,7 +209,8 @@ def _stage(s,i,rules,update,cache):
                  ('pause','resume','case_retire','case_restore','deploy') order by rowid desc limit 1""",i).fetchone()
     if change and change[0]!='deploy':
         risks.append('已调整绑定或测试范围，须人工审阅')
-    obj=dict(i=i,parent=row['active'],policy=policy_key(s,row),new=data,risks=risks,access=sha(checked_access(Path(row['path']))))
+    obj=dict(i=i,parent=row['active'],policy=policy_key(s,row),new=data,risks=risks,
+             assessment=6,access=sha(checked_access(Path(row['path']))))
     seal=sha(obj)
     p=seal[:32]
     with s.db:
@@ -220,6 +221,7 @@ def proposal(s,p,states=('awaiting_review','approved'),*,inspect=False):
     rec=s.one('select * from proposals where id=?',p)
     obj=json.loads(rec['data'])
     row=instance(s,rec['i'])
+    require(obj.get('assessment')==6,'旧候选缺少成本对照，重新同步后审阅',3)
     require(rec['state'] in states and obj['i']==rec['i'] and sha(obj)==rec['seal']
             and obj['parent']==row['active'] and policy_key(s,row)==obj['policy'],'审批或候选已失效')
     check_live(s,row,record=not inspect)
@@ -269,22 +271,29 @@ def tree_diff(a,b):
             out[name]='二进制文件，详见前后字节数与 SHA-256 摘要'
     return out,manifests
 
-def approve(s,p,digest):
+def approve(s,p,digest,*,review_digest='',repeat=None):
     obj=proposal(s,p,('awaiting_review',))
     require(sha(obj)==digest,'批准摘要不匹配')
-    from .evaluate import evaluate
+    from .evaluate import evaluate,check_cost,stable_test,meter_stamp
     test=evaluate(s,p,save_run=False)
+    check_cost(test['comparison'],review_digest)
     require(test['passed'],'旧用例退化或新规则未通过',5)
+    if repeat is not None:
+        require(not test['reasons'] and stable_test(test)==stable_test(repeat),'复测不一致',5)
     with s.db:
         s.sql('begin immediate')
         require(proposal(s,p,('awaiting_review',))==obj,'验证时发生变更')
+        require(test['meter_stamp']==meter_stamp(s,obj['i'],test['comparison']['ticket']),
+                '成本依据有变化，需重新评测',3)
         run=uid()
         s.sql('insert into runs values(?,?,?)',run,obj['i'],pack(test))
         s.sql('insert or replace into jobs values(?,?,?)','approval:'+p,time.time(),pack(dict(run=run,test_digest=sha(test))))
         require(s.sql("update proposals set state='approved' where id=? and state='awaiting_review'",p).rowcount==1,'候选不再有效')
         s.log(obj['i'],'approved',digest)
+    return test
 
 def release_history(s,i):
+    from .evaluate import followup_for
     instance(s,i)
     trail={}
     for row in s.sql("select action,stamp,detail from audit where i=? and action in ('publication','adopt','bind_source','drift_import','deploy','rollback','filtered_restore') order by rowid",i):
@@ -299,6 +308,13 @@ def release_history(s,i):
         item=dict(release=r['id'],parent=r['parent'],commit=data['commit'],rules=[x['id'] for x in data['R']],
                   digest=sha(data),transaction=None,proposal=None,test_digest=None,restored_from=None)
         item.update(trail.get(r['id'],{}))
+        if item.get('run'):
+            raw=s.sql('select data from runs where id=? and i=?',item['run'],i).fetchone()
+            if raw:
+                report=json.loads(raw[0])
+                if sha(report)==item['test_digest']:
+                    item['comparison']=report.get('comparison')
+        item['followup']=followup_for(s,i,r['id'])
         items.append(item)
     return items
 
@@ -307,10 +323,12 @@ def approval_evidence(s,i,p):
     proof=json.loads(rec['data'])
     run=s.one('select data from runs where i=? and id=?',i,proof['run'])
     report=json.loads(run['data'])
-    from .evaluate import RUNNER
+    from .evaluate import RUNNER,meter_stamp
     require(report.get('passed') and report['proposal']==p and report['runner']==RUNNER
             and report['digest']==s.one('select seal from proposals where id=?',p)['seal']
-            and sha(report)==proof['test_digest'],'审批的验证记录不完整，需重新验证',5)
+            and sha(report)==proof['test_digest'] and 'comparison' in report
+            and report.get('meter_stamp')==meter_stamp(s,i,report['comparison']['ticket']),
+            '审批的验证记录不完整，需重新验证',5)
     return proof
 
 def journal_records(s,log):

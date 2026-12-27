@@ -36,7 +36,12 @@ def candidates(s,i):
             continue
         test=s.sql("""select data from runs where i=? and json_extract(data,'$.proposal')=?
                      and json_extract(data,'$.digest')=? order by rowid desc limit 1""",i,p,record['seal']).fetchone()
-        result.append(dict(record,i=i,passed=json.loads(test[0])['passed'] if test else None))
+        last=json.loads(test[0]) if test else {}
+        from .evaluate import meter_stamp,RUNNER
+        if (last.get('runner')!=RUNNER or 'comparison' not in last or
+                last.get('meter_stamp')!=meter_stamp(s,i,last['comparison']['ticket'])):
+            last={}
+        result.append(dict(record,i=i,passed=last.get('passed'),comparison=last.get('comparison')))
     return result,stale
 
 def overview(s,i):
@@ -150,7 +155,10 @@ def review(s,i=None):
     for event in audit:
         if event['action']=='drift':
             event['detail']='现场已保留，使用 reconcile 核对'
+    from .evaluate import focus,followup_for
+    current=followup_for(s,i,instance(s,i)['active']) if i else None
     return dict(instances=instances,proposals=pending,rules=rules,recent_tests=tests,
+                followup=current,focus=focus([current]+[r.get('comparison') for r in tests]) if i else [],
                 monthly=monthly(s,instance_id=i),audit=audit)
 
 def write_report(target,raw):

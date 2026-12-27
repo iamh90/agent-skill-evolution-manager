@@ -1,4 +1,5 @@
 import argparse
+from . import PRODUCT_NAME
 from .host import *
 from .restore import bind_source,extract,rebind,reconcile
 from .report import report,review,rule_list
@@ -36,7 +37,8 @@ def parse():
     base.add_argument('--json',action='store_true',help='输出 JSON')
     base.add_argument('--apply',action='store_true',help='执行已授权写入')
     base.add_argument('--digest',help='当前预览的完整摘要')
-    parser=Arguments(prog='skillevo',parents=[base],description='Agent & Skill Evolution Manager（智能体与技能进化管理器） · 默认只预览，演示请运行 demo --offline')
+    parser=Arguments(prog='skillevo',parents=[base],formatter_class=argparse.RawDescriptionHelpFormatter,
+                     description=f'{PRODUCT_NAME}\n默认只预览，演示请运行 demo --offline')
     sub=parser.add_subparsers(dest='cmd',required=True,metavar='命令')
     def add(name,desc,*args):
         p=sub.add_parser(name,help=desc,description=desc,parents=[base])
@@ -44,6 +46,16 @@ def parse():
             p.add_argument(arg)
         return p
     add('doctor','检查运行环境与宿主验证状态')
+    p=add('agent','本机智能体接入，从标准输入读取 JSON。查看 list、plan、inspect 或 history','op')
+    p.add_argument('--user',required=True,help='宿主已核实的匿名用户编号')
+    p.add_argument('--project',required=True,help='项目分区')
+    p.add_argument('--skill-home',type=Path,help='获准只读的原 Skill 资料库')
+    p.add_argument('--skill-id',help='只读引用的 Skill 实例编号')
+    p.add_argument('--skill-project',type=Path,help='该 Skill 限定的项目位置')
+    p.add_argument('--manual',action='append',nargs=2,metavar=('编号','说明文件'),
+                   help='明确获准读取的技能编号与 SKILL.md 绝对路径，可重复')
+    add('developer','本机公共改进审核。支持 summary、propose、publish、retire 和 rollback','op')
+    add('agent-demo','离线对比两位用户实际执行的结果').add_argument('--offline',action='store_true',required=True)
     add('scan','扫描指定目录，默认查找用户和项目入口').add_argument('roots',nargs='*')
     add('demo','运行双技能离线演示').add_argument('--offline',action='store_true',required=True)
     p=add('adopt','预览或接管独占、可写的技能目录','path')
@@ -83,6 +95,7 @@ def parse():
     add('collaborate','从标准输入核对步骤、主辅职责、授权和反馈归属')
     p=add('sharing','查看或逐项核对跨技能经验','id')
     p.add_argument('--method',help='共享经验编号')
+    p.add_argument('--review-digest',help='复核额外成本后提供的摘要')
     p.add_argument('--action',choices=('enable','pause','withdraw','rollback','revoke'),help='启用、暂停、单项撤回、回滚、整体撤回')
     add('cadence','查看本期整理、待处理条目与月度复核')
     add('organize','按积累量、周界集中整理，到期或证据足够时处理')
@@ -101,7 +114,11 @@ def parse():
         g.add_argument('--all',action='store_true')
         g.add_argument('--group',help='仅对指定分组操作')
     for name,title in [('diff','查看候选差异'),('test','运行三方回放'),('approve','绑定摘要批准候选'),('deploy','发布批准的候选，多个编号用逗号分开'),('history','查询版本历史')]:
-        add(name,title,'id')
+        parser_item=add(name,title,'id')
+        if name=='approve':
+            parser_item.add_argument('--review-digest',help='复核成本上升后提供本次成本摘要')
+    add('budget','从标准输入设置当前实例的耗时和 Token 上限','id')
+    add('measure','从标准输入导入当前实例已获准的配对用量','id')
     p=add('case','从标准输入添加一条断言，或列出、停用及恢复原用例','id')
     g=p.add_mutually_exclusive_group()
     g.add_argument('--list',action='store_true',help='列出所有用例和当前状态')
@@ -137,6 +154,8 @@ def parse():
     add('uninstall','停止本库管理，保留经验和审计').add_argument('--mode',choices=['keep','restore','detach'],default='keep')
     parser.set_defaults()
     a=parser.parse_args()
+    if a.cmd in ('agent','developer'):
+        require(hasattr(a,'home'),'须用 --home 指定独立的智能体资料目录',2)
     a.apply=getattr(a,'apply',False)
     a.digest=getattr(a,'digest','')
     a.home=trusted(getattr(a,'home',Path(os.getenv('LOCALAPPDATA',Path.home()/'.local/share'))/'SkillEvolutionManager'))
@@ -164,6 +183,9 @@ def preview(s,fn):
 
 def execute(a):
     cmd,home,apply=a.cmd,a.home,a.apply
+    if cmd in ('agent','developer','agent-demo'):
+        from .agent_cli import run
+        return run(a)
     if cmd=='doctor':
         return doctor()
     if cmd=='scan':
@@ -244,6 +266,10 @@ def process(a,s):
         ids=group_ids(s,a.group)
     if cmd=='review':
         return review(s,i)
+    if cmd in ('budget','measure'):
+        raw=sys.stdin.buffer.read(262145)
+        require(len(raw)<=262144,'测量记录超过 256 KiB',2)
+        return skill_meter(s,i,cmd,json.loads(raw.decode('utf-8-sig'),object_pairs_hook=unique_fields),apply,a.digest)
 
     if cmd=='lookup':
         return xp.lookup(s,i,a.scene)
@@ -252,7 +278,7 @@ def process(a,s):
     if cmd=='sharing':
         if a.action:
             require(a.method,'请选择共享经验编号',2)
-            return co.link(s,i,a.method,a.action,apply,a.digest)
+            return co.link(s,i,a.method,a.action,apply,a.digest,a.review_digest)
         return co.options(s,i)
     if cmd=='cadence':
         return co.cadence(s)
@@ -305,9 +331,9 @@ def process(a,s):
         return evaluate(s,i,apply)
     elif cmd=='approve':
         if not apply:
-            return diff(s,i)
-        approve(s,i,a.digest)
-        return dict(status='approved')
+            return dict(diff(s,i),test=evaluate(s,i,False))
+        test=approve(s,i,a.digest,review_digest=a.review_digest)
+        return dict(status='approved',comparison=test['comparison'])
     elif cmd=='deploy':
         return publish(s,i.split(',')) if apply else [diff(s,p) for p in i.split(',')]
     elif cmd=='rollback':
@@ -391,10 +417,13 @@ def readable(x):
                 deploy='发布',rollback='回滚',adopt='接管',policy='权限调整',publication='发布依据',drift='外部修改',
                 drift_import='现场已记录',bind_source='来源已核实',case_retire='用例停用',case_restore='用例恢复',
                 resume='恢复绑定',pause='暂停绑定',insight='经验登记',index='原文索引',refresh='索引更新')
+    names.update(METER_LABELS)
     states['global']='指定的全部目标'
     if isinstance(x,list):
         return [readable(item) for item in x]
     if isinstance(x,dict):
+        if 'ticket' in x and 'advice' in x:
+            x=dict(x,decision={'pass':'成本符合','review':'等待成本复核','block':'禁止采用'}[x['decision']])
         return {names.get(k,k):states.get(v,v) if k in ('state','status','learn','updating','kind','split','scope','action','channel','probe') and isinstance(v,str) else
                 [states.get(z,z) for z in v] if k in ('before','after') and type(v) is list and all(isinstance(z,str) for z in v) else
                 v if k in ('changes','recovery','releases','files') and type(v) is dict else readable(v) for k,v in x.items()}
@@ -420,6 +449,12 @@ def review_text(info):
                 continue
             label='未回放' if q['passed'] is None else ('通过' if q['passed'] else '未通过')
             lines.append('  候选 '+q['id']+' · '+readable(q)['状态']+' · 回归'+label)
+            if q.get('comparison'):
+                lines.append('  '+comparison_summary(q['comparison']))
+    for item in info.get('focus',[]):
+        lines.append('下次核对 '+item['reason']+' · '+str(item['count'])+' 次独立变更')
+    if info.get('followup'):
+        lines.append('启用后复核 '+comparison_summary(info['followup']))
     for r in info['rules']:
         if r['state'] in ('proposed','disputed'):
             lines.append(readable(r)['状态']+'  '+r['id']+'  '+r.get('text','')+' · '+str(len(r.get('signals',[])))+' 条证据')
@@ -441,6 +476,11 @@ def main():
         if isinstance(result,dict) and result.get('status')=='preview' and isinstance(result.get('items'),list):
             items=[dict(x,preview=True) if isinstance(x,dict) else x for x in result['items']]
         code=max([x.get('code',0) for x in items if isinstance(x,dict)]+[0])
+        if a.cmd in ('agent','developer') and (result.get('status')=='blocked'
+                or a.op=='validate' and not result['test']['passed']):
+            code=5
+        if a.cmd in ('agent','developer') and result.get('status')=='review':
+            code=3
         if a.cmd=='test' and not result['passed']:
             code=5
     except Exception as exc:
@@ -459,6 +499,9 @@ def main():
         for item in items:
             if not code and a.cmd=='review':
                 print(review_text(item))
+            elif a and a.cmd in ('agent','developer','agent-demo') and 'error' not in item:
+                from .agent_cli import display
+                print(json.dumps(display(item),ensure_ascii=False,indent=2))
             else:
                 print(json.dumps(readable(item),ensure_ascii=False,indent=2))
     return code

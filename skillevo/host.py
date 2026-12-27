@@ -486,7 +486,7 @@ def batch(s,ids,check=False,worker=False):
                 if not q['tests']['passed']:
                     q['code']=5
                 if worker and not q['tests']['reasons']:
-                    q.update(auto(s,q['proposal']))
+                    q.update(auto(s,q['proposal'],initial=q['tests']))
             if notification:
                 if q['status']=='no_change':
                     q=notification

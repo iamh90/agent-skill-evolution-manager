@@ -10,5 +10,8 @@
 | [SkillCompass](https://github.com/Evol-ai/SkillCompass) | 分开审阅正文合并、个人经验和冲突区域。 |
 | [Darwin](https://github.com/alchaincyf/darwin-skill) | 对照变更前后的效果，用可复算的测试辅助人工判断。 |
 | [Skill Evolution Manager](https://github.com/galaxygx1983/skill-evolution-manager) | 将结构化经验与作者正文分开保存，使个人优化能够重新生成。 |
+| [LangMem](https://github.com/langchain-ai/langmem) | 将获准使用的线索集中整理，再按用户、项目和场景读取经验。 |
+| [LangSmith 的上下文管理](https://docs.langchain.com/langsmith/context-engineering-concepts)与[实验比较](https://docs.langchain.com/langsmith/compare-experiment-results) | 绑定版本和用例，逐项检查退化，再决定是否采用。 |
+| [Google Research Harness²](https://github.com/google-research/harness2) | 在相同任务上比较新旧策略，区分共同和专属改动。管理器使用离线执行器或获准的现有用量记录，不发起多轮模型搜索。 |
 
 各项目的代码、许可和维护情况以其各自仓库为准。

@@ -2,15 +2,15 @@
 
 <h1 align="center">에이전트 및 스킬 진화 관리자</h1>
 
-<p align="center">AI Skill을 업데이트한 뒤에도 나에게 맞춰 둔 작업 방식을 유지하세요.</p>
+<p align="center">에이전트와 스킬을 업데이트해도 내가 정한 작업 방식을 유지하고, 문제가 생긴 항목만 이전 버전으로 되돌릴 수 있습니다.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0">v0.2.0 다운로드</a> · <a href="#오프라인으로-업데이트-체험하기">데모 실행</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0">v0.3.0 다운로드</a> · <a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#오프라인으로-업데이트-체험하기">스킬 데모</a> · <a href="#내-skill-관리하기">내 Skill 관리</a></p>
 
 내 작업 방식에 맞춰 수정한 Skill에 새 파일을 덮어쓰면 그동안의 설정이 사라질 수 있습니다. 업데이트할 때마다 변경 사항을 직접 대조하는 일도 번거롭습니다. 이 관리자는 Windows에서 개인 규칙과 제작자 버전을 따로 저장해 스킬마다 어떤 변경을 반영할지 선택할 수 있게 해 줍니다.
 
-**버전 안내**　프로젝트 이름이 Agent & Skill Evolution Manager로 바뀌었습니다. 이름 변경 전에 출시된 v0.2.0은 스킬을 관리하며 에이전트 연동은 아직 포함하지 않습니다. 명령어와 데이터 폴더는 그대로 사용할 수 있습니다.
+**v0.3.0**에서는 에이전트의 경험을 사용자와 프로젝트별로 관리합니다. 변경 전후의 결과, 소요 시간, 토큰 사용량을 비교할 수 있습니다. 기존 스킬 명령과 데이터 폴더는 그대로 사용할 수 있습니다.
 
 - **피드백을 개선안으로 정리합니다.** 사용자가 허용한 피드백에서 반복되는 내용을 찾아 제안합니다. 일시적인 시도는 제외하고 한 작업을 열 번 수정해도 한 건으로 셉니다.
 - **적용 범위를 정합니다.** Skill마다 학습 권한을 설정합니다. 다른 Skill에서도 쓸 수 있는 방법은 상황에 맞고 따로 승인을 받은 경우에만 공유합니다.
@@ -32,6 +32,22 @@ flowchart TD
     R --> A["승인 후 적용"]
     A -.-> H["필요하면 복원"]
 ```
+
+## 에이전트 데모 실행하기
+
+Windows에서 Python 3.12, Git, PowerShell 7을 준비하세요. `agent-skill-evolution-manager-v0.3.0.zip` 의 압축을 푼 뒤 `skill-evolution-manager` 폴더에서 실행하세요.
+
+~~~powershell
+pwsh -NoProfile -File .\skillevo.ps1 agent-demo --offline
+~~~
+
+한 사용자가 요약의 첫 줄만 보여 달라고 요청합니다. 검토 중에는 세부 내용도 표시됩니다. 테스트를 통과하고 승인을 받으면 요청한 사용자에게만 첫 줄이 보입니다. 다른 사용자는 계속 세부 내용을 볼 수 있습니다. 규칙을 일시 중지하면 이전 출력으로 돌아갑니다.
+
+먼저 호스트가 스킬을 선택합니다. 빠진 기능이 있고 같은 조건의 작업에서 효과가 확인되었으며 권한도 충분할 때만 선택 기능을 제안합니다. 거절하면 같은 작업에서 다시 묻지 않습니다. 실제 호출은 호스트가 연동해야 합니다.
+
+이전에 통과한 검사를 통과하지 못하거나 상한을 넘으면 변경을 차단합니다. 비용이 크게 늘면 검토가 필요합니다. 오프라인 검증은 모델을 호출하지 않으며 실제 사용량이 없으면 미확인으로 표시합니다. 업그레이드 전에 기존 데이터를 백업하고 대기 중인 변경을 다시 검토하세요. 에이전트 데이터는 별도 폴더에 보관합니다. Python 인터페이스와 로컬 JSON 명령은 네트워크 서비스를 시작하지 않습니다.
+
+[연동 및 비용 관리 안내(중국어)](docs/经验治理.md#智能体本机接入指南) · [오프라인 예제](skillevo/agent_cli.py)
 
 ## 실행 예시
 
