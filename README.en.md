@@ -18,9 +18,15 @@ This local Windows app turns feedback you authorize into suggestions. After test
 
 Both requests get the same answer. **The event has moved to Sunday. The venue is unchanged.**
 
-![Chinese offline report showing the shorter request and the same concise answer.](docs/demo.png)
+The demo uses simulated feedback from three independent tasks. After tests and a simulated approval, the skill applies the preference to a new notice. The answers use preset sentences. No model runs.
 
-The demo uses feedback from three independent tasks. Only after tests and simulated approval does the skill apply the new preference to a fresh notice. It selects preset sentences without calling a model.
+### Does the preference survive a skill update?
+
+The first two updates keep the answer short. The third would put the weather first. A calendar reminder update arrives at the same time.
+
+<p align="center"><img src="docs/demo.png" width="476" alt="The report flags a conflict and keeps the summary skill in place. Reminders update separately. The terminal confirms that only the summary skill rolled back, with its preference intact and matching checksums."></p>
+
+In the Chinese report, **需核对** means the update is on hold for review. **已更新** means the file changed. The terminal excerpt below the report shows the rollback check.
 
 ### Try an offline update
 
@@ -30,11 +36,16 @@ To try it, extract `agent-skill-evolution-manager-v0.5.4.zip` and open PowerShel
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
-Originally, the short request got a reply that started with the weather. The first two updates preserve the concise answer. The manager blocks a third that would put background information first. This Chinese message confirms that the summary preference survived and calendar reminders updated independently.
+<details>
+<summary>How to verify your run</summary>
+
+Find this line in the terminal. The full checksums under **之前** (before) and **之后** (after rollback) should match. The image shows only the first ten characters. Values can differ between runs.
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-The demo rolls back only the summary skill, keeping its approved preference. Compare the version digests before and after rollback. Open `demo-*.html` in `demo-output/reports/` for the full report captured before rollback.
+Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. Loading the updated file in a host application still needs verification.
+
+</details>
 
 The launcher checks `ASEM_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
