@@ -2,29 +2,31 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">Keep your changes when you update a skill. Take your instructions with you when you switch agents.</p>
+<p align="center">Save your custom instructions locally. Keep them through skill updates and take them with you when you switch agents.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">Download v0.6.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a></p>
-
-## What you can do
-
-- **Test updates on a copy.** The manager merges your edits with the author’s changes. Conflicts and failed tests leave your current version in place. You can roll back each skill separately.
-- **Save recurring instructions.** With your permission, the manager suggests changes based on feedback across tasks. Check the test results before deciding what to keep. One-off requests stay with the task.
-- **Reuse instructions across agents.** With your approval, the manager saves a rule and its exceptions in a single text file. Agents that support project instructions can read it directly.
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">Download v0.6.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Update example</a></p>
 
 ## A worked example
 
-You’ve set your summary skill to lead with the conclusion and keep it short. When the author adds a “Notice summary” heading, the update keeps your preference alongside the new heading.
+**Internal notes don’t belong in client reports.** You’ve set your reporting skill to hide them.
 
-Give the skill the same notice and ask it to “Summarize this.” Before and after the update, you get the same short reply.
+When the author adds batch export, the manager merges your rule into the new version. **Batch export is enabled. Internal notes are still set to hidden.**
 
-> The event has moved to Sunday. The venue is unchanged.
+A later update would turn internal notes back on. The manager catches the conflict on a copy and blocks that update. You keep batch export without having to restore your settings.
 
-This offline demo uses a fictional notice and preset replies. It simulates approval and makes no model calls.
+*This test used simulated settings to verify the merge and conflict handling. It didn’t generate or inspect actual reports.*
+
+## What you can do
+
+- **Test before upgrading.** The manager stores your edits separately from the original skill and tests the merge on a copy. Conflicts and failed tests leave the current version in place. You can roll back one skill without affecting the others.
+- **Repeat instructions less often.** With your permission, the manager suggests changes based on feedback across tasks. Check the test results before deciding what to adopt. One-off requests stay with the task.
+- **Take your rules to another agent.** With your approval, the manager saves your rules and their exceptions in a single text file. Agents that support project instructions can read it directly.
 
 ### Try an offline update
+
+The v0.6.0 download demonstrates the same update checks with a **text summarization skill**. It uses a fictional notice and preset replies, simulates approval and makes no model calls.
 
 To try it, extract [agent-skill-evolution-manager-v0.6.0.zip](https://github.com/iamh90/agent-skill-evolution-manager/releases/download/v0.6.0/agent-skill-evolution-manager-v0.6.0.zip) and open PowerShell 7 in the `agent-skill-evolution-manager` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
@@ -36,7 +38,7 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-**Check the preference** The demo uses simulated feedback from three independent tasks. Initially, the reply starts with the weather. After tests and simulated approval, the same request gets the conclusion directly. Look for “活动改到周日，地点不变。” in the Chinese output.
+**Check the preference** The demo uses simulated feedback from three independent tasks. Initially, “Summarize this” gets a reply that starts with the weather. After tests and simulated approval, the same request gets the conclusion first. The terminal shows “活动改到周日，地点不变。” (“The event has moved to Sunday. The venue is unchanged.”)
 
 **Check updates and rollback** The first two updates pass. The third would put the background first, so the manager keeps the previous version. Rolling back just the summary skill leaves the answer short and the calendar reminder up to date. Compare the full checksums under **之前** (target) and **之后** (restored version). They should match within a run but can differ across runs.
 
