@@ -2,31 +2,33 @@
 
 <h1 align="center">智能体与技能<br>自进化系统</h1>
 
-<p align="center">把反复调好的规则保存在本机。升级技能时不用逐条重写，换智能体时也能继续用。</p>
+<p align="center">让智能体和技能从你的反馈中持续进化，少犯同样的错，少改几遍稿。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">下载 v0.7.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">升级示例</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">下载 v0.7.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#自进化如何减少返工">自进化示例</a></p>
 
-## 实际运行示例
+<a name="实际运行示例"></a>
 
-**发给客户的报表不能带上内部备注。** 你已把报表技能设为隐藏这一栏。
+## 自进化如何减少返工
 
-作者新增了批量导出。自进化系统把你的规则合并到新版，**批量导出已启用，内部备注仍设为隐藏。**
+**这次，智能体先发现了问题。** 你几次指出手机底部菜单挡住了“提交”按钮。再做表单时，智能体在交付前就把按钮移到了菜单上方。
 
-后续更新要把备注改回“显示”。自进化系统在副本里发现冲突，拦下这次更新。你可以继续批量导出，不用重新设置。
+**换个技能，也不用从头调。** 你多次把列表标题调小、组间留白加大。同一项目里，另一个获准的设计技能从初稿就沿用了这套排版。
 
-*本例用模拟配置验证了升级和冲突处理，未生成或检查真实报表。*
+经你授权，系统从多次任务的反馈中归纳改进建议。通过测试并经你批准后，才用于同类任务。
+
+*两例均用模拟反馈和测试页面验证。系统提供规则，接入工具检查并调整布局。*
 
 ## 可以用它做什么
 
-- **升级前先测试**　自进化系统把作者原版和你的修改分开保存。先在副本里合并和测试，遇到冲突或测试失败就保留当前版。每个技能都可独立回滚。
-- **减少重复提醒**　经你授权，自进化系统从不同任务的反馈中整理建议。你可以先看测试结果，再决定是否采用。临时尝试不会直接变成长期偏好。
-- **换助手时沿用已有规则**　经你批准，自进化系统把规则和例外写进一份普通文档。支持项目指令的新助手可以直接查阅。
+- **控制学习范围**　你可以先看测试结果。临时尝试只限当次。
+- **升级保留修改**　原版和你的修改在本机分开保存。先在副本上合并测试，冲突或测试失败就保留当前版。可单独回滚任一技能。
+- **换智能体也能用**　经你批准，规则和例外写入一份普通文档，支持项目指令的智能体可直接查阅。
 
 ### 先试一次离线更新
 
-v0.7.0 下载包用**文本总结**演示同样的升级保护。演示使用虚构通知和预设回答，模拟审批过程，不调用模型。
+v0.7.0 下载包用**文本总结**演示反馈如何改变下次回答，以及技能升级和回滚。演示使用虚构通知、预设回答和模拟审批，不调用模型。
 
 想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.7.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.7.0/self-evolution-system-for-agents-and-skills-v0.7.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 

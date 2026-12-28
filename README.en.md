@@ -2,31 +2,33 @@
 
 <h1 align="center">Self-Evolution System for Agents and Skills</h1>
 
-<p align="center">Save your custom instructions locally. Keep them through skill updates and take them with you when you switch agents.</p>
+<p align="center">Your agents and skills learn from feedback to catch recurring mistakes and cut down on revisions.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">Download v0.7.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Update example</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">Download v0.7.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#how-feedback-changes-the-next-task">Learning from feedback</a></p>
 
-## A worked example
+<a name="a-worked-example"></a>
 
-**Internal notes don’t belong in client reports.** You’ve set your reporting skill to hide them.
+## How feedback changes the next task
 
-When the author adds batch export, the system merges your rule into the new version. **Batch export is enabled. Internal notes are still set to hidden.**
+**The agent spots the problem first.** You’ve flagged hidden Submit buttons on several mobile forms. On the next one, your agent moves the button above the bottom menu before review.
 
-A later update would turn internal notes back on. The system catches the conflict on a copy and blocks that update. You keep batch export without having to restore your settings.
+**Switch skills without starting over.** You keep making list headings smaller and adding space between groups. Another approved design skill on the project does both in its first draft.
 
-*This test used simulated settings to verify the merge and conflict handling. It didn’t generate or inspect actual reports.*
+With your permission, the system turns recurring feedback into proposed rules. They apply to similar tasks only after tests pass and you approve.
+
+*We used simulated feedback and test pages. The system supplied the rules. Connected tools checked and adjusted the layout.*
 
 ## What you can do
 
-- **Test before upgrading.** The system stores your edits separately from the original skill and tests the merge on a copy. Conflicts and failed tests leave the current version in place. You can roll back one skill without affecting the others.
-- **Repeat instructions less often.** With your permission, the system suggests changes based on feedback across tasks. Check the test results before deciding what to adopt. One-off requests stay with the task.
-- **Take your rules to another agent.** With your approval, the system saves your rules and their exceptions in a single text file. Agents that support project instructions can read it directly.
+- **Choose what sticks.** One-off requests stay with the task. Review test results before adopting a change.
+- **Keep your edits through updates.** Originals and edits stay separate on your computer. The system tests merges on a copy. Conflicts or failed tests leave your version in place. Roll back any skill independently.
+- **Take your rules to another agent.** With your approval, the system saves rules and exceptions in one text file. Agents that support project instructions can read it directly.
 
 ### Try an offline update
 
-The v0.7.0 download demonstrates the same update checks with a **text summarization skill**. It uses a fictional notice and preset replies, simulates approval and makes no model calls.
+The v0.7.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
 
 To try it, extract [self-evolution-system-for-agents-and-skills-v0.7.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.7.0/self-evolution-system-for-agents-and-skills-v0.7.0.zip) and open PowerShell 7 in the `self-evolution-system-for-agents-and-skills` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
