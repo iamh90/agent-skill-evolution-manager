@@ -28,6 +28,10 @@ def intent(text,remember=False):
         return 'temporary',line
     if re.fullmatch(r'(?:记录|记住)(?:这次)?(?:改动|修复|修改|经验)?[。！!]*',line):
         return 'unknown',line
+    if re.search(r'^(?:请问|解释|为何|为什么|比较|能否|是否|能不能|有没有必要|有必要|怎么|如何|要不要)|吗[。 ]*$',line):
+        return 'unknown',line
+    if re.match(r'^(?:我|请)?(?:授权执行|确认执行|直接执行|取消授权|别再|先不要|就选|选定)',line):
+        return 'unknown',line
     if UNCERTAIN.search(line):
         return 'unknown',line
     if re.search(r'已经(?:要求|说过|规定)|没(?:有)?按.{0,9}(?:要求|规范)|未执行(?:已有)?(?:规则|规范)',line):

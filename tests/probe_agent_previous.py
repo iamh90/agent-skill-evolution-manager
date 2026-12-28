@@ -1,4 +1,4 @@
-"""单独运行。仅执行已核对的公开 v0.2.0、v0.3.0 和 v0.4.0 下载包，测试旧库读写、并存与回退。"""
+"""单独运行。仅执行已核对的公开 v0.2.0、v0.3.0、v0.4.0 和 v0.5.4 下载包，测试旧库读写、并存与回退。"""
 from contextlib import closing
 from pathlib import Path
 import hashlib, json, os, subprocess, sys, tempfile, zipfile, io
@@ -86,7 +86,7 @@ else:
     print('verified')
 """
 
-def roundtrip(root,old):
+def roundtrip(root,old,version):
     stamp=old(AGENT,'create').strip()
     migrated=Client(root/'migrated','甲','项目')
     write(migrated,'restore',path=str(root/'legacy.json'),latest=stamp)
@@ -104,9 +104,10 @@ def roundtrip(root,old):
     assert old(AGENT,'check',latest).strip()=='verified'
     assert call(c)['output']=='甲'
     assert c.request('history',dict(id='writer'))['items'][0]['impact']['replay']['tasks']==1
-    print('v0.4.0 智能体旧库与新库轮流读写，双向备份恢复均需重新授权，后续效果汇总保留。')
+    print(f'{version} 智能体旧库与新库轮流读写，双向备份恢复均需重新授权，后续效果汇总保留。')
 
 PACKAGES={
+    'v0.5.4':('agent-skill-evolution-manager-v0.5.4.zip','89d234449ee7395263d3aee26e81e81508ce1a1be12cdc4c5ccaeef59f531465'),
     'v0.4.0':('agent-skill-evolution-manager-v0.4.0.zip','fd610b128b55be6a9fc1ba600ef6487f2039f94baef3e5832318c42ffada32ca'),
     'v0.2.0':('skill-evolution-manager-v0.2.0.zip',SHA),
     'v0.3.0':('agent-skill-evolution-manager-v0.3.0.zip','871aa1ec26f9d76c992abf3011e6a573694d93209a9edacc22a11458efca83b4'),
@@ -120,7 +121,7 @@ def run(version):
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp).resolve()
         src=root/'old-program'
-        modern=version=='v0.4.0'
+        modern=version in ('v0.4.0','v0.5.4')
         pkg=src/('asem' if modern else 'skillevo')
         prefix='agent-skill-evolution-manager/asem/' if modern else 'skill-evolution-manager/skillevo/'
         pkg.mkdir(parents=True)
@@ -135,7 +136,7 @@ def run(version):
             return subprocess.check_output([sys.executable,'-I','-B','-X','utf8','-c',script,*args],
                                            cwd=src,env=env,timeout=60).decode()
         if modern:
-            roundtrip(root,old)
+            roundtrip(root,old,version)
         data=json.loads(old(CREATE))
         home=root/'old'
         path=home/'state.sqlite3'
@@ -168,10 +169,10 @@ def run(version):
             binding(*args,True,binding(*args)['digest'])
             publish(s,rollback={i:data['active']})
             assert live.read_bytes()==body and live.read_bytes().count(b'style=plain')==1
-        print(f'{version} → v0.5.0 → {version} 旧库可读写，个人规则无重复，原件可回滚，智能体资料独立保留')
+        print(f'{version} → v0.6.0 → {version} 旧库可读写，个人规则无重复，原件可回滚，智能体资料独立保留')
 
 
 if __name__=='__main__':
     if len(sys.argv)>2 or (len(sys.argv)==2 and sys.argv[1] not in PACKAGES):
-        raise SystemExit('可选的旧版本为 v0.2.0、v0.3.0 或 v0.4.0')
+        raise SystemExit('可选的旧版本为 v0.2.0、v0.3.0、v0.4.0 或 v0.5.4')
     run(sys.argv[1] if len(sys.argv)>1 else 'v0.2.0')

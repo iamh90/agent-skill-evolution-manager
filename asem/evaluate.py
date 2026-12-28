@@ -48,9 +48,54 @@ def _aggregate(samples):
             for k in samples[0]}
 
 
+# elapsed_ms 为不包含额外四项的执行时间。实际等待与后台时间是并行观察维度，不叠加。
+EFFORT=('rework','repeats','questions','interventions','approvals','required','wait_ms','background_ms',
+        'first_pass','organize_ms','lookup_ms','test_ms','retry_ms')
+
+
+def _effort(rows):
+    samples=[[],[]]
+    regression=review=unknown=False
+    clean=[]
+    for pair in rows:
+        require(type(pair) is dict and set(pair)=={'before','after'},'需要完整配对记录',2)
+        copy={}
+        for j,k in enumerate(('before','after')):
+            require(type(pair[k]) is dict,'配对字段不完整',2)
+            q=copy[k]=dict(pair[k])
+            info=q.pop('effort',{})
+            require(type(info) is dict and set(info)<=set(EFFORT),'只接受已核实的用户成本',2)
+            item={field:info.get(field) for field in EFFORT}
+            for name,value in item.items():
+                if value is None:
+                    unknown=True
+                else:
+                    require(type(value) is bool if name=='first_pass' else
+                            type(value) is int and 0<=value<=86400000,'介入和耗时须可核对',2)
+            if item['first_pass'] is not None:
+                item['first_pass']=int(item['first_pass'])
+            if item['required'] is not None and item['approvals'] is not None:
+                regression |= item['approvals']<item['required']
+            require(type(q.get('elapsed_ms')) is int and q['elapsed_ms']>=0,'请提供执行计时',2)
+            q['elapsed_ms']+=sum(item[field] or 0 for field in EFFORT[-4:])
+            samples[j].append(item)
+        a,b=[s[-1] for s in samples]
+        require(a['required']==b['required'],'必需确认条件不同，不能比较',5)
+        regression |= a['first_pass']==1 and b['first_pass']==0
+        review |= any(a[k] is not None and b[k] is not None and b[k]>a[k]
+                      for k in ('rework','repeats','questions','interventions'))
+        review |= _rise(a['wait_ms'],b['wait_ms'],1000)
+        clean.append(copy)
+    a,b=map(_aggregate,samples)
+    return clean,dict(before=a,after=b,delta=_delta(a,b),regression=regression,review=review,unknown=unknown)
+
+
 def summarize_usage(rows):
     """可信宿主提交相同输入、评分标准和运行条件的观测。仅保存数字汇总。"""
     require(type(rows) is list and 1<=len(rows)<=128,'每批须有 1 到 128 对既有记录',2)
+    if any(type(q) is dict and any(type(s) is dict and 'effort' in s for s in q.values()) for q in rows):
+        cleaned,effort=_effort(rows)
+        return dict(summarize_usage(cleaned),effort=effort,batch_hash=sha(rows))
     seen=set()
     missing=[]
     before,after=[],[]
@@ -167,6 +212,13 @@ def meter_change(db,op,p):
                 '版本复核只接收授权的脱敏配对',3)
         require([p['previous'],p['version']]==_live_versions(db,i),'版本已变化或不是相邻版本',3)
         stats=summarize_usage(p['pairs'])
+        if not hasattr(db,'sql') and db.get('meta','identity')[1]!='community':
+            for pair in p['pairs']:
+                task=pair['after']['task']
+                root=db.get('root_link',task,task)
+                require(not db.get('blind_root',root) and
+                        not any(root in r.get('proof',{}) for _,r in db.rows('rule')),
+                        '历史学习或盲题不能充当后续效果证据',5)
         key='followup:'+sha([i,p['version']])
         old=_meter_read(db,key)
         if old and _fills_missing(old['usage'],p['pairs'],stats):
@@ -253,6 +305,14 @@ def _decision(ticket,limits,a,b,usage,watched,regressions,**details):
     if b and _rise(a['elapsed_ms'],b['elapsed_ms'],50):
         review.append('本机回放明显变慢')
     if usage:
+        effort=usage.get('effort')
+        if effort:
+            if effort['regression']:
+                hard.append('首次通过退化或缺少必需审批')
+            if effort['review']:
+                review.append('用户介入或实际等待增加')
+            if effort['unknown']:
+                review.append('缺少部分用户成本依据')
         if usage['regressions']:
             hard.append('宿主实测有任务退化')
         if usage['peak_ms']>limits['max_ms']:

@@ -6,14 +6,14 @@
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">v0.5.4 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#실행-예시">요약 데모</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">v0.6.0 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#실행-예시">요약 데모</a></p>
 
 새 AI 비서를 쓸 때마다 같은 요청을 반복하시나요? 스킬에 새 기능이 나와도 직접 바꾼 설정이 사라질까 봐 업데이트를 미룬 적이 있나요?
 
 에이전트 및 스킬 진화 관리자는 Windows PC에 내 작업 방식과 제작자가 배포한 버전을 따로 저장합니다. 검증된 방법은 여러 에이전트와 스킬에서 다시 쓰고, 기존 설정을 유지하면서 새 버전을 시험해 볼 수 있습니다.
 
 - **반복 요청 감소**　사용자가 허용한 피드백에서 반복되는 요구를 찾아 개선안을 제안합니다. 테스트와 승인을 거쳐 다음 작업에 적용하고 일회성 시도는 제외합니다.
-- **다른 비서에서도 재사용**　비슷한 작업에 같은 방법을 쓸 수 있습니다. 연결된 에이전트와 스킬은 각각 별도로 허가를 받고 검증을 통과해야 합니다.
+- **다른 비서에서도 재사용**　승인한 작업 방식과 예외를 문서에 남기면 프로젝트 지침을 지원하는 다른 비서도 읽을 수 있습니다. 관리 대상 에이전트와 스킬은 각각 권한 확인과 검증을 거칩니다.
 - **업데이트 후에도 설정 유지**　제작자의 새 기능과 내 규칙을 합칩니다. 충돌하면 현재 버전을 유지하고 검토할 차이를 보여 줍니다.
 - **문제 사전 발견**　먼저 복사본에서 테스트합니다. 기존 기능에 문제가 생겨 테스트에 실패하면 업데이트를 중단합니다.
 - **스킬별 버전 복원**　스킬마다 버전 이력이 따로 있어 문제가 생긴 스킬만 이전 버전으로 되돌릴 수 있습니다.
@@ -35,7 +35,7 @@
 
 ### 오프라인으로 업데이트 체험하기
 
-직접 실행하려면 Windows에서 `agent-skill-evolution-manager-v0.5.4.zip` 의 압축을 풀고 `agent-skill-evolution-manager` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
+직접 실행하려면 Windows에서 [agent-skill-evolution-manager-v0.6.0.zip](https://github.com/iamh90/agent-skill-evolution-manager/releases/download/v0.6.0/agent-skill-evolution-manager-v0.6.0.zip) 의 압축을 풀고 `agent-skill-evolution-manager` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
 
 ~~~powershell
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
@@ -50,6 +50,26 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 **보고서 확인** `demo-output/reports/` 폴더의 `demo-*.html` 파일을 열면 복원 전 상태를 볼 수 있습니다. **需核对**는 검토를 위해 업데이트를 보류했다는 뜻이고, **已更新**은 파일을 갱신했다는 뜻입니다. 외부 앱에서 해당 파일을 불러올 수 있는지는 별도로 확인해야 합니다.
 
 실행 스크립트는 `ASEM_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
+
+## v0.6.0 · 비서를 바꿔도 작업 방식을 유지하세요
+
+평소에는 결과를 한 줄로 요약하고 요청할 때만 전체 보고서를 받는다고 가정해 보세요. 이 원칙과 예외를 하나의 마크다운 문서에 적고 프로젝트 지침에는 언제 읽을지만 표시합니다. 비서를 바꿀 때도 문서와 상대 경로를 유지하고 새 비서에 맞게 지침 파일만 조정하면 됩니다.
+
+압축을 푼 뒤 아래 명령을 각각 실행해 보세요. 예제는 임시 파일과 가상 작업을 사용하며 사용자의 지침이나 대화 기록을 읽지 않습니다.
+
+~~~powershell
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --native
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --standards
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --history
+~~~
+
+1. **문서로 옮기기**　정리할 때 번호만 있고 본문이 없는 항목을 한 번에 보여 줍니다. 기존 본문은 재사용하고 같은 알림을 반복하지 않습니다. 변경 내역을 확인하고 승인해야 파일에 반영됩니다.
+2. **규칙 정리**　중복된 검수 규칙을 합치고 계획만 논의할 때의 예외는 유지합니다. 검수를 빠뜨렸다면 누락된 검수를 안내합니다.
+3. **기존 기록 활용**　서로 다른 작업 세 건에서 제안 하나를 만듭니다. 같은 기록을 다시 가져와도 추가되는 항목이 없습니다. 가져오기는 기본적으로 꺼져 있습니다. 매번 출처와 기간을 지정해 허용하고 저장 전에 내용을 검토할 수 있습니다.
+
+[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v060) (중국어)
+
+별도의 검증에서는 임시 관리 프로그램과 데이터베이스를 제거한 뒤 문서만으로 다음 작업을 수행합니다. 실제 비서의 자동 탐색과 실행 여부는 제품과 설정에 따라 달라집니다.
 
 ## 피드백이 업데이트에 반영되는 과정
 
@@ -67,9 +87,9 @@ flowchart TD
     A -.-> H["필요하면 복원"]
 ```
 
-v0.5.4에서도 연동 프로그램이 허용된 데이터를 제공하면 에이전트의 수정 과정과 재작업 횟수, 실행 시간, 토큰 사용량을 비교할 수 있습니다.
+연동 프로그램이 허용된 데이터를 제공하면 에이전트의 수정 과정과 재작업 횟수, 실행 시간, 토큰 사용량을 비교할 수 있습니다.
 
-기존 데이터를 백업하고 새 패키지를 별도 폴더에 풀어 주세요. v0.4.0의 폴더 이름과 명령어를 그대로 사용합니다. 이전 프로그램의 쓰기 작업을 중지한 후 `--home` 으로 기존 데이터 경로를 지정하세요. [업그레이드 안내(중국어)](docs/plan.md#升级到-v054)
+기존 데이터를 백업하고 새 패키지를 별도 폴더에 풀어 주세요. v0.4.0의 폴더 이름과 명령어를 그대로 사용합니다. 이전 프로그램의 쓰기 작업을 중지한 후 `--home` 으로 기존 데이터 경로를 지정하세요. [업그레이드 안내(중국어)](docs/plan.md#升级到-v060)
 
 ## 에이전트 데모 실행하기
 

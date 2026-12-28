@@ -36,6 +36,8 @@ def evidence(db,r):
     explicit=False
     threshold=3
     for original,e in r['proof'].items():
+        if e.get('recorded') and db.get('past_seen',original) is True:
+            continue
         t=db.get('target',e['id'])
         if not t or t['mode'] not in ACTIVE or e['generation']!=t['generation']:
             continue
@@ -125,17 +127,18 @@ def attributed(db,p,today,resolve):
     return receipt,t
 
 
-def feedback(db,p,today,resolve,*,verified_feature=False,behavior=None):
+def feedback(db,p,today,resolve,*,verified_feature=False,behavior=None,historical=None):
     fields={'receipts','step','actor','note','cause','stage','key','value','scope','generalizable',
             'remember','except','reason','strength','alternatives','counterexample','verify'}
     require(set(p)<=fields and type(p['receipts']) is list and 0<len(p['receipts'])<=40,
             '反馈需提供本轮执行收据，不接受完整对话或未声明字段',2)
-    found=attributed(db,p,today,resolve)
+    found=historical[:2] if historical else attributed(db,p,today,resolve)
     if not found:
         return dict(status='ambiguous')
     receipt,t=found
     actor,step=receipt['id'],receipt['step']
     original=db.get('root_link',receipt['root'],receipt['root'])
+    require(not db.get('blind_root',original),'独立盲题不能用于学习',5)
     stage=p.get('stage','讨论')
     cause=p.get('cause','待核')
     scope=p.get('scope','personal')
@@ -167,12 +170,14 @@ def feedback(db,p,today,resolve,*,verified_feature=False,behavior=None):
     flags=sorted(names(p.get('except',[])))
     origin=actor if scope=='personal' else ''
     key=sha([origin,scope,a,field,value,flags])
-    if behavior:
+    if behavior or historical:
         require(not db.get('ban','revision:'+sha([origin,scope,a,field,value])),
                 '同范围结论已失效，不能通过修改例外重新学习',3)
     require(not db.get('ban',key),'此结论已撤回或更正，不能重新学习',3)
     evidence_row=dict(id=actor,generation=t['generation'],snapshot=receipt['snapshot'],
                       stage=stage,remember=explicit,step=step)
+    if historical:
+        evidence_row.update(recorded=historical[2],domain=receipt['area']['domain'])
     if behavior:
         evidence_row.update(behavior)
     approved=db.get('rule',key)
@@ -188,14 +193,18 @@ def feedback(db,p,today,resolve,*,verified_feature=False,behavior=None):
     strength=p.get('strength','偏好')
     alternatives=p.get('alternatives',[])
     require(strength in ('强烈','偏好','轻微','可接受') and type(alternatives) is list
-            and len(alternatives)<=6 and (field=='format' or not alternatives),'请只提供确认过的偏好强度和备选',2)
+            and len(alternatives)<=6 and (field in ('format','prompt') or not alternatives),'请只提供确认过的偏好强度和备选',2)
     for v in alternatives:
         policy({field:v},t)
+        require(scope=='personal' or not co.PRIVATE.search(str(v)),'共享备选中包含私有内容',3)
     r=db.get('topic',key) or dict(origin=origin,area=a,scope=scope,key=field,value=value,
             reason=note(p.get('reason',body)),counterexample=note(p.get('counterexample','范围外保持原行为')),
             verify=note(p.get('verify','按独立用例复核')),strength=strength,alternatives=alternatives,proof={},
             **{'except':flags})
     proof=r['proof']
+    if historical:
+        require(original not in proof,'同一根任务已记录',3)
+        r['historical']=True
     current=proof.get(original)
     same_change=behavior and current and current.get('revision')==behavior['revision']
     if not current or same_change or explicit and not current['remember']:

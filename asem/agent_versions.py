@@ -62,6 +62,8 @@ def allowed(db,t,rid,r):
         return False
     if not t['enabled'] or t['mode'] not in ACTIVE or not matches(t,r):
         return False
+    if r.get('historical') and not evidence(db,r)['eligible']:
+        return False
     if r.get('public'):
         return t['receive'] and t['access'] in ('owned','partner','result')
     if r['scope']!='personal':
@@ -73,12 +75,23 @@ def allowed(db,t,rid,r):
     return r.get('explicit') or r.get('tasks',0)>=t['minimum']
 
 
-def resolve(db,t,v,external):
+def resolve(db,t,v,external,*,area_filter=None):
     usable=[]
     waiting=[]
     for rid in v['refs']:
         r=db.get('rule',rid)
         if not allowed(db,t,rid,r):
+            waiting.append(rid)
+            continue
+        link=db.get('norm_link',sha([t['id'],rid]))
+        condition=db.get('validity',sha([t['id'],rid]))
+        if condition and (condition['state']!='可用' or
+                          ('author' in condition['depends'] and condition['depends']['author']!=v['author'])):
+            waiting.append(rid)
+            continue
+        if link and area_filter is not None and not applies(r,area_filter,[]):
+            continue
+        if link and (link.get('stopped') or not external({'_norm':link})):
             waiting.append(rid)
             continue
         if r.get('bridge') or r.get('public'):
@@ -94,7 +107,7 @@ def resolve(db,t,v,external):
 def plan(db,t,a,external,flags=None,mandatory=False):
     require(t['enabled'] and t['access']!='closed','目标尚未重新授权或没有可用接入口',3)
     v=db.need('version',t['head'])
-    rules,waiting=resolve(db,t,v,external)
+    rules,waiting=resolve(db,t,v,external,area_filter=a)
     values=render(t,v,rules,a,names(flags or []),mandatory)
     refs=[k for k,r in rules if applies(r,a,flags or [])]
     snapshot=sha([t['head'],t['generation'],a,[(k,r['value']) for k,r in rules]])
@@ -128,18 +141,27 @@ def ban(db,p):
         for k,c in list(db.rows('case')):
             if c['id'] not in (affected+[r['origin']]) or not applies(r,c['area'],c['flags']):
                 continue
-            if r.get('value') and (r['value'] in c['expect'].values()
-                    or sha(r['value'])==c['expect'].get('prompt_hash')):
+            expected=db.need('blind_grade',k) if 'blind' in c else c['expect']
+            if r.get('value') and (r['value'] in expected.values()
+                    or sha(r['value'])==expected.get('prompt_hash')):
+                if 'blind' in c:
+                    db.drop('blind_grade',k)
                 db.drop('case',k)
                 db.drop('retired',k)
-    return dict(id=rid,affected=affected,reason=reason,replacement=replacement)
+    result=dict(id=rid,affected=affected,reason=reason,replacement=replacement)
+    pending=[item['native']['id'] for _,item in db.rows('norm_link') if
+             'native' in item and item['rule']==rid and not item.get('stopped')]
+    if pending:
+        result.update(native_pending=pending,warning='仅库内失效。独立正文仍可能生效，请核对原件并另行批准移除。')
+    return result
 
 
 def cases_for(db,i):
-    return [v for k,v in db.rows('case') if v['id']==i and not db.get('retired',k)]
+    return [dict(v,expect=db.need('blind_grade',k)) if 'blind' in v else v
+            for k,v in db.rows('case') if v['id']==i and not db.get('retired',k)]
 
 
-def transition(db,p,op,external,apply):
+def transition(db,p,op,external,apply,*,norm=None):
     i=p['id']
     t=db.need('target',i)
     require(t['enabled'] and t['access']!='closed','目标未授权',3)
@@ -155,6 +177,9 @@ def transition(db,p,op,external,apply):
         require(t['mode'] in ('review','auto'),'该目标只允许观察或建议',3)
         rid=p['rule']
         r=db.need('rule',rid)
+        require(not r.get('standard') or norm is not None or
+                (op in ('enable','inherit') and db.get('norm_link',sha([i,rid]))),
+                '规范候选须先核对原文并通过规范提案',3)
         require(rid not in refs and allowed(db,t,rid,r),'已生效、未授权、已撤回或场景不符',3)
         if r['scope']=='personal' and (r['origin']!=i or r.get('portable')):
             require(op=='inherit' and p.get('from')==r['origin'] and not r.get('bridge')
@@ -166,6 +191,7 @@ def transition(db,p,op,external,apply):
             require(info['eligible'] and (info['explicit'] or info['tasks']>=t['minimum']),
                     '来源授权或学习门槛改变，需重新核实',3)
         if op=='auto':
+            require(not r.get('historical'),'历史提案需要审阅，不自动采用',3)
             require(not r.get('from_revision'),'行为证据须独立审阅，不能自动启用',3)
             require(t['mode']=='auto' and not r.get('explicit') and r['scope']=='personal'
                     and r['key']=='format' and not r.get('portable'),'自动采用仅允许获准的低风险个人格式',3)
@@ -203,7 +229,8 @@ def transition(db,p,op,external,apply):
         approved,_=resolve(db,t,chosen,external)
         v.update(author=chosen['author'],base=chosen['base'],refs=[k for k,_ in approved])
     elif op=='validate':
-        pass
+        if norm and norm.get('remove'):
+            v['refs']=[k for k in v['refs'] if k!=norm['remove']]
     else:
         raise Block('未知版本操作',2)
     rules,blocked=resolve(db,t,v,external)
@@ -211,7 +238,7 @@ def transition(db,p,op,external,apply):
         require(not blocked,'引用已失效或来源未核实',3)
     examples=cases_for(db,i)
     if improve:
-        require(all(sha(row['family']) not in r.get('proof',{}) for row in examples
+        require(all(row.get('blind',sha(row['family'])) not in r.get('proof',{}) for row in examples
                     if row['split']=='holdout'),'学习任务不能兼作独立保留用例',5)
         if r.get('from_revision'):
             from .revisions import _lines
@@ -226,7 +253,15 @@ def transition(db,p,op,external,apply):
     newpair=(v,rules)
     for a in t['areas']:
         render(t,*newpair,a,[],True)
-    test=replay(t,oldpair,newpair,examples,improvement=improve,db=db)
+    test=replay(t,oldpair,newpair,examples,improvement=improve,db=db,norm=norm)
+    if improve and r.get('historical') and test['passed']:
+        from .standard_changes import _controls
+        _controls(db,t,r,test)
+        from .retrospective import transfer_guard
+        transfer_guard(t,r,examples,test)
+    if improve and r.get('standard') and norm is None and test['passed']:
+        from .standard_changes import _controls
+        _controls(db,t,r,test)
     if improve and r.get('from_revision'):
         metric='prompt_hash' if r['key']=='prompt' else 'output'
         rows=[item for item in test['metrics'] if item['split']=='holdout' and item['metric']==metric]
@@ -252,6 +287,8 @@ def transition(db,p,op,external,apply):
         return dict(result,version=t['head'])
     if op in ('pause','withdraw'):
         result['warning']='仅停止本地引用，外部操作不会撤销'
+        if db.get('norm_link',sha([i,p['rule']]),{}).get('native'):
+            result['warning']+='独立文档仍可生效，请核实原件。'
     elif not test['passed']:
         require(not apply,'候选未通过逐项回归，已保留现行版',5)
         return dict(result,status='blocked')

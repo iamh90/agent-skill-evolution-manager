@@ -12,10 +12,13 @@ from .evaluate import meter_change,budget_for,focus,followup_for
 
 
 class Client:
-    def __init__(self, home, user, project, *, sources=None, manuals=None, today=date.today):
+    def __init__(self, home, user, project, *, sources=None, manuals=None, standards=None, past=None, today=date.today):
         self.vault=Vault(home,user,project)
         self._partition=(user,project)
         self.today=today
+        self.past=past
+        self.standards=standards
+        require(standards is None or standards.owner==self.vault.owner,'不能跨用户或项目绑定规范',3)
         self.sources=dict(sources or {})
         self.manuals=dict(manuals or {})
         self._board=Developer(home)
@@ -28,6 +31,8 @@ class Client:
 
     def _external(self,r):
         try:
+            if '_norm' in r:
+                return self.standards is not None and self.standards.active(r['_norm'])
             if r.get('public'):
                 return self._board.live(r['public'])
             source=self.sources.get(r['bridge'])
@@ -61,6 +66,12 @@ class Client:
     def request(self, action, payload=None, *, apply=False, digest=''):
         p={} if payload is None else payload
         require(type(p) is dict and type(apply) is bool,'参数必须为 JSON 对象',2)
+        if action in ('past-import','blind-task','decision','necessity','conditions','recheck','validity','user-cost'):
+            from .retrospective import request
+            return request(self,action,p,apply,digest)
+        if action.startswith('norm-'):
+            from .standard_changes import request
+            return request(self,action,p,apply,digest)
         if action=='edits':
             from .revisions import edits
             require(not apply,'成果对比只读',2)
@@ -146,7 +157,11 @@ class Client:
             if (r.get('public') or r.get('bridge')) and self._external(r) is None:
                 continue
             rules.append(dict(r,rule=k,linked=k in refs))
-        return dict(target=t,rules=rules,cases=versions.cases_for(db,t['id']),limits=budget_for(db,t['id']))
+        cases=versions.cases_for(db,t['id'])
+        for case in cases:
+            if 'blind' in case:
+                case.pop('expect')
+        return dict(target=t,rules=rules,cases=cases,limits=budget_for(db,t['id']))
 
     def _edit(self,db,op,p,apply):
         if op in ('catalog','unindex','discover','respond','recap','verify-feature','assess-feature'):

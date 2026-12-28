@@ -42,6 +42,17 @@ def exercise():
         def checked(*args,database=db):
             q=cli(*args,database=database)[0]
             return cli(*args,'--apply','--digest',q['digest'],database=database)[0]
+        past=cli('agent-demo','--offline','--history')[0]
+        assert past['passed'] and past['added']==0 and past['tasks']==3 and past['before']!=past['after']
+        print('安装版脱敏历史、重复导入、隔离题面和后续任务通过。')
+        standards=cli('agent-demo','--offline','--standards')[0]
+        assert standards['before']==standards['paused']!=standards['after']
+        assert standards['removed']==1 and standards['reason']=='补验收'
+        print('安装版规范从零建立、后续任务生效、精简与恢复通过。')
+        native=cli('agent-demo','--offline','--native')[0]
+        assert native['gaps']==1 and not native['repeated'] and '〔规范' not in native['entry']
+        assert '仅保留首行' in native['document'] and native['managed']!=native['detached']
+        print('安装版旧编号迁移、重复整理及退出保留文档通过。')
         revisions=cli('agent-demo','--offline','--revisions')[0]
         assert revisions['regression']=='blocked' and revisions['verdict']=='有改善'
         assert revisions['button']['tasks']==1 and revisions['evidence']==3

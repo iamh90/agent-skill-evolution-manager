@@ -11,7 +11,7 @@ while($null -ne $dir){
 }
 if([IO.Path]::GetFileName($target) -ne 'agent-skill-evolution-manager'){throw '程序目录名须为 agent-skill-evolution-manager。'}
 $files=@('asem.ps1','run.py','install.ps1','requirements.lock','README.md','skill/agent-skill-evolution-manager/SKILL.md')
-$files+=@('__init__','__main__','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'asem/'+$_+'.py'}
+$files+=@('__init__','__main__','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'asem/'+$_+'.py'}
 $files+=@('CHANGELOG.md','plan.md','research.md','经验治理.md','验收.md') | ForEach-Object {'docs/'+$_}
 $optional=@('续测.md','candidate.log','reference.log','regression.log','ps51.log','demo.log','host-check.log','cli-invocation.log',
             'perf-before.log','perf-after.log','perf-large.log','perf-workload.log','perf-workload-before.log','previous-release.log','installed-flow.log','perf-queue.log',
@@ -24,6 +24,12 @@ if('docs/demo.log' -in $files){
     $name=[IO.Path]::GetFileName($report.Replace('\','/'))
     if($name -notmatch '^demo-[0-9a-f]{8}\.html$'){throw '未识别演示文件。'}
     $files+='docs/preview/reports/'+$name
+}
+# 安装当前说明直接引用的演示和摘要，兼容旧版演示日志。
+$guide=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Raw -Encoding UTF8
+foreach($reportLink in [regex]::Matches($guide,'\]\((docs/preview/reports/demo-[0-9a-f]{8}\.(?:html|json))\)')){
+    $rel=$reportLink.Groups[1].Value
+    if($rel -notin $files){$files+=$rel}
 }
 function Remove-AsemEmptyDirectories([string]$Root){
     foreach($rel in @('docs/preview/reports','docs/preview','docs','skill/agent-skill-evolution-manager','skill','asem','.')){

@@ -6,14 +6,14 @@
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4">下载 v0.5.4</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">总结演示</a></p>
+<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">下载 v0.6.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">总结演示</a></p>
 
 好不容易把 AI 调顺手，换个助手又得从头教？技能作者发布了新功能，却担心一更新就覆盖自己的修改？
 
 智能体与技能进化管理器把你的经验和作者版本分开保存在 Windows 电脑上。你可以让多个智能体和技能沿用已经验证的工作方法，也能在保留个人设置的同时试用作者的新功能。
 
 - **常用要求不用反复说。** 你授权的反馈会被整理成改进建议，通过验证和审批后就能复用。临时尝试不会变成长期偏好。
-- **换个助手也能沿用。** 同一种方法可以按场景复用。每个接入的智能体或技能都要单独获准并通过验证。
+- **换个助手也能沿用。** 经你批准，可以把成熟做法和例外写进普通文档。支持项目指令的新助手可以直接查阅。管理器仍会逐个核对接入权限和验证结果。
 - **升级保留个人设置。** 把作者的新功能和你的规则合并。遇到冲突就保留当前版，列出需要你核对的差异。
 - **更新前发现问题。** 在副本上试跑新版。通不过原有测试，更新就会被拦下。
 - **只回滚出问题的技能。** 每个技能都有自己的版本记录。恢复其中一个，其他技能继续使用各自的版本。
@@ -35,7 +35,7 @@
 
 ### 先试一次离线更新
 
-想亲自验证时，下载 `agent-skill-evolution-manager-v0.5.4.zip` ，解压后进入 `agent-skill-evolution-manager` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+想亲自验证时，下载 [agent-skill-evolution-manager-v0.6.0.zip](https://github.com/iamh90/agent-skill-evolution-manager/releases/download/v0.6.0/agent-skill-evolution-manager-v0.6.0.zip) ，解压后进入 `agent-skill-evolution-manager` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
 pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
@@ -53,6 +53,26 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 
 演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/agent-skill-evolution-manager/SKILL.md)。
 
+## v0.6.0 · 换智能体时，经验怎样带走
+
+例如，你习惯先看一行交付摘要，主动要明细时才看全文。现在可以把这个做法和例外保存在一份专项文档里，项目入口只写何时去读。换助手时，保留文档和相对位置，按新助手的要求调整入口即可。
+
+解压后可以分别试下面三条命令。演示用临时文件和虚构任务，不读取你的规范或聊天记录。
+
+~~~powershell
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --native
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --standards
+pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --history
+~~~
+
+1. **带走经验。** 整理时集中列出只有编号、缺少正文的经验。已有正文直接引用，同一缺口不会反复提醒。预览差异并批准后才写入。
+2. **整理规范。** 两份验收要求合为一份，保留“仅讨论方案时除外”。如果只是漏做验收，就提示补做。
+3. **用历史任务起步。** 三次独立任务形成一条建议，同批资料再次导入时新增为零。历史导入默认关闭，每次须限定来源和时间，预览后再决定是否入库。
+
+[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v060)
+
+独立读取测试会移除临时管理器和资料库，验证只靠文档能否完成下一项任务。真实助手能否自动发现、读取并执行，取决于它支持的入口和配置。
+
 ## 从反馈到更新，经验如何保留下来
 
 先保存技能原件。同一个任务改十次也只算一次。独立任务和效果证据达到要求后，管理器才从普通反馈中提出建议。下图展示手动审阅流程。你先选出要保留的规则，测试通过后再看差异，批准后才更新。
@@ -69,9 +89,9 @@ flowchart TD
     A -.-> H["按需回滚"]
 ```
 
-**v0.5.4** 还保留了智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
+你还可以查看智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
 
-程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v054)指定原库。
+程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v060)指定原库。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
@@ -90,7 +110,7 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
 
 管理器不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
 
-[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v054)
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v060)
 
 **再试同一智能体的用户隔离。**
 

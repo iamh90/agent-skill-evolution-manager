@@ -54,10 +54,19 @@ def parse():
     p.add_argument('--skill-project',type=Path,help='该 Skill 限定的项目位置')
     p.add_argument('--manual',action='append',nargs=2,metavar=('编号','说明文件'),
                    help='明确获准读取的技能编号与 SKILL.md 绝对路径，可重复')
+    p.add_argument('--standard',action='append',nargs=4,metavar=('别名','范围','场景','文件'),
+                   help='绑定获准读取的规范，范围 global/project/topic/skill，场景可用 *')
+    p.add_argument('--history-file',nargs=4,metavar=('来源','起日','止日','脱敏文件'),
+                   help='仅为本次预览或导入指定脱敏资料与日期，不扫描会话')
+    p.add_argument('--write-standard',action='append',metavar='别名',help='仅允许本次审阅的指定文件写回')
     add('developer','本机公共改进审核。支持 summary、propose、publish、retire 和 rollback','op')
     p=add('agent-demo','离线对比两位用户实际执行的结果')
     p.add_argument('--offline',action='store_true',required=True)
-    p.add_argument('--revisions',action='store_true',help='演示连续修改、采用、独立验收和后续复核')
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--history',action='store_true',help='演示按范围预览历史和隔离盲题')
+    modes.add_argument('--native',action='store_true',help='演示旧编号、独立正文与退出保留')
+    modes.add_argument('--standards',action='store_true',help='演示新建规范、去重并撤销')
+    modes.add_argument('--revisions',action='store_true',help='演示连续修改、采用、独立验收和后续复核')
     add('scan','扫描指定目录，默认查找用户和项目入口').add_argument('roots',nargs='*')
     add('demo','运行双技能离线演示').add_argument('--offline',action='store_true',required=True)
     p=add('adopt','预览或接管独占、可写的技能目录','path')

@@ -12,6 +12,15 @@ from .evaluate import METER_LABELS,comparison_summary
 def run(a):
     if a.cmd=='agent-demo':
         require(not a.apply and not a.digest,'离线演示无需额外授权',2)
+        if a.history:
+            from .retrospective import demo as past_demo
+            return past_demo()
+        if a.native:
+            from .standard_changes import demo as native_demo
+            return native_demo(standalone=True)
+        if a.standards:
+            from .standard_changes import demo as standard_demo
+            return standard_demo()
         if a.revisions:
             from .revisions import demo as revision_demo
             return revision_demo()
@@ -26,7 +35,20 @@ def run(a):
         links=getattr(a,'manual',None) or []
         manuals=dict(links)
         require(len(manuals)==len(links),'同一实例只能绑定一份说明',2)
-        host=Client(a.home,a.user,a.project,sources=sources,manuals=manuals)
+        library=None
+        if a.standard or a.write_standard:
+            from .standards import Library,Source
+            grants=set(a.write_standard or [])
+            files={k:Source(Path(path),scope,scene,k in grants) for k,scope,scene,path in a.standard or []}
+            require(len(files)==len(a.standard or []) and grants<=files.keys(),'规范别名重复或授权目标不存在',2)
+            library=Library(a.user,a.project,files)
+        past=None
+        if a.history_file:
+            from .retrospective import Grant
+            source,since,until,path=a.history_file
+            require(a.op=='past-import','只在明确导入历史时绑定文件',3)
+            past=Grant(a.user,a.project,source,since,until,Path(path))
+        host=Client(a.home,a.user,a.project,sources=sources,manuals=manuals,standards=library,past=past)
     raw=b'' if sys.stdin.isatty() else sys.stdin.buffer.read(262145)
     require(len(raw)<=262144,'输入过大，最多 256 KiB',2)
     payload=json.loads(raw.decode('utf-8-sig'),object_pairs_hook=unique_fields) if raw.strip() else {}
@@ -110,11 +132,41 @@ def display(result):
                   review_required='须另行确认',deferred='稍后判断',offered='已列为建议',selected='用户已选',
                   declined='已拒绝',ready='可调用',claimed='已发起，结果待核实',executed='已执行',
                   verified='已验证有效',ineffective='未验证有效')
-    states.update(review='须复核额外成本')
+    states.update(review='须复核额外成本',unchanged='不修改',stale='引用已失效',advisory='只提供建议',
+                  found='已找到',empty='未找到')
+    names.update(removed='减少的重复条款',diffs='逐文件差异',files='相关文件',file='文件',basis='依据摘要',
+                 line='行号',authority='保留正文位置',scope='适用范围',reads='本轮读取正文数',ref='条款引用',
+                 clauses='条款数',duplicates='重复数',entry_bytes='入口字节数',protected='受保护',
+                 related='相关来源',details='详情',effect='预期作用',exceptions='保留的例外',slot='引用编号',
+                 change='变更编号',loaded='已加载',read='已查阅',timely='及时查阅',planned='已安排执行',
+                 entry='读取方式',available='具备条件',eligible='可进入学习',standards='规范月度复核',
+                 retained='保留条款数',exclusions='例外条款数',affected='受影响目标',reports='配对结果',
+                 worse='退化任务',better='改善任务',unknown='证据不足任务',existing='已有依据',more='还有其他结果')
+    names.update(preserved='保留后续修改的文件',undone='已撤销',current='在文件版本顶端',intent='意图',
+                 keep_task='保留当前任务',authorized='已授权',ask='需要核对',index='仅有索引',summary='仅有摘要',
+                 rejected='不符合范围或条件',added='本次新增',excluded='停用指纹数',blind_input='盲题输入',
+                 depends='相关依赖',proof='最近核验摘要',registered='登记日期',state='状态',effort='用户成本',
+                 repeats='重复解释',interventions='主动介入',approvals='必要审批完成数',required='必要审批数',
+                 wait_ms='用户等待毫秒',background_ms='后台毫秒',first_pass='首次通过',
+                 organize_ms='整理毫秒',lookup_ms='检索毫秒',test_ms='测试毫秒',retry_ms='重试毫秒',
+                 regression='退化',original_version='原变更版本',current_version='当前版本')
+    names.update(native_gaps='独立使用缺口',gaps='发现旧编号数',repeated='重复提示数',managed='接入管理器',
+                 detached='分离后',document='专项正文',fields='核对内容',review='验证边界',native_pending='待核对独立文档',
+                 reused='复用已有正文',subjective='主观偏好',topic_bytes='专项字节数',retired='已失效',
+                 documents='正文处数',external='外部副本',other_copies='其他待核对文件',native_option='独立使用')
     def translate(value):
         if isinstance(value,list):
             return [translate(v) for v in value]
         if isinstance(value,dict):
+            if 'document' in value and 'entry' in value:
+                value=dict(value,原生入口=value['entry'],未查阅文档的分离对照=value['detached'])
+                del value['detached']
+                del value['entry']
+            if 'added' in value and 'blind_input' in value:
+                value=dict(value,重复导入新增=value['added'])
+                del value['added']
+            if 'diffs' in value and value.get('status')=='ready':
+                value=dict(value,status='已按批准写回' if value.get('applied') else '通过，须批准后写回')
             if 'ticket' in value and 'advice' in value:
                 value=dict(value,decision={'pass':'成本符合','review':'等待成本复核','block':'禁止采用'}[value['decision']])
             if 'comparison' in value and value['comparison']:

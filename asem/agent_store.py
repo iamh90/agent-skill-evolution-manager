@@ -65,7 +65,7 @@ class Vault:
         finally:
             db.close()
 
-    def change(self, action, payload, handler, apply, digest):
+    def change(self, action, payload, handler, apply, digest, *, publish=None):
         require(type(payload) is dict and len(pack(payload)) <= 262144, '提交的结构化参数过大或无效', 2)
         require(type(apply) is bool, '需要明确选择是否写入', 2)
         if apply:
@@ -83,6 +83,8 @@ class Vault:
             seal = sha([self.owner,str(self.file),action,payload,rev,stable_preview(result)])
             if apply:
                 require(digest == seal, '资料、参数或评测已改变，请重新预览', 3)
+                if publish is not None:
+                    publish(result)
                 if data.changed:
                     rev=max(rev,data.get('meta','revision',0))
                     data.put('meta','revision',rev+1)
@@ -96,6 +98,11 @@ class Vault:
             # 不复制收据、学习队列、执行权限或公共贡献。明确要求记住的待审意见独立封存。
             items = {kind:dict(db.rows(kind)) for kind in
                      ('target','version','rule','ban','audit','case','block','retired','draft')}
+            for kind in ('norm_link','norm_event','norm_head','norm_impact','norm_seen','norm_undone',
+                         'past_seen','blind_root','blind_grade','validity'):
+                rows=dict(db.rows(kind))
+                if rows:
+                    items[kind]=rows
             # 新字段可选。迁移保留上限和最小汇总，不继承可供新版本采用的原机实测依据。
             limits={k:v for k,v in db.rows('meter') if k.startswith(('budget:','observed:','followup:'))}
             if limits:
@@ -151,7 +158,8 @@ class Vault:
                 '备份用户、项目或格式不符')
         data=body['items']
         required={'target','version','rule','ban','audit','case','block','retired','draft'}
-        require(required<=set(data)<=required|{'meter','assessment'},'备份条目不完整')
+        require(required<=set(data)<=required|{'meter','assessment','norm_link','norm_event','norm_head','norm_impact','norm_seen',
+                'norm_undone','past_seen','blind_root','blind_grade','validity'},'备份条目不完整')
         require(set(data.get('assessment',{}))<=set(data['version'])
                 and all(k.startswith(('budget:','observed:','followup:')) for k in data.get('meter',{})),
                 '对照记录或预算索引损坏')
@@ -166,6 +174,8 @@ class Vault:
             for key,r in data['rule'].items():
                 # 只恢复已审核版本中使用过的经验。原始来源和设备授权需重新绑定。
                 r['portable']=True
+            for key,check in data.get('validity',{}).items():
+                check['state']='待复核'
             for kind,rows in data.items():
                 for name,value in rows.items():
                     db.put(kind,name,value)

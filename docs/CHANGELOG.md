@@ -1,6 +1,42 @@
 # Agent & Skill Evolution Manager（智能体与技能进化管理器） · 更新日志
 
-当前下载版本为 [v0.5.4](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4)。同日先后发布了 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2) 和 [v0.5.3](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3)。
+当前下载版本为 [v0.6.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0)。上一版为 [v0.5.4](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4)。早期版本包括 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2) 和 [v0.5.3](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3)。
+
+## 2026年12月28日 · v0.6.0
+
+### 新增
+
+#### 1. 从日常任务建立规范
+
+1. 没有规范也能起步。接入后，管理器按获准的任务结果整理建议，临时尝试、沉默和重复修改不会直接变成长期要求。
+2. 已有要求却没有落实时，能分清是漏读、漏做、缺少结果证据，还是执行条件不具备。
+
+#### 2. 整理和恢复现有规范
+
+1. 可以查找重复条款、冲突、过期内容和失效引用。支持把适合的同义条款合并，也能按场景拆分或归并专项，保留例外。
+2. 可以先看每份文件的改动和影响。批准后管理器才更新指定文件，原文有新变化时停止写入。需要时可以单独撤销。
+
+#### 3. 用过去的经验起步
+
+1. 可以指定一份脱敏文件，或由接入程序提供限定来源和时间的记录。先看建议与依据，再决定是否入库。重放、分支和摘要复述不会反复计数。
+2. 以当时已知的信息生成独立测试，答案单独保管。要把一种方法用到其他领域，须先验证效果和例外。
+3. 工具版本或使用条件变化后，可以只复核受影响的经验。可以对照首次验收、返工、重复解释、询问、介入和等待时间。
+
+#### 4. 把成熟经验带到其他智能体
+
+1. 可以把成熟经验保存在普通文档里。换智能体时，保留正文和相对位置，按新智能体的要求调整入口。支持按场景查看做法、偏好强度、可接受的备选、例外和验证办法。
+2. 平时整理时，只有编号、离开管理器就读不到具体要求的经验会集中列一次。已有完整正文优先复用，文件变化前会列出差异，等你批准。
+3. 可以保留文档继续使用，也可恢复原状。发现手改、移动或删除时先核对。撤回时会提示仍可能生效的原文和副本。
+
+### 优化
+
+1. 只查阅相关场景的规范，复用同一进程内没有变化的索引。效果退化或成本超限会阻止采用，明显增加开销的改动留给你审阅。
+2. 能区分询问、试用、选定和执行请求。已有办法足够时不新增规范，恢复位置或依赖变化时提醒核对。
+3. 撤销中间一次规范变更时，能保留无关的后续调整和手改。出现重叠或无法准确定位时保留现场。
+
+### 修复
+
+1. 安装时一并保留使用说明中引用的本地演示报告和摘要。发行包中的演示可在本机运行并生成报告。
 
 ## 2026年12月27日 · v0.5.4
 

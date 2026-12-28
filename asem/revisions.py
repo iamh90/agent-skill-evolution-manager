@@ -351,7 +351,7 @@ def track(db,p,today,resolve,owner):
     require(found and receipt['id']==i,'找不到该执行者的后续任务',3)
     raw=receipt['root']
     root=db.get('root_link',raw,raw)
-    require(all(root not in db.get('rule',rid,{}).get('proof',{}) for rid in v['refs']) and
+    require(not db.get('blind_root',root) and all(root not in db.get('rule',rid,{}).get('proof',{}) for rid in v['refs']) and
             all(sha(c['family']) not in (raw,root) for _,c in db.rows('case') if c['id']==i),
             '学习任务与回归用例不能重复充当后续任务',5)
     pair={}

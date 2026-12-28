@@ -159,7 +159,7 @@ def example(data,t):
                 mandatory=data.get('mandatory',False),input=text,expect=expected,split=data.get('split','holdout'))
 
 
-def replay(t,old,new,cases,*,improvement=False,db=None):
+def replay(t,old,new,cases,*,improvement=False,db=None,norm=None):
     """按能力、用例和指标比较。不能用总体提高抵消单项失败。"""
     from .evaluate import ReplayClock
     clock=ReplayClock()
@@ -197,6 +197,10 @@ def replay(t,old,new,cases,*,improvement=False,db=None):
     if db is not None:
         # 手动、自动和迁入同一策略时须共用测量，不能更换入口绕过。
         identity=['policy',t,cases,old[0]['base'],old[1],new[0]['base'],new[1],new[0].get('author')]
+        if norm is not None:
+            identity.append(norm['identity'])
+            for side in (0,1):
+                clock.ns[side]+=norm['ns'][side]
         prior={rid for rid,_ in old[1]}
         origins=[{'global':'通用','domain':'领域','personal':'目标专属'}.get(rule.get('scope'),'共享')
                  for rid,rule in new[1] if rid not in prior]
