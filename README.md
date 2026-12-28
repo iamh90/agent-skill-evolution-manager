@@ -6,7 +6,7 @@
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">下载 v0.7.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#自进化如何减少返工">自进化示例</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0">下载 v0.8.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#自进化如何减少返工">自进化示例</a></p>
 
 <a name="实际运行示例"></a>
 
@@ -22,15 +22,16 @@
 
 ## 可以用它做什么
 
+- **从实际修改中发现习惯**　对获准的稿件，系统能从你反复调整声明位置的操作中提出建议。可以先试用，也能逐条撤回。
 - **控制学习范围**　你可以先看测试结果。临时尝试只限当次。
 - **升级保留修改**　原版和你的修改在本机分开保存。先在副本上合并测试，冲突或测试失败就保留当前版。可单独回滚任一技能。
 - **换智能体也能用**　经你批准，规则和例外写入一份普通文档，支持项目指令的智能体可直接查阅。
 
 ### 先试一次离线更新
 
-v0.7.0 下载包用**文本总结**演示反馈如何改变下次回答，以及技能升级和回滚。演示使用虚构通知、预设回答和模拟审批，不调用模型。
+v0.8.0 下载包用**文本总结**演示反馈如何改变下次回答，以及技能升级和回滚。演示使用虚构通知、预设回答和模拟审批，不调用模型。
 
-想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.7.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.7.0/self-evolution-system-for-agents-and-skills-v0.7.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.8.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.8.0/self-evolution-system-for-agents-and-skills-v0.8.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -50,6 +51,22 @@ pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 
 演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/self-evolution-system-for-agents-and-skills/SKILL.md)。
 
+### 没有写反馈，也能发现偏好吗？
+
+连续写了三篇文章，你每次都把开头的声明移到了文末。接入工具能核实是你本人保存的改动时，系统可以提出一条建议。你可以先试用，再决定是否只对同类文章采用。沉默和默认选择不算认可，同一稿件反复修改只算一次。
+
+从解压目录运行下面的演示。它用 12 个虚构任务模拟修改和审批，不读取聊天或个人文档，也不调用模型。
+
+~~~powershell
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --preferences
+~~~
+
+**核对结果**　应有 2 条候选，分别来自移动声明和重复整理清单。演示只批准了移动声明。新文章中的声明随之移到文末，撤回后回到开头。重复通知和主动评价请求均为 0。
+
+真实接入默认关闭。使用前须单独授权来源，系统会核对修改依据、测试其他任务和例外，再由你决定采用哪一条。精简流程时还能检查原来的理由、必要步骤和额外开销。
+
+[怎样接入、试用和撤回](docs/经验治理.md#日常偏好与过程复盘) · [对照结果与未验证范围](docs/验收.md#日常偏好和优化方法)
+
 ## 换智能体时，经验怎样带走
 
 例如，你习惯先看一行交付摘要，主动要明细时才看全文。现在可以把这个做法和例外保存在一份专项文档里，项目入口只写何时去读。换助手时，保留文档和相对位置，按新助手的要求调整入口即可。
@@ -66,7 +83,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **整理规范。** 两份验收要求合为一份，保留“仅讨论方案时除外”。如果只是漏做验收，就提示补做。
 3. **用历史任务起步。** 三次独立任务形成一条建议，同批资料再次导入时新增为零。历史导入默认关闭，每次须限定来源和时间，预览后再决定是否入库。
 
-[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v070)
+[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v080)
 
 独立读取测试会移除临时自进化系统和资料库，验证只靠文档能否完成下一项任务。真实助手能否自动发现、读取并执行，取决于它支持的入口和配置。
 
@@ -90,7 +107,7 @@ flowchart TD
 
 你还可以查看智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
 
-程序目录和管理技能统一使用 `self-evolution-system-for-agents-and-skills` ，默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。启动脚本为 `sesas.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m sesas --help` 。从旧版升级时需更新启动脚本和 Python 导入名。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v070)指定原库。
+从 v0.7.0 升级时，先停写、备份资料，再把新包解压到独立目录。程序目录和管理技能仍为 `self-evolution-system-for-agents-and-skills` ，继续使用 `sesas.ps1` 和 Python 包 `sesas` ，可运行 `python -B -X utf8 -m sesas --help` 。默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。先用 `--home` 指向旧库副本核对，智能体资料仍需单独指定。从更早版本升级还需核对[命令更名与升级步骤](docs/plan.md#升级到-v080)。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
@@ -109,7 +126,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --revisions
 
 自进化系统不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
 
-[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](sesas/revisions.py) · [升级与回退](docs/plan.md#升级到-v070)
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](sesas/revisions.py) · [升级与回退](docs/plan.md#升级到-v080)
 
 **再试同一智能体的用户隔离。**
 

@@ -15,5 +15,8 @@
 | [Google Research Harness²](https://github.com/google-research/harness2) | 在相同任务上比较新旧策略，区分共同和专属改动。系统使用离线执行器或获准的现有用量记录，不发起多轮模型搜索。 |
 | [枪手](https://github.com/shengjidaguai-china/qiangshou-skill) | 参考前后稿分类思路，未复制代码、提示词或学习门槛。用 [Python 标准库](https://docs.python.org/zh-cn/3.12/library/difflib.html) 独立比较已核实来源的文本片段。 |
 | [Langfuse](https://github.com/langfuse/langfuse) | 参考按任务和版本比较评测结果的方式。在本机分开处理回放和获准使用的真实数据。 |
+| [Mem0](https://github.com/mem0ai/mem0) | 参考分区检索与更新。保留本机结构化摘要，无须安装向量数据库。 |
+| [Claude-Mem](https://github.com/thedotmack/claude-mem) | 参考按事件阶段关联线索。真实事件需要单独授权，不引入持续捕获服务。 |
+| [Codex 事件协议](https://developers.openai.com/codex/hooks/) | 通过标准输入接收获准事件。只有同一轮的工具结果不足以核实修改者、目标和采用情况。 |
 
 各项目的代码、许可和维护情况以其各自仓库为准。

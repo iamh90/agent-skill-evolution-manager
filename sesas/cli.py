@@ -63,6 +63,7 @@ def parse():
     p=add('agent-demo','离线对比两位用户实际执行的结果')
     p.add_argument('--offline',action='store_true',required=True)
     modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--preferences',action='store_true',help='回放十二项无主动纠正的合成任务、试用及撤回')
     modes.add_argument('--history',action='store_true',help='演示按范围预览历史和隔离盲题')
     modes.add_argument('--native',action='store_true',help='演示旧编号、独立正文与退出保留')
     modes.add_argument('--standards',action='store_true',help='演示新建规范、去重并撤销')

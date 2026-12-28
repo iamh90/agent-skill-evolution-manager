@@ -35,6 +35,9 @@ def configure(db,p):
     v=db.need('version',t['head'])
     policy(v['base'],options)
     t.update(options,enabled=True,generation=t['generation']+1)
+    from .preferences import close
+    close(db,t['id'])
+    db.drop('pref_host',t['id'])
     stop_pending(db,t['id'])
     if fresh and t['share'] and t['mode'] in ACTIVE:
         # 迁入后每个原始贡献者都须重新允许共享。已失效的来源不能借迁移换批次。
@@ -129,12 +132,16 @@ def ban(db,p):
                 '修正必须使用相同范围内的有效候选')
     affected=[i for i,t in db.rows('target') if rid in db.need('version',t['head'])['refs']]
     db.put('ban',rid,dict(reason=reason,replacement=replacement))
+    db.drop('study_trace',rid)
     if 'value' in r:
         # 后续修改可能漏传原有例外。只留不可逆的范围摘要，不让同一结论借此重新入选。
         group=sha([r['origin'],r['scope'],r['area'],r['key'],r['value']])
         db.put('ban','revision:'+group,True)
     from .revisions import expire
     expire(db,rule=rid)
+    if any(e.get('preference') for e in r.get('proof',{}).values()):
+        from .preferences import clear
+        clear(db,r['origin'],rid)
     for k in ('rule','topic','dirty','draft'):
         db.drop(k,rid)
     if reason=='遗忘':
@@ -161,7 +168,7 @@ def cases_for(db,i):
             for k,v in db.rows('case') if v['id']==i and not db.get('retired',k)]
 
 
-def transition(db,p,op,external,apply,*,norm=None):
+def transition(db,p,op,external,apply,*,norm=None,dry_run=False):
     i=p['id']
     t=db.need('target',i)
     require(t['enabled'] and t['access']!='closed','目标未授权',3)
@@ -177,6 +184,9 @@ def transition(db,p,op,external,apply,*,norm=None):
         require(t['mode'] in ('review','auto'),'该目标只允许观察或建议',3)
         rid=p['rule']
         r=db.need('rule',rid)
+        if any(e.get('preference') for e in r['proof'].values()):
+            require(not db.get('pref_offer',rid,{}).get('state') in ('暂缓','拒绝'),
+                    '须先单独重新审阅已暂缓或拒绝的建议',3)
         require(not r.get('standard') or norm is not None or
                 (op in ('enable','inherit') and db.get('norm_link',sha([i,rid]))),
                 '规范候选须先核对原文并通过规范提案',3)
@@ -269,6 +279,9 @@ def transition(db,p,op,external,apply,*,norm=None):
         if r['except']:
             controls&={c['family'] for c in examples if applies(r,c['area'],[]) and
                        not applies(r,c['area'],c['flags'])}
+        if any(e.get('preference') for e in r['proof'].values()):
+            relevant={c['family'] for c in examples if c['area']==r['area'] and applies(r,c['area'],c['flags'])}
+            rows=[row for row in rows if row['family'] in relevant]
         if not controls or not any(not item['before'] and item['after'] for item in rows):
             test['passed']=False
             test['failures'].append('行为经验需要独立正例和保持原行为的反例，声明例外时须验证例外')
@@ -297,6 +310,8 @@ def transition(db,p,op,external,apply,*,norm=None):
             if apply:
                 check_cost(cost,None)
             return dict(result,status='blocked' if cost['blockers'] else 'review')
+    if dry_run:
+        return dict(result,status='accepted')
     commit(db,t,v)
     db.put('assessment',t['head'],cost)
     db.put('local',t['head'],True)

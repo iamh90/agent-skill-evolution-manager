@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">Download v0.7.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#how-feedback-changes-the-next-task">Learning from feedback</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0">Download v0.8.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#how-feedback-changes-the-next-task">Learning from feedback</a></p>
 
 <a name="a-worked-example"></a>
 
@@ -22,15 +22,16 @@ With your permission, the system turns recurring feedback into proposed rules. T
 
 ## What you can do
 
+- **Learn from edits.** With permission, the system can suggest a layout from changes you make across drafts. Try a suggestion first or withdraw it later.
 - **Choose what sticks.** One-off requests stay with the task. Review test results before adopting a change.
 - **Keep your edits through updates.** Originals and edits stay separate on your computer. The system tests merges on a copy. Conflicts or failed tests leave your version in place. Roll back any skill independently.
 - **Take your rules to another agent.** With your approval, the system saves rules and exceptions in one text file. Agents that support project instructions can read it directly.
 
 ### Try an offline update
 
-The v0.7.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
+The v0.8.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
 
-To try it, extract [self-evolution-system-for-agents-and-skills-v0.7.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.7.0/self-evolution-system-for-agents-and-skills-v0.7.0.zip) and open PowerShell 7 in the `self-evolution-system-for-agents-and-skills` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+To try it, extract [self-evolution-system-for-agents-and-skills-v0.8.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.8.0/self-evolution-system-for-agents-and-skills-v0.8.0.zip) and open PowerShell 7 in the `self-evolution-system-for-agents-and-skills` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -48,6 +49,22 @@ pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 
 The launcher checks `SESAS_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
 
+### Learn from edits without asking for a rating
+
+You move the notice from the top of three different articles to the end. If your editor can verify that you made and saved those edits, the system can suggest that placement for similar articles. You can try the change before you decide. Silence and default choices do not count as approval. Repeated edits to one draft count as one task.
+
+Run this demo from the extracted folder. It simulates edits and approvals across 12 fictional tasks without reading your chats or documents or calling a model.
+
+~~~powershell
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --preferences
+~~~
+
+**What to check**　Look for **独立候选** (2 suggestions). One concerns the notice and the other a recurring list cleanup. The demo approves only the first. The notice moves to the end of a new article and returns to the top after withdrawal. **重复通知** (duplicate notices) and **主动评价请求** (rating requests) both stay at zero.
+
+Live input is off by default. You authorize each source separately. The system checks the evidence and tests other tasks and exceptions before you decide which changes to adopt. You can also review why a step exists, which checks must stay and what a simpler workflow would cost.
+
+[Connect, try and withdraw](docs/经验治理.md#日常偏好与过程复盘) · [Results and limits](docs/验收.md#日常偏好和优化方法) (in Chinese)
+
 ## Keep your guidance when you switch assistants
 
 Suppose you usually want a one-line delivery summary, but ask for the full report on occasion. Store the rule and its exception together in a plain Markdown file. The project instructions tell the assistant when to read it. Keep the relative paths and adapt the entry file for the next assistant.
@@ -64,7 +81,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **Rule review.** Merge duplicate testing requirements and keep the exception for planning discussions. A missed test calls for running the test.
 3. **History import.** Three independent tasks yield one proposal. Importing the same batch again adds nothing. Import is off by default. Authorize a source and time range, then preview the facts before saving.
 
-[Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v070) (in Chinese)
+[Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v080) (in Chinese)
 
 The separate reader test removes the temporary system and database before the next task. Automatic discovery and execution depend on the assistant and its configuration.
 
@@ -88,7 +105,7 @@ flowchart TD
 
 With authorized data from the host, you can also review an agent’s revisions and compare rework, runtime and token use.
 
-Stop the old writer and back up your data. Extract v0.7.0 separately. Update scripts to use `sesas.ps1` and Python imports to use `sesas`. Point `--home` to your existing data. [Upgrade guide in Chinese](docs/plan.md#升级到-v070)
+Upgrading from v0.7.0? Stop writes, back up your data and extract the new package into a separate folder. Keep using `sesas.ps1` and the `sesas` Python package. First point `--home` to a copy of your data. Keep agent and skill data separate. [Upgrade guide, including older commands](docs/plan.md#升级到-v080) (in Chinese)
 
 ## Try the agent demo
 

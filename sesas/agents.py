@@ -66,6 +66,12 @@ class Client:
     def request(self, action, payload=None, *, apply=False, digest=''):
         p={} if payload is None else payload
         require(type(p) is dict and type(apply) is bool,'参数必须为 JSON 对象',2)
+        if action.startswith('pref-'):
+            from .preferences import request
+            return request(self,action,p,apply,digest)
+        if action.startswith('study-'):
+            from .reflection import request
+            return request(self,action,p,apply,digest)
         if action in ('past-import','blind-task','decision','necessity','conditions','recheck','validity','user-cost'):
             from .retrospective import request
             return request(self,action,p,apply,digest)

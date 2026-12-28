@@ -12,6 +12,9 @@ from .evaluate import METER_LABELS,comparison_summary
 def run(a):
     if a.cmd=='agent-demo':
         require(not a.apply and not a.digest,'离线演示无需额外授权',2)
+        if a.preferences:
+            from .preferences import demo as preference_demo
+            return preference_demo()
         if a.history:
             from .retrospective import demo as past_demo
             return past_demo()
@@ -109,6 +112,11 @@ def display(result):
     states=dict(candidate='待审核',pending='继续积累',ignored='不记录',blocked='禁止启用',
             unconfirmed='待核实',ambiguous='归属不明',recorded='已登记',existing='已存在',
             accepted='回归通过',revoked='已撤销',granted='同意共享',contributed='已汇总')
+    names.update(layout='段落位置',clues='待核线索',category='分类',correction='反向纠正',
+                 recognized='明确认可',saved_steps='可省步骤',motive='动机',host='已收到的事件',
+                 since='授权起点',difference='差异',recovery='恢复方式',votes='计票',types='变化类型')
+    states.update({'notice-last':'声明置末','notice-first':'声明置首','deadline-first':'截止日期置首',
+                   'deadline-last':'截止日期置末','off':'已关闭','trial':'仅在隔离输入试用'})
     names.update(METER_LABELS)
     names.update(count='次数',level='采用依据',revision='修改编号',history='修改过程',subject='对象',
                  chosen_by='数值来源',corrected='后续要求再改',verified='核实通过',direction='修改方向',

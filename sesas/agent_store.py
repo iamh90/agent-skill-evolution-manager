@@ -103,6 +103,10 @@ class Vault:
                 rows=dict(db.rows(kind))
                 if rows:
                     items[kind]=rows
+            referenced={rid for version in items['version'].values() for rid in version['refs']}
+            traces={k:v for k,v in db.rows('study_trace') if k in referenced}
+            if traces:
+                items['study_trace']=traces
             # 新字段可选。迁移保留上限和最小汇总，不继承可供新版本采用的原机实测依据。
             limits={k:v for k,v in db.rows('meter') if k.startswith(('budget:','observed:','followup:'))}
             if limits:
@@ -111,7 +115,7 @@ class Vault:
             reports=dict(db.rows('assessment'))
             if reports:
                 items['assessment']=reports
-            used={rid for version in items['version'].values() for rid in version['refs']}
+            used=referenced
             for rid,r in items['rule'].items():
                 if rid not in used and r.get('explicit') and not (r.get('bridge') or r.get('public')):
                     items['draft'][rid]=r
@@ -158,7 +162,7 @@ class Vault:
                 '备份用户、项目或格式不符')
         data=body['items']
         required={'target','version','rule','ban','audit','case','block','retired','draft'}
-        require(required<=set(data)<=required|{'meter','assessment','norm_link','norm_event','norm_head','norm_impact','norm_seen',
+        require(required<=set(data)<=required|{'study_trace','meter','assessment','norm_link','norm_event','norm_head','norm_impact','norm_seen',
                 'norm_undone','past_seen','blind_root','blind_grade','validity'},'备份条目不完整')
         require(set(data.get('assessment',{}))<=set(data['version'])
                 and all(k.startswith(('budget:','observed:','followup:')) for k in data.get('meter',{})),
@@ -176,6 +180,10 @@ class Vault:
                 r['portable']=True
             for key,check in data.get('validity',{}).items():
                 check['state']='待复核'
+            for rid,r in data['rule'].items():
+                if any(item.get('preference') for item in r.get('proof',{}).values()):
+                    from .preferences import index
+                    index(db,r['origin'],rid)
             for kind,rows in data.items():
                 for name,value in rows.items():
                     db.put(kind,name,value)

@@ -1,6 +1,17 @@
 # Self-Evolution System for Agents and Skills（智能体与技能自进化系统） · 更新日志
 
-当前下载版本为 [v0.7.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0)。上一版为 [v0.6.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.6.0)。历史版本包括 [v0.2.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.4)。
+当前下载版本为 [v0.8.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0)。上一版为 [v0.7.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0)。历史版本包括[v0.6.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.6.0)、 [v0.2.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.4)。
+
+## 2026年12月29日 · v0.8.0
+
+### 新增
+
+1. 日常偏好
+   1. 开启指定来源后，可以从不同任务里相似的修改和本人手改发现偏好。同一稿件反复修改只算一次。临时要求、默认选择和沉默不会被当成认可。
+   2. 可以集中查看、试用或拒绝建议。通过验证并经你批准后，相似任务可沿用已确认的偏好，也能单独撤回。真实对话接入默认关闭。
+2. 优化复盘
+   1. 精简步骤前可以查看原来的理由和不能漏掉的检查。多条批注可以分别决定，暂缓的部分保持原状。
+   2. 切换模型时可以用已有对照记录核实哪些辅助提示仍然需要。条件未知或效果退化时保留原提示。
 
 ## 2026年12月28日 · v0.7.0
 

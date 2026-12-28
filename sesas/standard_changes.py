@@ -27,6 +27,9 @@ EFFECTS={
 
 def describe(rule):
     kind=rule['key']
+    if kind=='layout':
+        from .signals import LABELS
+        return LABELS.get(rule.get('value'),'')
     choices=EFFECTS.get(kind,{})
     value=rule.get('value')
     if kind=='workflow':

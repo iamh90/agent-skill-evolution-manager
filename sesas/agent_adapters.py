@@ -79,7 +79,8 @@ class MeteredText:
 
 
 def invoke(client,i,task,area,payload,adapter,*,flags=None,role='主',mandatory=False,
-           confirmed=False,capture=False,expected_snapshot=None,change=None,link=False):
+           confirmed=False,capture=False,expected_snapshot=None,change=None,link=False,
+           current=False,protected=False,project_override=False):
     """仅在明确授权后传入 capture=True。外部调用只执行一次，反馈不存请求和输出。"""
     from .coordination import label
     label(task)
@@ -89,6 +90,8 @@ def invoke(client,i,task,area,payload,adapter,*,flags=None,role='主',mandatory=
         require(capture and type(change) is dict and change.get('authorized') is True and
                 not set(change).intersection(('after','actor','step','receipts','author')),
                 '自动关联仅接受获准的修改摘要，实际执行者和结果由接入方绑定',3)
+    if current or protected or project_override:
+        flags=sorted(set(flags or [])|{'明确要求'})
     plan=client.request('plan',dict(id=i,area=area,flags=flags or [],mandatory=mandatory))
     require(expected_snapshot is None or expected_snapshot==plan['snapshot'],'执行条件已变化，停止调用',3)
     values=plan['policy']

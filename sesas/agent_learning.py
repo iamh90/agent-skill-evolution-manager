@@ -56,6 +56,9 @@ def evidence(db,r):
 
 
 def organize(db,today,only=None):
+    if only is None:
+        from .preferences import expire as expire_preferences
+        expire_preferences(db,today)
     week,month=date_key(today)
     last=db.get('meta','cadence',{})
     weekly=only is None and last.get('week')!=week
@@ -162,7 +165,7 @@ def feedback(db,p,today,resolve,*,verified_feature=False,behavior=None,historica
         return dict(status='unconfirmed')
     a=receipt['area']
     if scope!='personal':
-        require(t['share'] and p.get('generalizable') is True and field!='format' and
+        require(t['share'] and p.get('generalizable') is True and field not in ('format','layout') and
                 not any(co.PRIVATE.search(str(x)) for x in (body,value,p.get('reason',''),p.get('counterexample',''),p.get('verify',''))),
                 '未授权共享或包含个人风格和私有内容',3)
     if scope=='global':

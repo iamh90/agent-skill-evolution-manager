@@ -42,6 +42,12 @@ def exercise():
         def checked(*args,database=db):
             q=cli(*args,database=database)[0]
             return cli(*args,'--apply','--digest',q['digest'],database=database)[0]
+        silent=cli('agent-demo','--offline','--preferences')[0]
+        assert silent['合成任务']==12 and silent['独立候选']==2 and not silent['重复通知']
+        assert silent['采用前']==silent['撤回后']!=silent['模拟批准后']
+        assert all((program/'sesas'/name).is_file() for name in
+                   ('preferences.py','signals.py','dialogue.py','experiments.py','reflection.py'))
+        print('安装版静默流程和偏好复测正常，未安装宿主钩子。')
         past=cli('agent-demo','--offline','--history')[0]
         assert past['passed'] and past['added']==0 and past['tasks']==3 and past['before']!=past['after']
         print('安装版脱敏历史、重复导入、隔离题面和后续任务通过。')

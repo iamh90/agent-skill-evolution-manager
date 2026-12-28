@@ -8,8 +8,8 @@ import re
 
 ACTIVE = ('suggest','review','auto')
 CAPS = {
-    'owned': {'format','prompt','workflow','tool','decision','check','earlier'},
-    'partner': {'format','prompt','workflow','tool','decision','check','earlier'},
+    'owned': {'layout','format','prompt','workflow','tool','decision','check','earlier'},
+    'partner': {'layout','format','prompt','workflow','tool','decision','check','earlier'},
     'context': {'prompt'},
     'result': {'check'},
     'closed': set(),
@@ -37,7 +37,10 @@ def names(values,limit=24):
 def policy(values, target):
     require(type(values) is dict and set(values)<=CAPS[target['access']], '超出目标允许的可控范围',3)
     for key,v in values.items():
-        if key=='earlier':
+        if key=='layout':
+            from .signals import LABELS
+            require(v in LABELS,'未知的段落调整',2)
+        elif key=='earlier':
             require(target['kind']=='skill' and label(v)==v,'仅技能支持按功能提前建议',3)
         elif key=='tool':
             require(v in target['tools'], '未授权选择这个工具或执行者',3)
@@ -83,11 +86,18 @@ def render(t, version, rules, a, flags, mandatory):
     require(a in t['areas'] and type(mandatory) is bool, '当前能力或确认要求不明确',3)
     values=dict(DEFAULT)
     values.update(policy(version['base'],t))
+    if values.get('layout','').startswith('notice-'):
+        from .signals import ARTICLE
+        if a!=ARTICLE:
+            values.pop('layout')
     active={}
     for rid,r in rules:
         if applies(r,a,flags):
             key=r['key']
             value=r['value']
+            if key=='layout' and value.startswith('notice-'):
+                from .signals import ARTICLE
+                require(a==ARTICLE,'声明位置不得跨场景使用',3)
             policy({key:value},t)
             if key in active:
                 require(active[key][1]==value, '候选与已有经验冲突，请先更正或撤回')
@@ -115,6 +125,11 @@ def validate_output(check,text):
 
 def transform(values,text):
     """离线参考执行器，步骤均为确定的纯文本操作。"""
+    if values.get('layout'):
+        from .signals import place
+        text=place(text,values['layout'])
+        if not values['workflow'] and values['format']=='plain':
+            return text
     lines=text.splitlines()
     for step in values['workflow']:
         if step=='strip':
