@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 const python=process.argv[2];
 assert(python, '指定已核实的 Python 3.12 解释器');
 const run=fileURLToPath(new URL('../run.py',import.meta.url));
-const root=mkdtempSync(join(tmpdir(),'asem-node-'));
+const root=mkdtempSync(join(tmpdir(),'sesas-node-'));
 const home=join(root,'资料');
 const area={domain:'开发',ability:'汇总',scene:'交付'};
 const target={id:'summary',area};
@@ -65,7 +65,7 @@ try {
   console.log(JSON.stringify({calls,before:first.result,after:next.result,restored:true}));
 } finally {
   // 目录由本进程唯一创建，固定前缀，清理不跨 shell。
-  assert(root.startsWith(join(tmpdir(),'asem-node-')) && root.length>join(tmpdir(),'asem-node-').length);
+  assert(root.startsWith(join(tmpdir(),'sesas-node-')) && root.length>join(tmpdir(),'sesas-node-').length);
   assert.equal(dirname(resolve(root)),resolve(tmpdir()));
   rmSync(root,{recursive:true,force:true});
   assert(!existsSync(root));

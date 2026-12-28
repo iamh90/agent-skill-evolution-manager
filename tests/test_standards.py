@@ -9,10 +9,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from asem.core import Block,sha
-from asem.agents import Client
-from asem.standards import Library,Source,suggest
-from asem import standard_changes as sc
+from sesas.core import Block,sha
+from sesas.agents import Client
+from sesas.standards import Library,Source,suggest
+from sesas import standard_changes as sc
 from test_agents import A,B,call,case,enroll,teach,write
 from test_cost import pair
 
@@ -274,7 +274,7 @@ class Standards(unittest.TestCase):
         self.main.write_bytes(text)
         write(self.c,'revoke',rule=rid,reason='误读更正')
         self.assertEqual(call(self.c)['output'],'甲\n乙')
-        self.assertIn('管理器引用已失效',{x['reason'] for x in self.c.request('norm-audit')['alerts']})
+        self.assertIn('系统引用已失效',{x['reason'] for x in self.c.request('norm-audit')['alerts']})
         write(self.c,'norm-undo',id='writer',change=q['change'])
         self.assertFalse(self.main.exists())
         self.main.write_bytes(text)
@@ -341,7 +341,7 @@ class Standards(unittest.TestCase):
         self.assertEqual(self.main.read_bytes(),before)
         self.assertFalse(self.other.exists())
         self.assertFalse(c.request('norm-history',dict(id='writer'))['items'])
-        self.assertFalse(list(self.root.glob('.asem-*')))
+        self.assertFalse(list(self.root.glob('.sesas-*')))
 
     def test_J23_revision_and_dependency_guard(self):
         self.existing()
@@ -468,7 +468,7 @@ class Standards(unittest.TestCase):
         with patch.object(sc,'_install',race),self.assertRaises(Block):
             write(self.c,'norm-compact',**PLAN)
         self.assertEqual(self.other.read_text(),'同时出现的人工修改')
-        self.assertIn(COPY,next(self.root.glob('.asem-original-*')).read_text())
+        self.assertIn(COPY,next(self.root.glob('.sesas-original-*')).read_text())
         self.assertFalse(self.c.request('norm-history',dict(id='writer'))['items'])
 
     def test_J31_no_regression_no_approval(self):

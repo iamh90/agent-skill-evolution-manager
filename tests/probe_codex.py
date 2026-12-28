@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from asem.host import hooks,policy,adopt,approve,publish,stage,Store
+from sesas.host import hooks,policy,adopt,approve,publish,stage,Store
 
 def environment(root):
     env={k:v for k,v in os.environ.items() if k.upper() in (
@@ -77,12 +77,12 @@ def run(root):
     home.mkdir()
     (home/'config.toml').write_text('[analytics]\nenabled=false\n[feedback]\nenabled=false\n',encoding='utf8')
     version=subprocess.check_output([exe,'--version'],cwd=work,env=env,stderr=subprocess.DEVNULL,timeout=10).decode().strip()
-    for name in ('asem-demo-a','asem-demo-b'):
+    for name in ('sesas-demo-a','sesas-demo-b'):
         skill=home/'skills'/name
         skill.mkdir(parents=True)
         (skill/'SKILL.md').write_text(f'---\nname: {name}\ndescription: fixture-v1\n---\nOffline.\n',encoding='utf8')
-    manager=ROOT/'skill'/'agent-skill-evolution-manager'/'SKILL.md'
-    optional=home/'skills'/'agent-skill-evolution-manager'
+    manager=ROOT/'skill'/'self-evolution-system-for-agents-and-skills'/'SKILL.md'
+    optional=home/'skills'/'self-evolution-system-for-agents-and-skills'
     optional.mkdir()
     (optional/'SKILL.md').write_bytes(manager.read_bytes())
     assert version.startswith('codex-cli ')
@@ -99,11 +99,11 @@ def run(root):
         git('commit','-qm','fixture')
         return git('rev-parse','HEAD')
     git('init','--template=','.')
-    path=home/'skills'/'asem-demo-b'
+    path=home/'skills'/'sesas-demo-b'
     original=(path/'SKILL.md').read_bytes()
     base=commit(original)
-    first={'asem-demo-a':'fixture-v1','asem-demo-b':'fixture-v1'}
-    updated=dict(first,**{'asem-demo-b':'fixture-v2'})
+    first={'sesas-demo-a':'fixture-v1','sesas-demo-b':'fixture-v1'}
+    updated=dict(first,**{'sesas-demo-b':'fixture-v2'})
     with contextlib.closing(Store(data)) as store:
         args=store,path,str(repo),base
         adoption=adopt(*args,apply=True,confirm=adopt(*args)['digest'])
@@ -113,9 +113,9 @@ def run(root):
         hooks(data,home,'install',True,q['digest'])
         def listed(ask,n):
             skills=ask('skills/list',dict(cwds=[str(work)],forceReload=True),n)['data'][0]
-            entry=[x for x in skills['skills'] if x['name']=='agent-skill-evolution-manager']
+            entry=[x for x in skills['skills'] if x['name']=='self-evolution-system-for-agents-and-skills']
             assert len(entry)==1 and '保留个人优化' in entry[0]['description'] and Path(entry[0]['path']).resolve()==(optional/'SKILL.md').resolve()
-            return {x['name']:x['description'] for x in skills['skills'] if x['name'].startswith('asem-demo-')}
+            return {x['name']:x['description'] for x in skills['skills'] if x['name'].startswith('sesas-demo-')}
         with server(exe,work,env) as ask:
             assert listed(ask,1)==first
             status=ask('hooks/list',dict(cwds=[str(work)]),2)['data'][0]
@@ -150,5 +150,5 @@ def run(root):
         print('仅发现状态，未执行或信任任何钩子。移除后零用户钩子、零事件。')
 
 if __name__=='__main__':
-    with tempfile.TemporaryDirectory(prefix='asem-cli-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sesas-cli-') as tmp:
         run(Path(tmp).resolve())

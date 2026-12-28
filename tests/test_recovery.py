@@ -1,8 +1,8 @@
 from test_release import Managed
-from asem.restore import *
-from asem.archive import export,restore
-from asem.report import report
-from asem.host import *
+from sesas.restore import *
+from sesas.archive import export,restore
+from sesas.report import report
+from sesas.host import *
 import unittest
 
 class Recovery(Managed):

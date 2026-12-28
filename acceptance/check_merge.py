@@ -15,7 +15,7 @@ def git_reference(case):
     elif None in (b, l, u):
         return "conflict", None
     else:
-        with tempfile.TemporaryDirectory(prefix="asem-") as folder:
+        with tempfile.TemporaryDirectory(prefix="sesas-") as folder:
             paths = [Path(folder) / s for s in ("local", "base", "upstream")]
             for path, content in zip(paths, (l,b,u)):
                 path.write_bytes(content.encode("utf-8"))

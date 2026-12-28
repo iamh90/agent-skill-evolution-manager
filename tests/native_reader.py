@@ -1,4 +1,4 @@
-"""只给独立读取进程用的合成任务执行器。没有管理器、访问网络或读取库的入口。"""
+"""只给独立读取进程用的合成任务执行器。没有自进化系统、访问网络或读取库的入口。"""
 import json
 from pathlib import Path
 import re
@@ -7,7 +7,7 @@ from time import perf_counter_ns
 
 root=Path.cwd()
 entry=root/sys.argv[1]
-assert sys.flags.isolated and sys.flags.no_site and 'asem' not in sys.modules
+assert sys.flags.isolated and sys.flags.no_site and 'sesas' not in sys.modules and 'asem' not in sys.modules
 assert entry.name in ('AGENTS.md','CLAUDE.md')
 assert set(root.rglob('*'))=={entry,root/'要求',root/'要求'/'动效.md',root/'要求'/'交付.md'}
 assert all(not p.is_symlink() for p in root.rglob('*'))
@@ -17,7 +17,7 @@ resident=loaded=0
 results=[]
 for task in tasks:
     text=entry.read_text(encoding='utf-8-sig')
-    assert not any(x in text for x in ('〔规范','管理器','sqlite',':/','..'))
+    assert not any(x in text for x in ('〔规范','管理器','自进化系统','sqlite',':/','..'))
     resident+=len(text.encode())
     used=[]
     result=task['input']
@@ -30,7 +30,7 @@ for task in tasks:
         dest=(root/path).resolve()
         assert dest.is_relative_to(root) and dest.suffix=='.md'
         raw=dest.read_text(encoding='utf-8-sig')
-        assert '〔规范' not in raw and '管理器' not in raw
+        assert '〔规范' not in raw and '管理器' not in raw and '自进化系统' not in raw
         matches=[s for s in re.split(r'(?m)^#+ +',raw) if s.split('\n')[0].casefold()==anchor]
         assert len(matches)==1
         fragment=matches[0]
@@ -48,5 +48,5 @@ for task in tasks:
             raise AssertionError('无法核实的行为')
     results.append(dict(output=result,read=used))
 elapsed=perf_counter_ns()-start
-assert 'asem' not in sys.modules
+assert 'sesas' not in sys.modules and 'asem' not in sys.modules
 print(json.dumps(dict(results=results,resident=resident,loaded=loaded,elapsed_ns=elapsed)))

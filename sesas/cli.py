@@ -37,7 +37,7 @@ def parse():
     base.add_argument('--json',action='store_true',help='输出 JSON')
     base.add_argument('--apply',action='store_true',help='执行已授权写入')
     base.add_argument('--digest',help='当前预览的完整摘要')
-    parser=Arguments(prog='asem',parents=[base],formatter_class=argparse.RawDescriptionHelpFormatter,
+    parser=Arguments(prog='sesas',parents=[base],formatter_class=argparse.RawDescriptionHelpFormatter,
                      description=f'{PRODUCT_NAME}\n默认只预览，演示请运行 demo --offline')
     sub=parser.add_subparsers(dest='cmd',required=True,metavar='命令')
     def add(name,desc,*args):
@@ -174,7 +174,8 @@ def parse():
         a.home=root/DATA_DIRECTORY
         # 不在旧库旁悄悄新建空库，也不自动迁移或接管。
         if (a.cmd not in ('agent-demo','demo','doctor','scan','hook') and
-                not (a.home/'state.sqlite3').is_file() and (root/'SkillEvolutionManager'/'state.sqlite3').is_file()):
+                not (a.home/'state.sqlite3').is_file() and
+                any((root/name/'state.sqlite3').is_file() for name in PRIOR_DIRECTORIES)):
             raise Block('检测到旧版资料库。请用 --home 明确指定资料目录，或备份后将原目录改为 '+DATA_DIRECTORY+'。',3)
     a.home=trusted(a.home)
     return a

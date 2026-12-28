@@ -7,9 +7,9 @@ import sys
 import tempfile
 import unittest
 
-from asem.agents import Client
-from asem.core import Block,sha
-from asem.revisions import demo
+from sesas.agents import Client
+from sesas.core import Block,sha
+from sesas.revisions import demo
 from test_agents import A,B,call,case,enroll,teach,write
 
 PAGE=dict(domain='设计',ability='布局',scene='页面')

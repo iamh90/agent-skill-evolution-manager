@@ -99,7 +99,7 @@ def _read(client,op,p):
                 if link['file'] in docs and (link.get('stopped') or not lib.active(link)
                         or db.get('ban',link['rule']) or db.get('block',link['slot'])):
                     if link['slot'] in docs[link['file']]['slots']:
-                        alerts.append(dict(reason='管理器引用已失效',file=link['file'],ref=link['slot']))
+                        alerts.append(dict(reason='系统引用已失效',file=link['file'],ref=link['slot']))
         return dict(alerts=alerts,reads=reads,files=len(docs),
                     context_bytes=sum(len(d['raw'] or b'') for d in docs.values()))
     with client.vault.open() as db:
@@ -142,7 +142,7 @@ def _adopt(db,t,p,lib,docs):
     rows=list(doc['rows'])
     # 可撤销经验正文仅在个人库保存。原生文件中的入口在缺少当前授权时没有独立效力。
     line=(f"- 仅在「{a['domain'] or '通用'} / {a['ability']} / {a['scene']}」开始前，"
-          f"为「{t['id']}」查阅管理器有效条款〔规范 {slot}〕，不可用时沿用原做法。")
+          f"为「{t['id']}」查阅自进化系统的有效条款〔规范 {slot}〕，不可用时沿用原做法。")
     if doc['headings'] and doc['headings']!=('按场景查阅',):
         _append(rows,'# 按场景查阅',doc['nl'])
     _append(rows,line,doc['nl'])
@@ -580,13 +580,13 @@ def _swap(src,old,new):
     backup=None
     try:
         if new is not None:
-            with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.asem-stage-',delete=False) as f:
+            with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.sesas-stage-',delete=False) as f:
                 stage=Path(f.name)
                 f.write(new)
                 f.flush()
                 os.fsync(f.fileno())
         if old is not None:
-            temp=path.with_name('.asem-original-'+uid())
+            temp=path.with_name('.sesas-original-'+uid())
             path.rename(temp)
             backup=temp
             require(not backup.is_symlink() and backup.stat().st_nlink==1 and backup.read_bytes()==old,

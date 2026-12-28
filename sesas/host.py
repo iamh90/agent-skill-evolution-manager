@@ -134,7 +134,7 @@ def hook_changes(home,root,op,apply,digest):
 def capture(home,event):
     if not isinstance(event,dict) or event.get('agent_id') or event.get('agent_type'):
         return
-    if os.getenv('ASEM_INTERNAL') or event.get('internal') or not event.get('session_id') or not event.get('turn_id'):
+    if os.getenv('SESAS_INTERNAL') or os.getenv('ASEM_INTERNAL') or event.get('internal') or not event.get('session_id') or not event.get('turn_id'):
         return
     typ=event.get('hook_event_name')
     if typ not in EVENTS:
@@ -149,7 +149,7 @@ def capture(home,event):
     if typ=='UserPromptSubmit':
         prompt=event.get('prompt','')
         if (any(name in prompt.casefold() for name in MANAGER_IDS) or
-                re.search(r'(?<![\w.-])(?:asem|skillevo)(?:\.ps1)?(?=\s|$)',prompt,re.I)):
+                re.search(r'(?<![\w.-])(?:sesas|asem|skillevo)(?:\.ps1)?(?=\s|$)',prompt,re.I)):
             return
         names=set(re.findall(r'(?<!\w)\$([\w.-]+)',prompt))
         candidates=[r for r in rows if json.loads(r['info'])['name'] in names]
@@ -530,19 +530,19 @@ def schedule(home,op='plan',apply=False,digest=''):
     seal=sha(plan)
     if op!='plan' and apply:
         require(os.name=='nt' and exe.exists() and digest==seal,'需要 Windows 和当前预览摘要',3)
-        env={**os.environ,'ASEM_NAME':name,'ASEM_EXE':str(exe),'ASEM_ARGS':plan['args'],'ASEM_ACTION':op}
+        env={**os.environ,'SESAS_NAME':name,'SESAS_EXE':str(exe),'SESAS_ARGS':plan['args'],'SESAS_ACTION':op}
         script="""
 $ErrorActionPreference='Stop'
-$t=Get-ScheduledTask -TaskName $env:ASEM_NAME -TaskPath '\\' -ErrorAction SilentlyContinue
+$t=Get-ScheduledTask -TaskName $env:SESAS_NAME -TaskPath '\\' -ErrorAction SilentlyContinue
 if($t){
- if($t.Description -ne $env:ASEM_NAME -or $t.Actions.Count -ne 1 -or $t.Actions[0].Execute -ne $env:ASEM_EXE -or $t.Actions[0].Arguments -ne $env:ASEM_ARGS){throw 'task changed'}
- if($env:ASEM_ACTION -eq 'disable'){Unregister-ScheduledTask -InputObject $t -Confirm:$false}
-}elseif($env:ASEM_ACTION -eq 'enable'){
- $a=New-ScheduledTaskAction -Execute $env:ASEM_EXE -Argument $env:ASEM_ARGS
+ if($t.Description -ne $env:SESAS_NAME -or $t.Actions.Count -ne 1 -or $t.Actions[0].Execute -ne $env:SESAS_EXE -or $t.Actions[0].Arguments -ne $env:SESAS_ARGS){throw 'task changed'}
+ if($env:SESAS_ACTION -eq 'disable'){Unregister-ScheduledTask -InputObject $t -Confirm:$false}
+}elseif($env:SESAS_ACTION -eq 'enable'){
+ $a=New-ScheduledTaskAction -Execute $env:SESAS_EXE -Argument $env:SESAS_ARGS
  $b=New-ScheduledTaskTrigger -Daily -At 19:00
  $c=New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfIdle -MultipleInstances IgnoreNew -DontStopOnIdleEnd
  $d=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
- Register-ScheduledTask -TaskName $env:ASEM_NAME -Description $env:ASEM_NAME -Action $a -Trigger $b -Settings $c -Principal $d
+ Register-ScheduledTask -TaskName $env:SESAS_NAME -Description $env:SESAS_NAME -Action $a -Trigger $b -Settings $c -Principal $d
 }
 """
         subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],env=env,timeout=30,check=True,capture_output=True)

@@ -1,8 +1,8 @@
 """验证脱敏、只读界面与真实开发库的状态变化保持一致。"""
 from unittest.mock import patch
 from test_release import Managed
-from asem.cli import *
-from asem.report import overview,review,write_report
+from sesas.cli import *
+from sesas.report import overview,review,write_report
 
 class Review(Managed):
     def setUp(self):
@@ -129,7 +129,7 @@ class Review(Managed):
 
     def test_C157_disabled_and_detached(self):
         policy(self.s,[self.i],'off','off',True)
-        with patch('asem.report.check_live',side_effect=AssertionError()):
+        with patch('sesas.report.check_live',side_effect=AssertionError()):
             self.assertEqual(self.view()['status'],'已关闭')
             self.s.sql('insert into jobs values(?,?,?)','detach:'+self.i,time.time(),'{}')
             self.assertEqual(self.view()['status'],'已解除')

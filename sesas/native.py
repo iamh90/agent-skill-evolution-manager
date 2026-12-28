@@ -13,7 +13,7 @@ from .standards import encode, parse, normalized, slug, PROTECTED, URGENCY, MAX_
 LIMIT='仅核对获准的本地文件。已复制、移动或外发的副本须另行核对，不能远程撤销。'
 FIELDS=('范围','建议','程度','备选','例外','理由','反例','验证')
 NAMES={'format':'输出格式','check':'结果检查','workflow':'执行顺序','prompt':'表达偏好'}
-UNSAFE=re.compile(r'[\[\]{}<>|\x60~\\/#]|(?:[a-z]+:|管理器|〔规范|命令行|终端|脚本|API|[a-f0-9]{24})',re.I)
+UNSAFE=re.compile(r'[\[\]{}<>|\x60~\\/#]|(?:[a-z]+:|管理器|自进化系统|〔规范|命令行|终端|脚本|API|[a-f0-9]{24})',re.I)
 
 
 def _clean(value):
@@ -517,7 +517,7 @@ def exit_plan(client,db,p,changeset,op):
         require(state(lib,docs,link)=='一致' and not db.get('ban',p['rule']) and not db.get('block',slot),
                 '原件或授权已变化，先核对生效正文',3)
         db.put('norm_link',slot,dict(link,detached=True))
-        changes,info,slots={},dict(reason='保留原生正文并暂停管理器执行，文档仍可独立生效'),[slot]
+        changes,info,slots={},dict(reason='保留原生正文并暂停系统执行，文档仍可独立生效'),[slot]
     else:
         changes,info,slots=_restore(db,t,lib,docs,link)
     after={**docs,**{k:parse(v) for k,v in changes.items()}}

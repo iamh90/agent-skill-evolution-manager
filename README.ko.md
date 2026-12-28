@@ -1,20 +1,20 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/self-evolution-system-for-agents-and-skills/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">에이전트 및 스킬<br> 진화 관리자</h1>
+<h1 align="center">에이전트 및 스킬<br> 자가 진화 시스템</h1>
 
 <p align="center">여러 번 다듬은 작업 규칙을 내 컴퓨터에 따로 저장합니다. 스킬을 업데이트할 때 일일이 다시 설정할 필요가 없고, 다른 에이전트에서도 같은 규칙을 쓸 수 있습니다.</p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <b>한국어</b></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">v0.6.0 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#실행-예시">업데이트 예시</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">v0.7.0 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#실행-예시">업데이트 예시</a></p>
 
 ## 실행 예시
 
 **고객용 보고서에 내부 메모가 들어가면 안 됩니다.** 그래서 보고서 스킬에서 내부 메모를 숨기도록 설정했습니다.
 
-제작자가 일괄 내보내기 기능을 추가했습니다. 관리자가 기존 규칙을 새 버전에 반영한 결과, **일괄 내보내기가 켜지고 내부 메모 숨김 설정도 유지됐습니다.**
+제작자가 일괄 내보내기 기능을 추가했습니다. 시스템이 기존 규칙을 새 버전에 반영한 결과, **일괄 내보내기가 켜지고 내부 메모 숨김 설정도 유지됐습니다.**
 
-다음 버전에서 내부 메모를 다시 표시하도록 설정이 바뀌자 관리자는 복사본에서 충돌을 감지하고 업데이트를 보류했습니다. 설정을 다시 손보지 않고도 일괄 내보내기를 계속 쓸 수 있습니다.
+다음 버전에서 내부 메모를 다시 표시하도록 설정이 바뀌자 시스템은 복사본에서 충돌을 감지하고 업데이트를 보류했습니다. 설정을 다시 손보지 않고도 일괄 내보내기를 계속 쓸 수 있습니다.
 
 *모의 설정으로 업데이트와 충돌 처리를 검증했습니다. 실제 보고서는 생성하거나 검사하지 않았습니다.*
 
@@ -26,12 +26,12 @@
 
 ### 오프라인으로 업데이트 체험하기
 
-v0.6.0 배포본에서는 **텍스트 요약 스킬**로 같은 업데이트 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하고 승인 과정을 모의로 진행합니다. AI 모델을 호출하지 않습니다.
+v0.7.0 배포본에서는 **텍스트 요약 스킬**로 같은 업데이트 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하고 승인 과정을 모의로 진행합니다. AI 모델을 호출하지 않습니다.
 
-직접 실행하려면 Windows에서 [agent-skill-evolution-manager-v0.6.0.zip](https://github.com/iamh90/agent-skill-evolution-manager/releases/download/v0.6.0/agent-skill-evolution-manager-v0.6.0.zip) 의 압축을 풀고 `agent-skill-evolution-manager` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
+직접 실행하려면 Windows에서 [self-evolution-system-for-agents-and-skills-v0.7.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.7.0/self-evolution-system-for-agents-and-skills-v0.7.0.zip) 의 압축을 풀고 `self-evolution-system-for-agents-and-skills` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
+pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
 **예상 결과** 요약은 짧게 유지되고 캘린더 알림은 별도로 업데이트됩니다. 터미널에 다음 중국어 문구가 표시됩니다.
@@ -44,25 +44,25 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 
 **보고서 확인** `demo-output/reports/` 폴더의 `demo-*.html` 파일을 열면 복원 전 상태를 볼 수 있습니다. **需核对**는 검토를 위해 업데이트를 보류했다는 뜻이고, **已更新**은 파일을 갱신했다는 뜻입니다. 외부 앱에서 해당 파일을 불러올 수 있는지는 별도로 확인해야 합니다.
 
-실행 스크립트는 `ASEM_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
+실행 스크립트는 `SESAS_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
 
-## v0.6.0 · 비서를 바꿔도 작업 방식을 유지하세요
+## 비서를 바꿔도 작업 방식을 유지하세요
 
 평소에는 결과를 한 줄로 요약하고 요청할 때만 전체 보고서를 받는다고 가정해 보세요. 이 원칙과 예외를 하나의 마크다운 문서에 적고 프로젝트 지침에는 언제 읽을지만 표시합니다. 비서를 바꿀 때도 문서와 상대 경로를 유지하고 새 비서에 맞게 지침 파일만 조정하면 됩니다.
 
 압축을 푼 뒤 아래 명령을 각각 실행해 보세요. 예제는 임시 파일과 가상 작업을 사용하며 사용자의 지침이나 대화 기록을 읽지 않습니다.
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --native
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --standards
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --history
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --native
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --standards
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 ~~~
 
 1. **문서로 옮기기**　정리할 때 번호만 있고 본문이 없는 항목을 한 번에 보여 줍니다. 기존 본문은 재사용하고 같은 알림을 반복하지 않습니다. 변경 내역을 확인하고 승인해야 파일에 반영됩니다.
 2. **규칙 정리**　중복된 검수 규칙을 합치고 계획만 논의할 때의 예외는 유지합니다. 검수를 빠뜨렸다면 누락된 검수를 안내합니다.
 3. **기존 기록 활용**　서로 다른 작업 세 건에서 제안 하나를 만듭니다. 같은 기록을 다시 가져와도 추가되는 항목이 없습니다. 가져오기는 기본적으로 꺼져 있습니다. 매번 출처와 기간을 지정해 허용하고 저장 전에 내용을 검토할 수 있습니다.
 
-[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v060) (중국어)
+[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v070) (중국어)
 
 별도의 검증에서는 임시 관리 프로그램과 데이터베이스를 제거한 뒤 문서만으로 다음 작업을 수행합니다. 실제 비서의 자동 탐색과 실행 여부는 제품과 설정에 따라 달라집니다.
 
@@ -86,7 +86,7 @@ flowchart TD
 
 연동 프로그램이 허용된 데이터를 제공하면 에이전트의 수정 과정과 재작업 횟수, 실행 시간, 토큰 사용량을 비교할 수 있습니다.
 
-기존 데이터를 백업하고 새 패키지를 별도 폴더에 풀어 주세요. v0.4.0의 폴더 이름과 명령어를 그대로 사용합니다. 이전 프로그램의 쓰기 작업을 중지한 후 `--home` 으로 기존 데이터 경로를 지정하세요. [업그레이드 안내(중국어)](docs/plan.md#升级到-v060)
+이전 버전의 쓰기 작업을 중지하고 데이터를 백업한 뒤 새 패키지를 별도 폴더에 풀어 주세요. 실행 스크립트는 `sesas.ps1` 로, 파이썬 패키지 이름은 `sesas` 로 변경하세요. 기존 데이터 경로는 `--home` 으로 지정합니다. [업그레이드 안내(중국어)](docs/plan.md#升级到-v070)
 
 ## 에이전트 데모 실행하기
 
@@ -95,7 +95,7 @@ flowchart TD
 **연속 수정 과정을 확인해 보세요.** 데모는 가상 데이터를 사용하며 종료 시 임시 파일을 정리합니다.
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --revisions
 ~~~
 
 - 버튼 크기를 48에서 40으로, 다시 36픽셀로 줄여도 작업은 한 건입니다. 사용자는 더 작게 해 달라고 했고 36이라는 수치는 에이전트가 정했습니다. 결과를 보고 다음 작업으로 넘어가면 잠정적으로 받아들였을 가능성만 기록합니다. 결과를 봤는지 알 수 없으면 판단을 보류합니다.
@@ -103,12 +103,12 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
 
 대화나 파일을 자동으로 감시하지 않습니다. 연동 프로그램이 허용된 정보만 제공해야 합니다. 직접 편집한 내용은 작성자와 저장 이력이 확인되어야 비교할 수 있습니다. 사용량 기록이 없으면 실제 모델 비용은 알 수 없습니다. 프로그램의 안내와 출력은 중국어입니다.
 
-[연동 안내(중국어)](docs/经验治理.md#连续修改与采用证据) · [실행 예제](asem/revisions.py)
+[연동 안내(중국어)](docs/经验治理.md#连续修改与采用证据) · [실행 예제](sesas/revisions.py)
 
 **사용자별로 경험이 분리되는지 확인해 보세요.**
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline
 ~~~
 
 두 사람이 같은 에이전트로 검사 보고서를 봅니다. 한 사람은 결론만, 다른 사람은 세부 내용까지 원합니다. 검토 중에는 둘 다 전체 내용을 봅니다. 검사와 승인이 끝나면 요청한 사람에게만 짧은 결론이 보입니다. 규칙을 일시 중지하면 다시 둘 다 세부 내용을 볼 수 있습니다.
@@ -117,11 +117,11 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 
 이전에 통과한 검사를 통과하지 못하거나 상한을 넘으면 변경을 차단합니다. 비용이 크게 늘면 검토가 필요합니다. 오프라인 검증은 모델을 호출하지 않으며 실제 사용량이 없으면 미확인으로 표시합니다. 업그레이드 전에 기존 데이터를 백업하고 대기 중인 변경을 다시 검토하세요. 에이전트 데이터는 별도 폴더에 보관합니다. Python 인터페이스와 로컬 JSON 명령은 네트워크 서비스를 시작하지 않습니다.
 
-[연동 및 비용 관리 안내(중국어)](docs/经验治理.md#智能体本机接入指南) · [오프라인 예제](asem/agent_cli.py)
+[연동 및 비용 관리 안내(중국어)](docs/经验治理.md#智能体本机接入指南) · [오프라인 예제](sesas/agent_cli.py)
 
 ## 내 Skill 관리하기
 
-관리자를 직접 실행하거나 Codex에서 [관리 스킬](skill/agent-skill-evolution-manager/SKILL.md)을 추가해 중국어로 사용할 수 있습니다.
+시스템을 직접 실행하거나 Codex에서 [관리 스킬](skill/self-evolution-system-for-agents-and-skills/SKILL.md)을 추가해 중국어로 사용할 수 있습니다.
 
 1. 관리할 Skill과 같은 드라이브에 별도의 데이터 폴더를 마련하세요. Skill 검색 경로는 피하세요. `scan` 으로 확인한 후 `adopt` 로 미리 보세요. 원본 커밋을 확인해야 업데이트를 허용할 수 있습니다.
 2. 학습 권한과 업데이트 권한을 Skill별로 설정하세요. 같은 작업을 반복해서 수정해도 한 번으로 계산합니다. 일반 제안의 기본 기준은 서로 다른 작업 3개입니다. 같은 분야에서 공유하려면 관련 Skill이 2개 이상이고 서로 다른 작업이 5개 이상이어야 합니다. 명시적으로 기억해 달라고 요청해도 검토와 테스트는 필요합니다.

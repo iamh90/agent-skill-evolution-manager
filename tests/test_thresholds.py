@@ -1,8 +1,8 @@
 """独立门槛只控制候选和审查频率，不下调安全要求或默许共享。"""
 from unittest.mock import patch
 from test_release import Managed
-from asem.cli import *
-from asem.archive import epoch
+from sesas.cli import *
+from sesas.archive import epoch
 
 class Thresholds(Managed):
     def setUp(self):
@@ -107,7 +107,7 @@ class Thresholds(Managed):
         self.tune(review_days=5)
         self.mark('a',targets=[self.i,j],scope='global',remember=True)
         r=learn(self.s)[0]
-        with patch('asem.learning.time.time',return_value=r['created']+6*86400):
+        with patch('sesas.learning.time.time',return_value=r['created']+6*86400):
             self.assertFalse(monthly(self.s,instance_id=j))
             self.assertEqual(monthly(self.s,instance_id=self.i)[0]['id'],r['id'])
             self.assertEqual(monthly(self.s)[0]['id'],r['id'])

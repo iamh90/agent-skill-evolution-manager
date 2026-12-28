@@ -1,5 +1,5 @@
 from test_release import Managed
-from asem.evaluate import *
+from sesas.evaluate import *
 
 class Evaluation(Managed):
     def test_A16_A17(self):

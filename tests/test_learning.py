@@ -1,5 +1,5 @@
 from test_release import Managed
-from asem.learning import *
+from sesas.learning import *
 
 class Learning(Managed):
     def test_A01_A02(self):

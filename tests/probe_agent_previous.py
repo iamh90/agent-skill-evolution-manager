@@ -1,13 +1,13 @@
-"""单独运行。仅执行已核对的公开 v0.2.0、v0.3.0、v0.4.0 和 v0.5.4 下载包，测试旧库读写、并存与回退。"""
+"""单独运行。仅执行已核对的公开 v0.2.0、v0.3.0、v0.4.0、v0.5.4 和 v0.6.0 下载包，测试旧库读写、并存与回退。"""
 from contextlib import closing
 from pathlib import Path
 import hashlib, json, os, subprocess, sys, tempfile, zipfile, io
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from asem.core import Store,sha
-from asem.agents import Client
-from asem.release import instance,release,stage,publish
-from asem.learning import selected,binding
+from sesas.core import Store,sha
+from sesas.agents import Client
+from sesas.release import instance,release,stage,publish
+from sesas.learning import selected,binding
 from test_agents import enroll,learn,call,case,write
 
 CREATE=r"""
@@ -107,6 +107,7 @@ def roundtrip(root,old,version):
     print(f'{version} 智能体旧库与新库轮流读写，双向备份恢复均需重新授权，后续效果汇总保留。')
 
 PACKAGES={
+    'v0.6.0':('agent-skill-evolution-manager-v0.6.0.zip','0b4bd537b6fe35237aedd5309388c38bd9da3ae4bb9b1793b16ae95f11f65d23'),
     'v0.5.4':('agent-skill-evolution-manager-v0.5.4.zip','89d234449ee7395263d3aee26e81e81508ce1a1be12cdc4c5ccaeef59f531465'),
     'v0.4.0':('agent-skill-evolution-manager-v0.4.0.zip','fd610b128b55be6a9fc1ba600ef6487f2039f94baef3e5832318c42ffada32ca'),
     'v0.2.0':('skill-evolution-manager-v0.2.0.zip',SHA),
@@ -121,7 +122,7 @@ def run(version):
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp).resolve()
         src=root/'old-program'
-        modern=version in ('v0.4.0','v0.5.4')
+        modern=version in ('v0.4.0','v0.5.4','v0.6.0')
         pkg=src/('asem' if modern else 'skillevo')
         prefix='agent-skill-evolution-manager/asem/' if modern else 'skill-evolution-manager/skillevo/'
         pkg.mkdir(parents=True)
@@ -169,10 +170,10 @@ def run(version):
             binding(*args,True,binding(*args)['digest'])
             publish(s,rollback={i:data['active']})
             assert live.read_bytes()==body and live.read_bytes().count(b'style=plain')==1
-        print(f'{version} → v0.6.0 → {version} 旧库可读写，个人规则无重复，原件可回滚，智能体资料独立保留')
+        print(f'{version} → v0.7.0 → {version} 旧库可读写，个人规则无重复，原件可回滚，智能体资料独立保留')
 
 
 if __name__=='__main__':
     if len(sys.argv)>2 or (len(sys.argv)==2 and sys.argv[1] not in PACKAGES):
-        raise SystemExit('可选的旧版本为 v0.2.0、v0.3.0、v0.4.0 或 v0.5.4')
+        raise SystemExit('可选的旧版本为 v0.2.0、v0.3.0、v0.4.0、v0.5.4 或 v0.6.0')
     run(sys.argv[1] if len(sys.argv)>1 else 'v0.2.0')

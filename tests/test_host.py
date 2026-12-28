@@ -1,5 +1,5 @@
 from test_release import Managed
-from asem.host import *
+from sesas.host import *
 
 class Host(Managed):
     def test_A23(self):

@@ -1,8 +1,8 @@
 from unittest.mock import patch
 from test_release import Managed
-from asem.host import *
-from asem.archive import export
-from asem.release import xp
+from sesas.host import *
+from sesas.archive import export
+from sesas.release import xp
 
 class Knowledge(Managed):
     def setUp(self):

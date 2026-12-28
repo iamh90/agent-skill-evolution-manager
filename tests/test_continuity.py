@@ -2,9 +2,9 @@
 import unittest
 from unittest.mock import patch
 from test_release import Managed
-from asem.host import *
-from asem.restore import extract,reconcile
-from asem.archive import export,restore
+from sesas.host import *
+from sesas.restore import extract,reconcile
+from sesas.archive import export,restore
 
 class Continuity(Managed):
     def setUp(self):
@@ -55,7 +55,7 @@ class Continuity(Managed):
             folder.mkdir(parents=True)
             (folder/'SKILL.md').write_bytes(files['SKILL.md'][0][:4])
             raise OSError(28,'模拟空间不足')
-        with patch('asem.release.materialize',side_effect=incomplete):
+        with patch('sesas.release.materialize',side_effect=incomplete):
             with self.assertRaises((OSError,Block)):
                 publish(self.s,ps)
         recover(self.s)
@@ -130,7 +130,7 @@ class Continuity(Managed):
         ps=self.proposal_for()
         client="""
 import os,sys
-from asem.release import Store,publish
+from sesas.release import Store,publish
 def abort(at):
     if at==sys.argv[3]:
         os._exit(71)
@@ -155,7 +155,7 @@ publish(Store(sys.argv[1]),[sys.argv[2]],inject=abort)
 
     def test_C11_committed_but_cleanup_interrupted(self):
         ps=self.proposal_for()
-        with patch('asem.release.restore_journal',side_effect=SystemExit):
+        with patch('sesas.release.restore_journal',side_effect=SystemExit):
             with self.assertRaises(SystemExit):
                 publish(self.s,ps)
         active=instance(self.s,self.a)['active']

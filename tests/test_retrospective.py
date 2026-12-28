@@ -9,10 +9,10 @@ from unittest.mock import Mock,patch
 import test_standards as j
 from test_agents import A,B,case,call,write,enroll,learn,teach
 from test_cost import pair
-from asem.core import Block,sha
-from asem.agents import Client
-from asem.retrospective import Grant
-from asem import standard_changes as sc
+from sesas.core import Block,sha
+from sesas.agents import Client
+from sesas.retrospective import Grant
+from sesas import standard_changes as sc
 
 P=dict(id='writer',source='样本',since='2026-01-01',until='2026-12-01',authorized=True)
 D=dict(A,domain='编辑')
@@ -434,7 +434,7 @@ class History(unittest.TestCase):
         self.assertFalse(q['authorized'])
 
     def test_K28_executable_demo(self):
-        from asem.retrospective import demo
+        from sesas.retrospective import demo
         with patch('socket.socket.connect',side_effect=AssertionError('不允许联网')):
             result=demo()
         self.assertEqual(result['tasks'],3)

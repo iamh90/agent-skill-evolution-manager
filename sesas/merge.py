@@ -407,9 +407,13 @@ BLOCK_START=('<!-- '+MANAGER_ID+':').encode()
 BLOCK_END=('<!-- /'+MANAGER_ID+' -->').encode()
 PREVIOUS_START=b'<!-- skillevo:'
 PREVIOUS_END=b'<!-- /skillevo -->'
+PRIOR_MARKERS=(
+    (('<!-- '+PRIOR_ID+':').encode(),('<!-- /'+PRIOR_ID+' -->').encode()),
+    (PREVIOUS_START,PREVIOUS_END),
+)
 
 def has_marker(raw):
-    return any(mark in raw for mark in (BLOCK_START,BLOCK_END,PREVIOUS_START,PREVIOUS_END))
+    return any(mark in raw for pair in ((BLOCK_START,BLOCK_END),*PRIOR_MARKERS) for mark in pair)
 
 def same_output(actual,expected):
     if actual==expected:
@@ -421,8 +425,12 @@ def same_output(actual,expected):
     content,end,newline=tail.rpartition(BLOCK_END)
     if not end or newline not in (b'\n',b'\r\n'):
         return False
-    previous=body+PREVIOUS_START+content+PREVIOUS_END+newline
-    return actual=={**expected,'SKILL.md':(previous,mode)}
+    # 只认可历史快照的整套起止标记，正文、规则、换行、权限和其余文件均须一致。
+    for start,stop in PRIOR_MARKERS:
+        previous=body+start+content+stop+newline
+        if actual=={**expected,'SKILL.md':(previous,mode)}:
+            return True
+    return False
 
 def render(tree,rules):
     raw,mode=tree['SKILL.md']
@@ -438,7 +446,7 @@ def render(tree,rules):
     covered=[]
     for r in rules:
         line=r['text']
-        require(not has_marker(line.encode()),'规则中不能嵌入管理器标记')
+        require(not has_marker(line.encode()),'规则中不能嵌入受管标记')
         if line in text.splitlines():
             covered.append(r['id'])
         elif line not in extra:

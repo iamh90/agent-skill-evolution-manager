@@ -12,7 +12,7 @@
 | [Skill Evolution Manager](https://github.com/galaxygx1983/skill-evolution-manager) | 将结构化经验与作者正文分开保存，使个人优化能够重新生成。 |
 | [LangMem](https://github.com/langchain-ai/langmem) | 将获准使用的线索集中整理，再按用户、项目和场景读取经验。 |
 | [LangSmith 的上下文管理](https://docs.langchain.com/langsmith/context-engineering-concepts)与[实验比较](https://docs.langchain.com/langsmith/compare-experiment-results) | 绑定版本和用例，逐项检查退化，再决定是否采用。 |
-| [Google Research Harness²](https://github.com/google-research/harness2) | 在相同任务上比较新旧策略，区分共同和专属改动。管理器使用离线执行器或获准的现有用量记录，不发起多轮模型搜索。 |
+| [Google Research Harness²](https://github.com/google-research/harness2) | 在相同任务上比较新旧策略，区分共同和专属改动。系统使用离线执行器或获准的现有用量记录，不发起多轮模型搜索。 |
 | [枪手](https://github.com/shengjidaguai-china/qiangshou-skill) | 参考前后稿分类思路，未复制代码、提示词或学习门槛。用 [Python 标准库](https://docs.python.org/zh-cn/3.12/library/difflib.html) 独立比较已核实来源的文本片段。 |
 | [Langfuse](https://github.com/langfuse/langfuse) | 参考按任务和版本比较评测结果的方式。在本机分开处理回放和获准使用的真实数据。 |
 

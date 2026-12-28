@@ -1,4 +1,4 @@
-"""三条路径共用相同六个任务。管理器进程退出并清除临时副本后才启动读取方。"""
+"""三条路径共用相同六个任务。系统进程退出并清除临时副本后才启动读取方。"""
 import json
 import os
 from pathlib import Path
@@ -31,9 +31,9 @@ ORIGINAL="""# 卡片出场
 
 def generate(app,project):
     sys.path.insert(0,str(app))
-    from asem.agents import Client,local_text
-    from asem.standards import Library,Source
-    assert Path(sys.modules['asem'].__file__).resolve().is_relative_to(app)
+    from sesas.agents import Client,local_text
+    from sesas.standards import Library,Source
+    assert Path(sys.modules['sesas'].__file__).resolve().is_relative_to(app)
     main=project/'AGENTS.md'
     design=project/'要求'/'动效.md'
     dev=project/'要求'/'交付.md'
@@ -110,7 +110,7 @@ def generate(app,project):
     for p in params:
         approve('norm-exit',id='helper',rule=p['rule'],intent='保留')
     assert run()['outputs']==baseline['outputs']
-    assert '管理器' not in main.read_text(encoding='utf-8')
+    assert all(word not in main.read_text(encoding='utf-8') for word in ('管理器','自进化系统'))
     return dict(before=baseline,managed=managed,setup_ns=setup)
 
 
@@ -123,7 +123,7 @@ def exercise():
         args=[sys.executable,'-I','-S','-B','-X','utf8']
         with TemporaryDirectory(dir=root) as temp:
             app=Path(temp).resolve()
-            shutil.copytree(ROOT/'asem',app/'asem',ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(ROOT/'sesas',app/'sesas',ignore=shutil.ignore_patterns('__pycache__'))
             generated=subprocess.run([*args,str(Path(__file__).resolve()),str(app),str(project)],cwd=app,
                                      capture_output=True,encoding='utf-8',timeout=60)
             assert generated.returncode==0,generated.stderr

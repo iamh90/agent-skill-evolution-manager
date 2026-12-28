@@ -1,5 +1,5 @@
 from test_release import Managed
-from asem.cli import *
+from sesas.cli import *
 
 class Signals(Managed):
     def setUp(self):

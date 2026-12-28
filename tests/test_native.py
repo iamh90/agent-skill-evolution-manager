@@ -4,10 +4,10 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from asem import standard_changes as sc
-from asem.agents import Client
-from asem.core import Block
-from asem.standards import Library, Source
+from sesas import standard_changes as sc
+from sesas.agents import Client
+from sesas.core import Block
+from sesas.standards import Library, Source
 from test_agents import A,B,write,call,enroll,case,teach
 from test_cost import pair
 import test_standards as j

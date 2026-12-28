@@ -150,7 +150,7 @@ def display(result):
                  wait_ms='用户等待毫秒',background_ms='后台毫秒',first_pass='首次通过',
                  organize_ms='整理毫秒',lookup_ms='检索毫秒',test_ms='测试毫秒',retry_ms='重试毫秒',
                  regression='退化',original_version='原变更版本',current_version='当前版本')
-    names.update(native_gaps='独立使用缺口',gaps='发现旧编号数',repeated='重复提示数',managed='接入管理器',
+    names.update(native_gaps='独立使用缺口',gaps='发现旧编号数',repeated='重复提示数',managed='接入自进化系统',
                  detached='分离后',document='专项正文',fields='核对内容',review='验证边界',native_pending='待核对独立文档',
                  reused='复用已有正文',subjective='主观偏好',topic_bytes='专项字节数',retired='已失效',
                  documents='正文处数',external='外部副本',other_copies='其他待核对文件',native_option='独立使用')

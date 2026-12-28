@@ -1,15 +1,15 @@
 """实际进程测试。所有写入定向至临时根。"""
 import unittest
 from test_release import Managed
-from asem.cli import *
+from sesas.cli import *
 
 class Entry(Managed):
     def setUp(self):
         super().setUp()
         self.i=self.bind()
-        self.target=self.root/'程序 路径'/'agent-skill-evolution-manager'
-        self.env=dict(os.environ,ASEM_PYTHON=sys.executable,ASEM_HOME=str(self.home),ASEM_ID=self.i,
-                      ASEM_WRAPPER=str(ROOT/'asem.ps1'),ASEM_TARGET=str(self.target))
+        self.target=self.root/'程序 路径'/'self-evolution-system-for-agents-and-skills'
+        self.env=dict(os.environ,SESAS_PYTHON=sys.executable,SESAS_HOME=str(self.home),SESAS_ID=self.i,
+                      SESAS_WRAPPER=str(ROOT/'sesas.ps1'),SESAS_TARGET=str(self.target))
         self.env.pop('PYTHONIOENCODING',None)
         self.env.pop('PYTHONUTF8',None)
         # Let each PowerShell version discover its own built-in modules.
@@ -35,18 +35,18 @@ class Entry(Managed):
         return r.stdout.decode('utf-8-sig')
 
     def install(self,shell='pwsh',remove=False):
-        self.env['ASEM_SETUP']=str(ROOT/'install.ps1')
-        return self.shell(shell,'& $env:ASEM_SETUP -Destination $env:ASEM_TARGET -Apply'+(' -Remove' if remove else ''))
+        self.env['SESAS_SETUP']=str(ROOT/'install.ps1')
+        return self.shell(shell,'& $env:SESAS_SETUP -Destination $env:SESAS_TARGET -Apply'+(' -Remove' if remove else ''))
 
     def chinese(self,shell):
         self.install(shell)
-        self.env.update(ASEM_WRAPPER=str(self.target/'asem.ps1'))
+        self.env.update(SESAS_WRAPPER=str(self.target/'sesas.ps1'))
         script="""$ErrorActionPreference='Stop'
 $prior=$OutputEncoding
 $enc=[Console]::OutputEncoding
-'修改后做一次复核' | & $env:ASEM_WRAPPER feedback $env:ASEM_ID --task task-a --remember --apply --json --home $env:ASEM_HOME
+'修改后做一次复核' | & $env:SESAS_WRAPPER feedback $env:SESAS_ID --task task-a --remember --apply --json --home $env:SESAS_HOME
 if($LASTEXITCODE -or $prior -ne $OutputEncoding -or $enc.CodePage -ne [Console]::OutputEncoding.CodePage){exit 7}
-'{"kind":"contains","key":"修改后做一次复核","family":"复核","expected":true,"split":"train"}' | & $env:ASEM_WRAPPER case $env:ASEM_ID --apply --json --home $env:ASEM_HOME
+'{"kind":"contains","key":"修改后做一次复核","family":"复核","expected":true,"split":"train"}' | & $env:SESAS_WRAPPER case $env:SESAS_ID --apply --json --home $env:SESAS_HOME
 exit $LASTEXITCODE"""
         output=self.shell(shell,script)
         self.assertEqual(len([json.loads(x) for x in output.splitlines() if x.startswith('{')]),2)
@@ -61,9 +61,9 @@ exit $LASTEXITCODE"""
         self.chinese('powershell')
 
     def test_C131_direct_windows_powershell(self):
-        self.env['ASEM_ENTRY']=str(ROOT/'run.py')
+        self.env['SESAS_ENTRY']=str(ROOT/'run.py')
         script="""$OutputEncoding=[Text.UTF8Encoding]::new($false)
-'中文参数可读' | & $env:ASEM_PYTHON -B -X utf8 $env:ASEM_ENTRY feedback $env:ASEM_ID --task manual --remember --apply --json --home $env:ASEM_HOME
+'中文参数可读' | & $env:SESAS_PYTHON -B -X utf8 $env:SESAS_ENTRY feedback $env:SESAS_ID --task manual --remember --apply --json --home $env:SESAS_HOME
 exit $LASTEXITCODE"""
         result=json.loads(self.shell('powershell',script))
         self.assertEqual(result['status'],'ok')
@@ -89,10 +89,10 @@ exit $LASTEXITCODE"""
         self.assertEqual(other.read_text(encoding='utf8'),'仅保留此项')
 
     def test_C121_program_outside_skills(self):
-        self.target=self.root/'.agents'/'skills'/'agent-skill-evolution-manager'
-        self.env['ASEM_TARGET']=str(self.target)
-        self.env['ASEM_SETUP']=str(ROOT/'install.ps1')
-        self.shell('pwsh','& $env:ASEM_SETUP -Destination $env:ASEM_TARGET -Apply',status=1)
+        self.target=self.root/'.agents'/'skills'/'self-evolution-system-for-agents-and-skills'
+        self.env['SESAS_TARGET']=str(self.target)
+        self.env['SESAS_SETUP']=str(ROOT/'install.ps1')
+        self.shell('pwsh','& $env:SESAS_SETUP -Destination $env:SESAS_TARGET -Apply',status=1)
         self.assertFalse(self.target.exists())
 
     def test_C122_preview_digest_bound_to_new_home(self):

@@ -4,7 +4,7 @@ bundled=Path(sys.executable).parent.parent/'native/git/cmd'
 if not shutil.which('git') and (bundled/'git.exe').exists():
     os.environ['PATH']=str(bundled)+os.pathsep+os.environ.get('PATH','')
 sys.dont_write_bytecode=True
-from asem.cli import main
+from sesas.cli import main
 
 if __name__=='__main__':
     raise SystemExit(main())

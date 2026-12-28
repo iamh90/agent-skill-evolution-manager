@@ -1,10 +1,10 @@
 """可读清单、撤回后的有效内容恢复、原项目及来源搬迁。"""
 from unittest.mock import patch
 from test_release import Managed
-from asem.host import *
-from asem.archive import export,restore,zipfile,VIEWS
-from asem.restore import extract,rebind,bind_source
-from asem.report import overview
+from sesas.host import *
+from sesas.archive import export,restore,zipfile,VIEWS
+from sesas.restore import extract,rebind,bind_source
+from sesas.report import overview
 
 class Portable(Managed):
     def setUp(self):
@@ -77,7 +77,7 @@ class Portable(Managed):
         self.prepare()
         export(self.s,self.zip)
         path,digest=self.repack(False)
-        with patch('asem.archive.atomic',side_effect=AssertionError('不可落盘')),self.assertRaises(Block):
+        with patch('sesas.archive.atomic',side_effect=AssertionError('不可落盘')),self.assertRaises(Block):
             restore(self.copy,path,True,digest,current=self.home)
         self.assertFalse(self.copy.exists())
 
@@ -116,7 +116,7 @@ class Portable(Managed):
         def late(tree,dest):
             materialize(tree,dest)
             decision(self.s,self.rules[0]['id'],'revoked')
-        with patch('asem.restore.materialize',side_effect=late),self.assertRaises(Block):
+        with patch('sesas.restore.materialize',side_effect=late),self.assertRaises(Block):
             extract(*args,True,q['digest'],filtered=True)
         self.assertFalse(self.dest.exists())
 

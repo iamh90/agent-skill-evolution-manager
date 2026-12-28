@@ -1,7 +1,7 @@
 """排队的个人纠正不能因周末关机或换机而无声丢失。"""
 from unittest.mock import patch
 from test_release import Managed
-from asem.cli import *
+from sesas.cli import *
 
 class QueueSafety(Managed):
     def setUp(self):
@@ -48,7 +48,7 @@ class QueueSafety(Managed):
     def test_C225_no_implicit_upgrade_or_network(self):
         self.enqueue(False)
         policy(self.s,[self.i],'auto','auto',True)
-        with patch('asem.host.batch',side_effect=AssertionError('不得升级')),patch('asem.host.learn',side_effect=AssertionError('不得学习')):
+        with patch('sesas.host.batch',side_effect=AssertionError('不得升级')),patch('sesas.host.learn',side_effect=AssertionError('不得学习')):
             queue(self.s,True)
         self.assertFalse(rule_list(self.s))
         self.assertEqual(learn(self.s)[0]['kind'],'待审核纠正')
@@ -79,7 +79,7 @@ class QueueSafety(Managed):
             self.assertEqual(list(map(list,db.sql('select * from events'))),list(map(list,self.s.sql('select * from events'))))
 
     def test_C228_late_event_after_snapshot(self):
-        from asem import archive
+        from sesas import archive
         original=archive.read_archive
         def changed(z):
             self.enqueue()

@@ -32,7 +32,7 @@ def practice(s,i):
     return proposals[0]
 
 def demo(dest):
-    with tempfile.TemporaryDirectory(prefix='asem-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sesas-') as tmp:
         root=Path(tmp).resolve()
         with contextlib.closing(Store(root/'state')) as s:
             (s.home/'sandbox').touch()

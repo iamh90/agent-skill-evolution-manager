@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from test_release import Managed
-from asem.cli import *
+from sesas.cli import *
 
 class Filesystem(Managed):
     def update(self):
@@ -31,12 +31,12 @@ class Filesystem(Managed):
         p=self.update()
         file=self.live/'SKILL.md'
         before=access_key(file)
-        env=dict(os.environ,ASEM_FIXTURE=str(file))
+        env=dict(os.environ,SESAS_FIXTURE=str(file))
         shell=shutil.which('pwsh') or shutil.which('powershell')
         script="""$ErrorActionPreference='Stop'
-$acl=Get-Acl -LiteralPath $env:ASEM_FIXTURE
+$acl=Get-Acl -LiteralPath $env:SESAS_FIXTURE
 $acl.SetAccessRuleProtection($true,$true)
-Set-Acl -LiteralPath $env:ASEM_FIXTURE -AclObject $acl"""
+Set-Acl -LiteralPath $env:SESAS_FIXTURE -AclObject $acl"""
         subprocess.run([shell,'-NoProfile','-NonInteractive','-Command',script],env=env,
                        timeout=20,check=True,capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
         changed=access_key(file)
@@ -49,10 +49,10 @@ Set-Acl -LiteralPath $env:ASEM_FIXTURE -AclObject $acl"""
     def test_C93_candidate_permissions(self):
         p=self.update()
         import importlib
-        original=importlib.import_module('asem.merge').access_key
+        original=importlib.import_module('sesas.merge').access_key
         def changed(path):
             return 'different' if self.home in path.parents else original(path)
-        with patch('asem.merge.access_key',side_effect=changed):
+        with patch('sesas.merge.access_key',side_effect=changed):
             with self.assertRaises(Block):
                 publish(self.db,[p])
         self.assertEqual((self.live/'SKILL.md').read_bytes(),self.body)
@@ -106,7 +106,7 @@ Set-Acl -LiteralPath $env:ASEM_FIXTURE -AclObject $acl"""
 
     def test_C100_misidentified_managed_block(self):
         file=self.live/'SKILL.md'
-        file.write_bytes(self.body+b'\n<!-- agent-skill-evolution-manager:v1 manual -->\n')
+        file.write_bytes(self.body+b'\n<!-- self-evolution-system-for-agents-and-skills:v1 manual -->\n')
         with self.assertRaises(Block):
             adopt(self.db,self.live)
         self.assertFalse(self.db.sql('select 1 from instances').fetchone())
@@ -124,7 +124,7 @@ Set-Acl -LiteralPath $env:ASEM_FIXTURE -AclObject $acl"""
 
     def test_C102_program_identity_in_source(self):
         file=self.live/'SKILL.md'
-        for name in ('AGENT-SKILL-EVOLUTION-MANAGER','SKILL-EVOLUTION-MANAGER'):
+        for name in ('SELF-EVOLUTION-SYSTEM-FOR-AGENTS-AND-SKILLS','AGENT-SKILL-EVOLUTION-MANAGER','SKILL-EVOLUTION-MANAGER'):
             with self.subTest(name=name):
                 file.write_bytes(self.body.replace(b'name: demo',b'name: '+name.encode()))
                 with self.assertRaises(Block):

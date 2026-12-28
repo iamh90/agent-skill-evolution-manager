@@ -9,9 +9,9 @@ while($null -ne $dir){
     if(!$Remove -and $dir.Name -in @('skills','.system','plugins','plugin-cache')){throw '请将程序安装到技能扫描范围之外。'}
     $dir=$dir.Parent
 }
-if([IO.Path]::GetFileName($target) -ne 'agent-skill-evolution-manager'){throw '程序目录名须为 agent-skill-evolution-manager。'}
-$files=@('asem.ps1','run.py','install.ps1','requirements.lock','README.md','skill/agent-skill-evolution-manager/SKILL.md')
-$files+=@('__init__','__main__','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'asem/'+$_+'.py'}
+if([IO.Path]::GetFileName($target) -ne 'self-evolution-system-for-agents-and-skills'){throw '程序目录名须为 self-evolution-system-for-agents-and-skills。'}
+$files=@('sesas.ps1','run.py','install.ps1','requirements.lock','README.md','skill/self-evolution-system-for-agents-and-skills/SKILL.md')
+$files+=@('__init__','__main__','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'sesas/'+$_+'.py'}
 $files+=@('CHANGELOG.md','plan.md','research.md','经验治理.md','验收.md') | ForEach-Object {'docs/'+$_}
 $optional=@('续测.md','candidate.log','reference.log','regression.log','ps51.log','demo.log','host-check.log','cli-invocation.log',
             'perf-before.log','perf-after.log','perf-large.log','perf-workload.log','perf-workload-before.log','previous-release.log','installed-flow.log','perf-queue.log',
@@ -31,8 +31,8 @@ foreach($reportLink in [regex]::Matches($guide,'\]\((docs/preview/reports/demo-[
     $rel=$reportLink.Groups[1].Value
     if($rel -notin $files){$files+=$rel}
 }
-function Remove-AsemEmptyDirectories([string]$Root){
-    foreach($rel in @('docs/preview/reports','docs/preview','docs','skill/agent-skill-evolution-manager','skill','asem','.')){
+function Remove-SesasEmptyDirectories([string]$Root){
+    foreach($rel in @('docs/preview/reports','docs/preview','docs','skill/self-evolution-system-for-agents-and-skills','skill','sesas','.')){
         $folder=[IO.Path]::GetFullPath((Join-Path $Root $rel))
         if((Test-Path -LiteralPath $folder -PathType Container) -and !(Get-ChildItem -LiteralPath $folder -Force)){
             [IO.Directory]::Delete($folder)
@@ -56,7 +56,7 @@ if($Remove){
     if($Apply){
         foreach($entry in $owned){Remove-Item -LiteralPath (Join-Path $target $entry.name)}
         Remove-Item -LiteralPath $manifest
-        Remove-AsemEmptyDirectories $target
+        Remove-SesasEmptyDirectories $target
         return "已移除清单内的程序文件。个人资料库与额外文件保留。$target"
     }
     return "将只移除核对一致的程序文件。个人资料库与额外文件保留。$target"
@@ -68,7 +68,7 @@ $record=foreach($rel in $files){
 }
 if(!$Apply){return "将复制 $($record.Count) 个程序和说明文件，不接管技能或配置。$target"}
 $parent=[IO.Path]::GetDirectoryName($target)
-$stage=Join-Path $parent ('.asem-install-'+[guid]::NewGuid().ToString('N'))
+$stage=Join-Path $parent ('.sesas-install-'+[guid]::NewGuid().ToString('N'))
 if(Test-Path -LiteralPath $stage){throw '暂存目录冲突。'}
 [IO.Directory]::CreateDirectory($stage)|Out-Null
 $created=@()
@@ -89,7 +89,7 @@ try{
 }finally{
     if(Test-Path -LiteralPath $stage){
         foreach($path in $created){if(Test-Path -LiteralPath $path -PathType Leaf){Remove-Item -LiteralPath $path}}
-        Remove-AsemEmptyDirectories $stage
+        Remove-SesasEmptyDirectories $stage
     }
 }
 "已安装程序和中文说明，未更改任何技能或宿主设置。$target"

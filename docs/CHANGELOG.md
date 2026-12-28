@@ -1,6 +1,13 @@
-# Agent & Skill Evolution Manager（智能体与技能进化管理器） · 更新日志
+# Self-Evolution System for Agents and Skills（智能体与技能自进化系统） · 更新日志
 
-当前下载版本为 [v0.6.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0)。上一版为 [v0.5.4](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.4)。早期版本包括 [v0.2.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.2) 和 [v0.5.3](https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.5.3)。
+当前下载版本为 [v0.7.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0)。上一版为 [v0.6.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.6.0)。历史版本包括 [v0.2.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.4)。
+
+## 2026年12月28日 · v0.7.0
+
+### 优化
+
+1. 产品更名为「智能体与技能自进化系统」。新版启动脚本为 `sesas.ps1` ，使用 Python 的用户请改为导入 `sesas` 。已有快捷方式和自用脚本需要同步更新。
+2. 旧资料可以留在原处。新版能识别前两代经验标记，升级程序不会改写已安装的技能。检测到旧资料且新库尚未建立时，审阅前会提示指定资料位置。
 
 ## 2026年12月28日 · v0.6.0
 

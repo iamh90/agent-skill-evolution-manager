@@ -1,8 +1,8 @@
 from test_release import Managed
-from asem.host import *
-from asem.archive import export,restore
-from asem.restore import extract,rebind
-from asem.cli import preview
+from sesas.host import *
+from sesas.archive import export,restore
+from sesas.restore import extract,rebind
+from sesas.cli import preview
 
 class Governance(Managed):
     def setUp(self):

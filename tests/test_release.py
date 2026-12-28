@@ -1,5 +1,5 @@
 from support import *
-from asem.release import *
+from sesas.release import *
 
 class Managed(Lab):
     def bind(self,path=None,project=''):
@@ -68,7 +68,7 @@ class Releases(Managed):
 
 class SummaryDemo(unittest.TestCase):
     def test_same_short_request_changes_only_after_adoption(self):
-        from asem.demo import summarize,SHORT,FULL
+        from sesas.demo import summarize,SHORT,FULL
         sample=('已完成例行检查。','服务恢复。')
         self.assertEqual(summarize('',SHORT,sample),''.join(sample))
         self.assertEqual(summarize('',FULL,sample),sample[1])
@@ -76,18 +76,18 @@ class SummaryDemo(unittest.TestCase):
         self.assertEqual(summarize('摘要偏好=先讲背景',SHORT,sample),''.join(sample))
 
     def test_one_off_detail_request_does_not_replace_the_preference(self):
-        from asem.demo import summarize,SHORT,DETAIL
+        from sesas.demo import summarize,SHORT,DETAIL
         body='摘要偏好=先说结论，尽量简短'
         sample=('依据已收到。','审核通过。')
         self.assertEqual(summarize(body,DETAIL,sample),''.join(sample))
         self.assertEqual(summarize(body,SHORT,sample),sample[1])
 
     def test_missing_conclusion_is_not_invented(self):
-        from asem.demo import summarize,SHORT
+        from sesas.demo import summarize,SHORT
         self.assertEqual(summarize('摘要偏好=先说结论，尽量简短',SHORT,('还在讨论。','')),'结论待确认。')
 
     def test_preview_escapes_and_does_not_appear_in_normal_reports(self):
-        from asem.report import summary_preview,report
+        from sesas.report import summary_preview,report
         example=('<test>','<request>','<script>unsafe</script>')
         self.assertIn('&lt;test&gt;',summary_preview(*example))
         self.assertNotIn('<script>',summary_preview(*example))
@@ -98,7 +98,7 @@ class SummaryDemo(unittest.TestCase):
             self.assertNotIn('&lt;test&gt;',html)
 
     def test_new_notice_after_review_and_independent_rollback(self):
-        from asem.demo import demo
+        from sesas.demo import demo
         with tempfile.TemporaryDirectory() as folder:
             receipt=demo(folder)
             self.assertEqual(receipt['before'],receipt['after'])

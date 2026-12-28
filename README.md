@@ -1,37 +1,37 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iamh90/agent-skill-evolution-manager/main/docs/logo.svg" alt="" width="68" height="68"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/self-evolution-system-for-agents-and-skills/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">智能体与技能<br>进化管理器</h1>
+<h1 align="center">智能体与技能<br>自进化系统</h1>
 
 <p align="center">把反复调好的规则保存在本机。升级技能时不用逐条重写，换智能体时也能继续用。</p>
 
-<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
+<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">下载 v0.6.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">升级示例</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0">下载 v0.7.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#实际运行示例">升级示例</a></p>
 
 ## 实际运行示例
 
 **发给客户的报表不能带上内部备注。** 你已把报表技能设为隐藏这一栏。
 
-作者新增了批量导出。管理器把你的规则合并到新版，**批量导出已启用，内部备注仍设为隐藏。**
+作者新增了批量导出。自进化系统把你的规则合并到新版，**批量导出已启用，内部备注仍设为隐藏。**
 
-后续更新要把备注改回“显示”。管理器在副本里发现冲突，拦下这次更新。你可以继续批量导出，不用重新设置。
+后续更新要把备注改回“显示”。自进化系统在副本里发现冲突，拦下这次更新。你可以继续批量导出，不用重新设置。
 
 *本例用模拟配置验证了升级和冲突处理，未生成或检查真实报表。*
 
 ## 可以用它做什么
 
-- **升级前先测试**　管理器把作者原版和你的修改分开保存。先在副本里合并和测试，遇到冲突或测试失败就保留当前版。每个技能都可独立回滚。
-- **减少重复提醒**　经你授权，管理器从不同任务的反馈中整理建议。你可以先看测试结果，再决定是否采用。临时尝试不会直接变成长期偏好。
-- **换助手时沿用已有规则**　经你批准，管理器把规则和例外写进一份普通文档。支持项目指令的新助手可以直接查阅。
+- **升级前先测试**　自进化系统把作者原版和你的修改分开保存。先在副本里合并和测试，遇到冲突或测试失败就保留当前版。每个技能都可独立回滚。
+- **减少重复提醒**　经你授权，自进化系统从不同任务的反馈中整理建议。你可以先看测试结果，再决定是否采用。临时尝试不会直接变成长期偏好。
+- **换助手时沿用已有规则**　经你批准，自进化系统把规则和例外写进一份普通文档。支持项目指令的新助手可以直接查阅。
 
 ### 先试一次离线更新
 
-v0.6.0 下载包用**文本总结**演示同样的升级保护。演示使用虚构通知和预设回答，模拟审批过程，不调用模型。
+v0.7.0 下载包用**文本总结**演示同样的升级保护。演示使用虚构通知和预设回答，模拟审批过程，不调用模型。
 
-想亲自验证时，下载 [agent-skill-evolution-manager-v0.6.0.zip](https://github.com/iamh90/agent-skill-evolution-manager/releases/download/v0.6.0/agent-skill-evolution-manager-v0.6.0.zip) ，解压后进入 `agent-skill-evolution-manager` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.7.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.7.0/self-evolution-system-for-agents-and-skills-v0.7.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
+pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 ~~~
 
 **预期结果**
@@ -40,39 +40,39 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 
 **核对偏好**　演示根据三个独立任务的模拟反馈生成建议。同样说“帮我总结一下”，原先的回答先讲天气。测试通过并模拟批准后，回答直接给出结论“活动改到周日，地点不变。”
 
-**核对升级和回滚**　前两次升级都通过了测试。第三次更新要求先讲背景，与个人设置冲突，管理器保留了上一个版本。单独回滚总结技能后，回答依旧简短，日历提醒仍是新版。同一次运行中，“之前”和“之后”的完整校验值应一致，表示总结技能已恢复到目标版本。不同次运行的值可能不同。
+**核对升级和回滚**　前两次升级都通过了测试。第三次更新要求先讲背景，与个人设置冲突，自进化系统保留了上一个版本。单独回滚总结技能后，回答依旧简短，日历提醒仍是新版。同一次运行中，“之前”和“之后”的完整校验值应一致，表示总结技能已恢复到目标版本。不同次运行的值可能不同。
 
 **查看报告**　打开 `demo-output/reports/` 下的 `demo-*.html` 查看回滚前的状态。“已更新”表示文件已写入，外部应用能否加载仍需验证。
 
-启动脚本优先查找 `ASEM_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
+启动脚本优先查找 `SESAS_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 
-演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/agent-skill-evolution-manager/SKILL.md)。
+演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/self-evolution-system-for-agents-and-skills/SKILL.md)。
 
-## v0.6.0 · 换智能体时，经验怎样带走
+## 换智能体时，经验怎样带走
 
 例如，你习惯先看一行交付摘要，主动要明细时才看全文。现在可以把这个做法和例外保存在一份专项文档里，项目入口只写何时去读。换助手时，保留文档和相对位置，按新助手的要求调整入口即可。
 
 解压后可以分别试下面三条命令。演示用临时文件和虚构任务，不读取你的规范或聊天记录。
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --native
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --standards
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --history
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --native
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --standards
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 ~~~
 
 1. **带走经验。** 整理时集中列出只有编号、缺少正文的经验。已有正文直接引用，同一缺口不会反复提醒。预览差异并批准后才写入。
 2. **整理规范。** 两份验收要求合为一份，保留“仅讨论方案时除外”。如果只是漏做验收，就提示补做。
 3. **用历史任务起步。** 三次独立任务形成一条建议，同批资料再次导入时新增为零。历史导入默认关闭，每次须限定来源和时间，预览后再决定是否入库。
 
-[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v060)
+[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v070)
 
-独立读取测试会移除临时管理器和资料库，验证只靠文档能否完成下一项任务。真实助手能否自动发现、读取并执行，取决于它支持的入口和配置。
+独立读取测试会移除临时自进化系统和资料库，验证只靠文档能否完成下一项任务。真实助手能否自动发现、读取并执行，取决于它支持的入口和配置。
 
 ## 从反馈到更新，经验如何保留下来
 
-管理器在 Windows 电脑上把技能原件和个人设置分开保存，记录按用户和项目隔离。你决定哪些技能可以学习，哪些只能观察。管理器会区分你的要求和智能体自己的选择，并逐个核对智能体和技能的权限与实际效果。
+自进化系统在 Windows 电脑上把技能原件和个人设置分开保存，记录按用户和项目隔离。你决定哪些技能可以学习，哪些只能观察。自进化系统会区分你的要求和智能体自己的选择，并逐个核对智能体和技能的权限与实际效果。
 
-先保存技能原件。同一个任务改十次也只算一次。独立任务和效果证据达到要求后，管理器才从普通反馈中提出建议。下图展示手动审阅流程。你先选出要保留的规则，测试通过后再看差异，批准后才更新。
+先保存技能原件。同一个任务改十次也只算一次。独立任务和效果证据达到要求后，自进化系统才从普通反馈中提出建议。下图展示手动审阅流程。你先选出要保留的规则，测试通过后再看差异，批准后才更新。
 
 ```mermaid
 flowchart TD
@@ -88,44 +88,44 @@ flowchart TD
 
 你还可以查看智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
 
-程序目录和管理技能统一使用 `agent-skill-evolution-manager` ，默认技能资料目录为 `AgentSkillEvolutionManager` 。启动脚本为 `asem.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m asem --help` 。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v060)指定原库。
+程序目录和管理技能统一使用 `self-evolution-system-for-agents-and-skills` ，默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。启动脚本为 `sesas.ps1` ，也可进入程序目录运行 `python -B -X utf8 -m sesas --help` 。从旧版升级时需更新启动脚本和 Python 导入名。已有资料请先备份，再按[升级说明](docs/plan.md#升级到-v070)指定原库。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
 ## 体验智能体进化
 
-管理器提供 Python 接口和本机 JSON（结构化数据）命令。以下演示沿用上面的运行环境和程序目录。
+自进化系统提供 Python 接口和本机 JSON（结构化数据）命令。以下演示沿用上面的运行环境和程序目录。
 
 **先看一次连续修改。** 这个演示使用合成资料，结束后清理临时目录。
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --revisions
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --revisions
 ~~~
 
 - 按钮从 48 调到 40，再调到 36 像素，算一个任务。你看过后转去改导航栏，至多算暂时接受。没有查看证据时只记为未知。
 - 三个独立汇总任务提供了足够的采用和效果证据。经正反例测试和批准后，普通汇总只显示首行，要求明细时仍显示全文。会破坏明细的更新被拦截。
 
-管理器不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
+自进化系统不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
 
-[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](asem/revisions.py) · [升级与回退](docs/plan.md#升级到-v060)
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](sesas/revisions.py) · [升级与回退](docs/plan.md#升级到-v070)
 
 **再试同一智能体的用户隔离。**
 
 ~~~powershell
-pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline
 ~~~
 
 两个人用同一个助手看检查报告。第一位只想看“检查通过”，第二位还要看“明细可查”。审核期间两人都看到完整报告。测试通过并批准后，只有第一位收到简短结论。暂停这条规则，两人又都能看到明细。演示在临时目录运行，结束即清理。
 
-[开发者接入与权限](docs/经验治理.md) · [查看可执行示例](asem/agent_cli.py) · [Python 接口](asem/agents.py)
+[开发者接入与权限](docs/经验治理.md) · [查看可执行示例](sesas/agent_cli.py) · [Python 接口](sesas/agents.py)
 
 每位用户、每个项目有独立分区。请为智能体指定独立资料目录。已有技能可按授权只读引用。程序不启动网络服务，不自动接收真实会话，不会替代宿主的身份核实和操作确认。
 
 ## 没点名功能时，什么时候会提醒
 
-先让智能体按原来的方式选用技能。任务已完成或依据不足时，管理器不读取技能说明、不提示、不重复调用。只有宿主报告遗漏，且相同版本和权限下的独立对照证明有用，才补充已选技能中的具体功能。
+先让智能体按原来的方式选用技能。任务已完成或依据不足时，自进化系统不读取技能说明、不提示、不重复调用。只有宿主报告遗漏，且相同版本和权限下的独立对照证明有用，才补充已选技能中的具体功能。
 
-比如用户想让手机上的表格更好读。宿主已经完成排版时就结束。还存在横向滚动时，经过核验的可选分栏可以和相关建议一起提示，用户拒绝后本任务不再问。仅有说明、没有依赖或权限时不会执行。管理器不会自行接管 Codex。
+比如用户想让手机上的表格更好读。宿主已经完成排版时就结束。还存在横向滚动时，经过核验的可选分栏可以和相关建议一起提示，用户拒绝后本任务不再问。仅有说明、没有依赖或权限时不会执行。自进化系统不会自行接管 Codex。
 
 [查看接入范围和操作步骤](docs/经验治理.md#按需补足原生遗漏) · [复核示例与限制](docs/验收.md)
 
@@ -138,20 +138,20 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ### 第一次保存原件
 
 ~~~powershell
-.\asem.ps1 scan $folder --home $data
-.\asem.ps1 adopt $folder --source $source --ref $commit --home $data
-.\asem.ps1 adopt $folder --source $source --ref $commit --home $data --digest $digest --apply
-.\asem.ps1 review $id --home $data
+.\sesas.ps1 scan $folder --home $data
+.\sesas.ps1 adopt $folder --source $source --ref $commit --home $data
+.\sesas.ps1 adopt $folder --source $source --ref $commit --home $data --digest $digest --apply
+.\sesas.ps1 review $id --home $data
 ~~~
 
-- 看清安装位置、来源、已有差异和唯一写入者后再接管。无法独占的目录只扫描。插件缓存、系统目录和管理器本身受保护。
+- 看清安装位置、来源、已有差异和唯一写入者后再接管。无法独占的目录只扫描。插件缓存、系统目录和自进化系统本身受保护。
 - 找不到原始提交时同时省略 `--source` 和 `--ref` 。此时只保存本地基线，禁止升级。之后用 `bind-source $id $source $commit` 核实原提交，不能用作者最新版代替。子目录用 `--sub` 指定。公开 GitHub 源另需 `--network` ，该许可随实例保存。
 - 项目专用副本加 `--project` 和完整项目目录。共用安装不指定项目。按安装位置和项目识别同名实例。一个项目的私有规则不能直接写进共用目录。
 - 写操作默认预览，核对后把 `--apply` 加在同一命令后。要求审核摘要的操作还须加当前的 `--digest $digest` 。预览中的候选编号以正式落库后的返回值为准。演示、报告会按请求写出独立 HTML。 `--json` 提供完整字段，`--help` 查看参数。
 
 ### 学习和升级分开管理
 
-| 选择 | 管理器会做什么 |
+| 选择 | 自进化系统会做什么 |
 |---|---|
 | 学习 off / observe | 关闭或仅观察。观察只保留最小标记，不补学观察期间的内容。 |
 | 学习 suggest / review | 生成建议，或在运行处理命令时生成并验证候选。审阅后批准、发布。 |
@@ -159,12 +159,12 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 | 升级 off / notify / review / auto | 分别为关闭、只通知、生成待审候选和符合条件时自动采用。没有可靠来源时只能关闭。 |
 
 ~~~powershell
-.\asem.ps1 policy $id --learn review --update notify --home $data
-.\asem.ps1 group save $groupName --members $id $secondId --home $data
-.\asem.ps1 group list --home $data
-.\asem.ps1 policy --group $groupName --learn review --update notify --home $data
-.\asem.ps1 check --group $groupName --home $data
-.\asem.ps1 sync --group $groupName --home $data
+.\sesas.ps1 policy $id --learn review --update notify --home $data
+.\sesas.ps1 group save $groupName --members $id $secondId --home $data
+.\sesas.ps1 group list --home $data
+.\sesas.ps1 policy --group $groupName --learn review --update notify --home $data
+.\sesas.ps1 check --group $groupName --home $data
+.\sesas.ps1 sync --group $groupName --home $data
 ~~~
 
 分组只保存列明的成员。保存、移除分组和按组调整策略时使用当前预览摘要确认。 `group remove $groupName` 只移除清单。单次批量调整策略也可直接传逗号分隔的编号。分组不共享经验。多项规则需要明确的目标和逐项审阅。命令里使用 `--all` 之前先核实整个资料库。
@@ -205,8 +205,8 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline
 ~~~powershell
 $area = @{domain='设计';ability='动效';scene='交互'}
 $profile = @{areas=@($area);share=$true} | ConvertTo-Json -Depth 5 -Compress
-.\asem.ps1 profile $id --home $data
-$profile | .\asem.ps1 profile $id --set --home $data
+.\sesas.ps1 profile $id --home $data
+$profile | .\sesas.ps1 profile $id --set --home $data
 ~~~
 
 授权后再提交匿名摘要。下例是三个技能共同参与、只对动效提出反馈的情形。实际操作时按事实填写，缺少证据不能填“执行”或“用户认可”。同一个原始任务复用同一个匿名编号。
@@ -227,10 +227,10 @@ $inputData = @{
     stage='用户认可'
     text='过渡结束后复核点击区域'
 } | ConvertTo-Json -Depth 5 -Compress
-$inputData | .\asem.ps1 collaborate --home $data
-.\asem.ps1 sharing $secondId --home $data
-.\asem.ps1 sharing $secondId --method $method --action enable --home $data
-.\asem.ps1 lookup $secondId 交互 --home $data
+$inputData | .\sesas.ps1 collaborate --home $data
+.\sesas.ps1 sharing $secondId --home $data
+.\sesas.ps1 sharing $secondId --method $method --action enable --home $data
+.\sesas.ps1 lookup $secondId 交互 --home $data
 ~~~
 
 - 只提到名字、读取说明、同名未区分、分工不清时先待核。同一步有多个执行者，需能确定唯一主责，或用 `actor` 指明有实际执行记录的目标。只批评动效时不改布局与视觉。
@@ -242,17 +242,17 @@ $inputData | .\asem.ps1 collaborate --home $data
 ### 从反馈走到发布
 
 ~~~powershell
-.\asem.ps1 feedback $id --kind correction --origin $origin --cause 缺失 --stage 用户认可 --home $data
-.\asem.ps1 learn --pending --home $data
-.\asem.ps1 rules list --instance $id --home $data
-.\asem.ps1 rules select $rule --home $data
-.\asem.ps1 check $id --home $data
-.\asem.ps1 sync $id --home $data
-.\asem.ps1 diff $proposal --home $data
-.\asem.ps1 test $proposal --home $data
-.\asem.ps1 approve $proposal --digest $digest --home $data
-.\asem.ps1 deploy $proposal --home $data
-.\asem.ps1 report --html --home $data
+.\sesas.ps1 feedback $id --kind correction --origin $origin --cause 缺失 --stage 用户认可 --home $data
+.\sesas.ps1 learn --pending --home $data
+.\sesas.ps1 rules list --instance $id --home $data
+.\sesas.ps1 rules select $rule --home $data
+.\sesas.ps1 check $id --home $data
+.\sesas.ps1 sync $id --home $data
+.\sesas.ps1 diff $proposal --home $data
+.\sesas.ps1 test $proposal --home $data
+.\sesas.ps1 approve $proposal --digest $digest --home $data
+.\sesas.ps1 deploy $proposal --home $data
+.\sesas.ps1 report --html --home $data
 ~~~
 
 输入已脱敏的单行反馈。重试、复述或分支共用同一个原始编号。只有确实缺失且得到用户认可的纠正才填写上述归因和阶段。执行错误、规则冲突和环境故障分开处理。试用、讨论或重复成功不能单独确立长期偏好。反馈关联当时的版本，旧版线索和来源版本不明的记录须重新核实。已有经验原文只建索引，见 [经验的登记与更正](docs/经验治理.md)。
@@ -273,7 +273,7 @@ $inputData | .\asem.ps1 collaborate --home $data
 
 ### 怎样判断一次进化值不值得
 
-管理器在已有回放中同时比较效果、耗时和 Token（模型用量单位）。先运行上面的智能体离线演示，或用 `test $proposal` 查看技能候选，用 `review $id` 看待审原因，用 `history $id` 看已采用版本。智能体的 `history` 和 `diagnose` 分别提供历史对照和下次核对重点。
+自进化系统在已有回放中同时比较效果、耗时和 Token（模型用量单位）。先运行上面的智能体离线演示，或用 `test $proposal` 查看技能候选，用 `review $id` 看待审原因，用 `history $id` 看已采用版本。智能体的 `history` 和 `diagnose` 分别提供历史对照和下次核对重点。
 
 | 看到的结果 | 含义与操作 |
 |---|---|
@@ -284,7 +284,7 @@ $inputData | .\asem.ps1 collaborate --home $data
 
 默认将单项或整批增加至少 20%，并且多等至少 1 秒或多用至少 64 个 Token，视为需要审阅。两项分别判断。本机回放用 50 毫秒作为计时差的下限。默认单项候选上限为 120 秒、65,536 个 Token，可按目标调整。上限用于版本采用检查，不负责中止第三方正在执行的请求。
 
-管理器不会为比较而重跑用户任务。开发者可从已授权的既有记录补充同输入、同环境的前后数据。未接入真实记录时沿用原有离线权限。对已录入宿主记录的目标，用量不完整时暂停自动采用。需要更严格的控制时，可设置必须有完整用量。具体操作见 [成本、审核和接入示例](docs/经验治理.md#低成本进化对照)。
+自进化系统不会为比较而重跑用户任务。开发者可从已授权的既有记录补充同输入、同环境的前后数据。未接入真实记录时沿用原有离线权限。对已录入宿主记录的目标，用量不完整时暂停自动采用。需要更严格的控制时，可设置必须有完整用量。具体操作见 [成本、审核和接入示例](docs/经验治理.md#低成本进化对照)。
 
 ## 撤回、重装与恢复
 
@@ -298,14 +298,14 @@ $inputData | .\asem.ps1 collaborate --home $data
 | 运行被打断 | `recover` 先看未完成事务。已知现场可按日志恢复，状态不明时保留现状，等待核对。 |
 
 ~~~powershell
-.\asem.ps1 history $id --home $data
-.\asem.ps1 rollback $id --to $release --home $data
-.\asem.ps1 reconcile $id inspect --home $data
-.\asem.ps1 recover --home $data
-.\asem.ps1 export $zip --home $data
-.\asem.ps1 import $zip --home $newData --current $data
-.\asem.ps1 extract $id $release $emptyPath --home $newData
-.\asem.ps1 rebind $id $emptyPath --home $newData
+.\sesas.ps1 history $id --home $data
+.\sesas.ps1 rollback $id --to $release --home $data
+.\sesas.ps1 reconcile $id inspect --home $data
+.\sesas.ps1 recover --home $data
+.\sesas.ps1 export $zip --home $data
+.\sesas.ps1 import $zip --home $newData --current $data
+.\sesas.ps1 extract $id $release $emptyPath --home $newData
+.\sesas.ps1 rebind $id $emptyPath --home $newData
 ~~~
 
 ### 导出前先核对排队反馈
@@ -326,13 +326,13 @@ $inputData | .\asem.ps1 collaborate --home $data
 
 ## 安装与退出
 
-希望另存程序时，选择一个不存在、末级名称为 `agent-skill-evolution-manager` 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
+希望另存程序时，选择一个不存在、末级名称为 `self-evolution-system-for-agents-and-skills` 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
 
 ~~~powershell
 .\install.ps1 -Destination $program
 .\install.ps1 -Destination $program -Remove
 ~~~
 
-更新管理器程序时保留独立资料库。先在旧版核对并停用已授权的任务和钩子，再确认队列已处理。使用新版只读核对原库，检查原件与回滚历史。程序可直接从新解压目录运行，也可先安装到另一个父目录下。旧版卸载请用原来随它安装的 install.ps1，避免混用不同版本的文件清单。原库有版本继承和撤回记录，需要先核对再迁移。不要把两个版本配置成同一个库的两个常驻写入者。
+更新自进化系统时保留独立资料库。先在旧版核对并停用已授权的任务和钩子，再确认队列已处理。使用新版只读核对原库，检查原件与回滚历史。程序可直接从新解压目录运行，也可先安装到另一个父目录下。旧版卸载请用原来随它安装的 install.ps1，避免混用不同版本的文件清单。原库有版本继承和撤回记录，需要先核对再迁移。不要把两个版本配置成同一个库的两个常驻写入者。
 
 退出前先对已启用的任务和钩子分别停用。 `uninstall --mode keep` 停止学习与升级并保留成品，restore 恢复到接管前版本，detach 解除跟踪并保留当前文件。三种模式都保留资料库和历史。正式退出管理须另加 `--home $data --apply` 。最后再移除程序。卸载只移除清单内经核对未变的程序文件，用户额外添加的资料保留。

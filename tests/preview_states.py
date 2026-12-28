@@ -2,11 +2,11 @@
 import sys,tempfile,contextlib
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from asem.host import *
-from asem.report import report
+from sesas.host import *
+from sesas.report import report
 
 def render_states():
-    with tempfile.TemporaryDirectory(prefix='asem-report-') as tmp,contextlib.closing(Store(Path(tmp)/'state')) as s:
+    with tempfile.TemporaryDirectory(prefix='sesas-report-') as tmp,contextlib.closing(Store(Path(tmp)/'state')) as s:
         root=s.home.parent
         (s.home/'sandbox').touch()
         for name,mode in [('长文分段与双语对照校对工具','review'),('图表检查','failed'),('时间换算','approved'),

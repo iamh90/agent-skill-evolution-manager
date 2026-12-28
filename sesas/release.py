@@ -48,8 +48,8 @@ def adopt(s,path,src='',ref='',project='',sub='',network=False,apply=False,confi
     local=read_tree(path)
     require('SKILL.md' in local,'入口缺失')
     name=metadata(local['SKILL.md'][0])['name']
-    require(name.casefold() not in MANAGER_IDS,'管理器不能接管自身')
-    require(not has_marker(local['SKILL.md'][0]),'目录已有其他管理器标记，请使用原库核对')
+    require(name.casefold() not in MANAGER_IDS,'系统不能接管自身')
+    require(not has_marker(local['SKILL.md'][0]),'目录已有受管标记，请使用原库核对')
     checked_access(path)
     require(not confidential(local),'疑似凭据，不能保存')
     require(not any(path.is_relative_to(p) or p.is_relative_to(path) for p in (Path(row[0])

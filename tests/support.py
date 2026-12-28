@@ -1,4 +1,4 @@
-from asem.core import *
+from sesas.core import *
 import unittest
 
 class Lab(unittest.TestCase):

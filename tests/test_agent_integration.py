@@ -3,8 +3,8 @@ from datetime import date
 from pathlib import Path
 import tempfile
 import unittest
-from asem.agents import Client, Developer, SkillSource, ToolAdapter
-from asem.core import Block, sha
+from sesas.agents import Client, Developer, SkillSource, ToolAdapter
+from sesas.core import Block, sha
 from test_agents import A,B,write,enroll,call,teach,case,learn
 
 

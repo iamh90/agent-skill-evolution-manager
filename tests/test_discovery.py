@@ -9,9 +9,9 @@ import unittest
 from datetime import date,timedelta
 from unittest.mock import patch
 
-from asem.agents import Client, MeteredText
-from asem.core import Block,sha
-from asem import discovery
+from sesas.agents import Client, MeteredText
+from sesas.core import Block,sha
+from sesas import discovery
 from test_agents import enroll,write,case,A,B
 
 BODY="""---
@@ -522,7 +522,7 @@ class Discovery(unittest.TestCase):
         self.assertTrue(self.run_one()['executed'])
 
     def test_G26_markdown_and_chinese_output(self):
-        from asem.agent_cli import display
+        from sesas.agent_cli import display
         body=BODY.replace('## 紧凑分栏','- **紧凑分栏**').replace('适用：手机 表格 | 小屏 表格','  适用于手机端表格')
         self.path.write_text(body,encoding='utf8')
         self.b['stamp']=write(self.c,'catalog',id='grid')['stamp']

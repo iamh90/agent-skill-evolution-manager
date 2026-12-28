@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from test_release import Managed
-from asem.host import *
+from sesas.host import *
 
 class Collector(Managed):
     def setUp(self):

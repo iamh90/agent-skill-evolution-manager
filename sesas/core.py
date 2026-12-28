@@ -1,10 +1,12 @@
 import contextlib, hashlib, json, os, re, shutil, sqlite3, stat, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
 
-# 两代目录都是管理器自身。旧标识只用于识别和保护历史文件。
-MANAGER_ID = 'agent-skill-evolution-manager'
-MANAGER_IDS = frozenset({MANAGER_ID, 'skill-evolution-manager'})
-DATA_DIRECTORY = 'AgentSkillEvolutionManager'
+# 现用和历代目录都受自身保护。旧标识只用于识别和保护历史文件。
+MANAGER_ID = 'self-evolution-system-for-agents-and-skills'
+PRIOR_ID = 'agent-skill-evolution-manager'
+MANAGER_IDS = frozenset({MANAGER_ID, PRIOR_ID, 'skill-evolution-manager'})
+DATA_DIRECTORY = 'SelfEvolutionSystemForAgentsAndSkills'
+PRIOR_DIRECTORIES = ('AgentSkillEvolutionManager', 'SkillEvolutionManager')
 
 class Block(Exception):
     def __init__(self, message, code=4):

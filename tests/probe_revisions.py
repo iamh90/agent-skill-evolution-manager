@@ -6,8 +6,8 @@ import tempfile
 from time import perf_counter_ns
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from asem.agents import Client,local_text
-from asem.core import pack,sha
+from sesas.agents import Client,local_text
+from sesas.core import pack,sha
 from test_agents import enroll,call,case,write,A
 
 

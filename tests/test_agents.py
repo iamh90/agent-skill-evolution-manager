@@ -4,8 +4,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from asem.core import Block, sha
-from asem.agents import Client, Developer, ToolAdapter, local_text
+from sesas.core import Block, sha
+from sesas.agents import Client, Developer, ToolAdapter, local_text
 
 A=dict(domain='开发',ability='检查',scene='交付')
 B=dict(domain='设计',ability='动效',scene='交互')

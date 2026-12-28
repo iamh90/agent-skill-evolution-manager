@@ -2,8 +2,8 @@
 from pathlib import Path
 import tempfile
 import unittest
-from asem.agents import Client,Router
-from asem.core import Block,sha
+from sesas.agents import Client,Router
+from sesas.core import Block,sha
 from test_agents import A,B,case,enroll,call,learn,teach,write
 
 

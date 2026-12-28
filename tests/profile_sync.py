@@ -3,10 +3,10 @@ import sys,time,os,subprocess,tempfile,json,hashlib,shutil
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from asem.merge import upstream,index,sha,git
+from sesas.merge import upstream,index,sha,git
 
 def measure(count):
-    with tempfile.TemporaryDirectory(prefix='asem-perf-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sesas-perf-') as tmp:
         root=Path(tmp).resolve()
         repo=root/'source'
         repo.mkdir()

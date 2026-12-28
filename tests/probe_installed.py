@@ -6,14 +6,14 @@ def exercise():
     if not __debug__ or os.name!='nt':
         raise RuntimeError('需要 Windows 和启用断言的 Python')
     src=Path(__file__).resolve().parents[1]
-    with tempfile.TemporaryDirectory(prefix='asem-install-') as temp:
+    with tempfile.TemporaryDirectory(prefix='sesas-install-') as temp:
         root=Path(temp).resolve()
         unpack=src
         shell=shutil.which('pwsh')
         assert shell
         user=root/'test-user'
         user.mkdir()
-        env={k:v for k,v in os.environ.items() if k.upper() not in ('ASEM_PYTHON','PSMODULEPATH')}
+        env={k:v for k,v in os.environ.items() if k.upper() not in ('SESAS_PYTHON','PSMODULEPATH')}
         env.update(HOME=str(user),USERPROFILE=str(user),CODEX_HOME=str(user/'codex'),
                    PSModulePath=str(Path(shell).resolve().parent/'Modules'),PYTHONDONTWRITEBYTECODE='1',PYTHONUTF8='1')
         def run(at,*args):
@@ -23,7 +23,7 @@ def exercise():
         console_encoding='cp'+run(unpack,shell,'-NoProfile','-NonInteractive','-Command','[Console]::OutputEncoding.CodePage').strip()
         def ps(at,script,*args):
             return run(at,shell,'-NoProfile','-NonInteractive','-File',at/script,*args)
-        program=root/'中文 临时路径'/'agent-skill-evolution-manager'
+        program=root/'中文 临时路径'/'self-evolution-system-for-agents-and-skills'
         assert '将复制' in ps(unpack,'install.ps1','-Destination',program)
         assert not program.exists()
         assert '已安装程序' in ps(unpack,'install.ps1','-Destination',program,'-Apply')

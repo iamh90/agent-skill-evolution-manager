@@ -3,8 +3,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from asem.agent_store import Vault
-from asem.core import Block, Store, sha
+from sesas.agent_store import Vault
+from sesas.core import Block, Store, sha
 
 
 class PrivateStore(unittest.TestCase):

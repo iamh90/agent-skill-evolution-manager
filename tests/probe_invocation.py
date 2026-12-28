@@ -8,9 +8,9 @@ import threading
 from pathlib import Path
 from probe_codex import environment,server as app_server
 
-A='ASEM_BODY_A_234861'
-B='ASEM_BODY_B_450998'
-V2='ASEM_BODY_A_659417'
+A='SESAS_BODY_A_234861'
+B='SESAS_BODY_B_450998'
+V2='SESAS_BODY_A_659417'
 
 class Fixture(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):
@@ -59,8 +59,8 @@ def run(root):
         file.parent.mkdir(parents=True,exist_ok=True)
         file.write_text(f'---\nname: {name}\ndescription: {desc}\n---\n{token}\n',encoding='utf-8')
         return file
-    first=make('asem-demo-a',A,'Map synthetic northbound fares.')
-    make('asem-demo-b',B,'Translate synthetic plants.')
+    first=make('sesas-demo-a',A,'Map synthetic northbound fares.')
+    make('sesas-demo-b',B,'Translate synthetic plants.')
     version=subprocess.check_output([exe,'--version'],cwd=work,env=env,timeout=10,stderr=subprocess.DEVNULL)
     print(version.decode().strip(),'离线测试，空白用户目录。本机固定响应，不评估推理质量。')
     with http.server.HTTPServer(('127.0.0.1',0),Fixture) as server:
@@ -102,17 +102,17 @@ enabled = false
             if not fail:
                 assert b'fixture-ok' in cp.stdout
         try:
-            check('单项显式','$asem-demo-a please respond.',(A,))
-            check('两项显式','$asem-demo-a $asem-demo-b please respond.',(A,B))
+            check('单项显式','$sesas-demo-a please respond.',(A,))
+            check('两项显式','$sesas-demo-a $sesas-demo-b please respond.',(A,B))
             check('隐式意图','Map synthetic northbound fares.',())
             check('未命中','Return the single digit zero.',())
-            check('仅读取说明的文字请求','Read SKILL.md for asem-demo-a.',())
-            check('模拟接口故障','$asem-demo-b test failure.',(B,),True)
+            check('仅读取说明的文字请求','Read SKILL.md for sesas-demo-a.',())
+            check('模拟接口故障','$sesas-demo-b test failure.',(B,),True)
             old=first.read_bytes()
             first.write_bytes(old.replace(A.encode(),V2.encode()))
-            check('新进程重载','$asem-demo-a reload.',(V2,))
+            check('新进程重载','$sesas-demo-a reload.',(V2,))
             first.write_bytes(old)
-            check('回退后重载','$asem-demo-a restored.',(A,))
+            check('回退后重载','$sesas-demo-a restored.',(A,))
             # Use the installed app-server's typed skill input. This is not a UI observation.
             def check_app(label,prompt,chosen,expected,fail=False):
                 server.requests=[]
@@ -120,7 +120,7 @@ enabled = false
                 with app_server(exe,work,env) as rpc:
                     skills=rpc('skills/list',dict(cwds=[str(work)],forceReload=True),5)['data'][0]['skills']
                     paths={}
-                    for name in ('asem-demo-a','asem-demo-b'):
+                    for name in ('sesas-demo-a','sesas-demo-b'):
                         rows=[item for item in skills if item['name']==name]
                         assert len(rows)==1 and rows[0]['enabled'],(name,len(rows))
                         assert Path(rows[0]['path']).resolve()==home/'skills'/name/'SKILL.md'
@@ -137,18 +137,18 @@ enabled = false
                     assert done['status']==('failed' if fail else 'completed'),(label,done['status'])
                     assert server.requests and all(got==expected for got in server.requests),(label,server.requests)
                     print('本机应用接口',label,'加载标记',server.requests,'轮次',done['status'])
-            check_app('单项显式','$asem-demo-a please respond.',('asem-demo-a',),(A,))
-            check_app('两项显式','$asem-demo-a $asem-demo-b please respond.',('asem-demo-a','asem-demo-b'),(A,B))
+            check_app('单项显式','$sesas-demo-a please respond.',('sesas-demo-a',),(A,))
+            check_app('两项显式','$sesas-demo-a $sesas-demo-b please respond.',('sesas-demo-a','sesas-demo-b'),(A,B))
             check_app('隐式意图','Map synthetic northbound fares.',(),())
             check_app('未命中','Return the single digit zero.',(),())
-            check_app('仅读取说明的文字请求','Read SKILL.md for asem-demo-a.',(),())
-            check_app('模拟接口故障','$asem-demo-b test failure.',('asem-demo-b',),(B,),True)
+            check_app('仅读取说明的文字请求','Read SKILL.md for sesas-demo-a.',(),())
+            check_app('模拟接口故障','$sesas-demo-b test failure.',('sesas-demo-b',),(B,),True)
             try:
                 first.write_bytes(old.replace(A.encode(),V2.encode()))
-                check_app('新进程重载','$asem-demo-a reload.',('asem-demo-a',),(V2,))
+                check_app('新进程重载','$sesas-demo-a reload.',('sesas-demo-a',),(V2,))
             finally:
                 first.write_bytes(old)
-            check_app('回退后重载','$asem-demo-a restored.',('asem-demo-a',),(A,))
+            check_app('回退后重载','$sesas-demo-a restored.',('sesas-demo-a',),(A,))
             # A blocked loopback response guarantees cancellation while a turn is in progress.
             server.requests=[]
             server.fail=False
@@ -160,7 +160,7 @@ enabled = false
                                                     approvalPolicy='never',modelProvider='offline-fixture'),10)
                     session_id=session['thread']['id']
                     assert session['thread']['ephemeral']
-                    turn=rpc('turn/start',dict(threadId=session_id,input=[dict(type='text',text='$asem-demo-a test interruption')]),11)
+                    turn=rpc('turn/start',dict(threadId=session_id,input=[dict(type='text',text='$sesas-demo-a test interruption')]),11)
                     assert server.arrived.wait(12),'本地固定响应服务没有收到请求'
                     current=turn['turn']['id']
                     rpc('turn/interrupt',dict(threadId=session_id,turnId=current),12)
@@ -178,5 +178,5 @@ enabled = false
     print('未使用登录凭据，未设置项目或钩子信任，未保存会话文件。未执行工具，隐式仅核对首包。')
 
 if __name__=='__main__':
-    with tempfile.TemporaryDirectory(prefix='asem-exec-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sesas-exec-') as tmp:
         run(Path(tmp).resolve())
