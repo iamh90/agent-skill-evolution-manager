@@ -2,23 +2,27 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">You finally got your AI to work the way you want. Will a skill update undo it?</p>
+<p align="center">Keep your changes when you update a skill. Take your instructions with you when you switch agents.</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">Download v0.6.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a></p>
 
-Agent & Skill Evolution Manager saves your approved preferences separately on your Windows PC. It tests each update on a copy first, so you can take the author’s new features and keep your changes.
+## What you can do
+
+- **Test updates on a copy.** The manager merges your edits with the author’s changes. Conflicts and failed tests leave your current version in place. You can roll back each skill separately.
+- **Save recurring instructions.** With your permission, the manager suggests changes based on feedback across tasks. Check the test results before deciding what to keep. One-off requests stay with the task.
+- **Reuse instructions across agents.** With your approval, the manager saves a rule and its exceptions in a single text file. Agents that support project instructions can read it directly.
 
 ## A worked example
 
-You’ve taught your summary skill to **lead with the conclusion**.
+You’ve set your summary skill to lead with the conclusion and keep it short. When the author adds a “Notice summary” heading, the update keeps your preference alongside the new heading.
 
-The author adds a “Notice summary” heading. After the update, **you get the new heading and the first sentence still gives you the conclusion.**
+Give the skill the same notice and ask it to “Summarize this.” Before and after the update, you get the same short reply.
 
-A later update would put the background first. The manager blocks it. You keep the heading and the conclusion still comes first.
+> The event has moved to Sunday. The venue is unchanged.
 
-> This offline demo uses a fictional notice and preset replies. The preference comes from simulated feedback on three independent tasks, followed by tests and a simulated approval. No model runs.
+This offline demo uses a fictional notice and preset replies. It simulates approval and makes no model calls.
 
 ### Try an offline update
 
@@ -32,9 +36,9 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-**Check the preference** Before approval, “Summarize this” starts with the weather. Asking for the conclusion first gives a short answer. After approval the short request alone gets that same answer on the new notice. The terminal shows “活动改到周日，地点不变。” (“The event has moved to Sunday. The venue is unchanged.”)
+**Check the preference** The demo uses simulated feedback from three independent tasks. Initially, the reply starts with the weather. After tests and simulated approval, the same request gets the conclusion directly. Look for “活动改到周日，地点不变。” in the Chinese output.
 
-**Check the updates and rollback** The first two updates keep the heading and the concise answer. A conflict blocks the third. Rolling back the summary skill keeps the answer short and leaves the calendar reminder on its new version. Compare the full checksums under **之前** (target version) and **之后** (restored version) in the same run. They should match. Values can differ between runs.
+**Check updates and rollback** The first two updates pass. The third would put the background first, so the manager keeps the previous version. Rolling back just the summary skill leaves the answer short and the calendar reminder up to date. Compare the full checksums under **之前** (target) and **之后** (restored version). They should match within a run but can differ across runs.
 
 **Read the report** Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. **需核对** means the update is on hold for review. **已更新** means the file was written. You still need to check whether the host application can load it.
 
@@ -62,9 +66,7 @@ The separate reader test removes the temporary manager and database before the n
 
 ## From feedback to an update
 
-- **Repeat yourself less.** The manager distinguishes your requests from the assistant’s choices. One-off experiments stay with the task.
-- **Switch assistants.** With your approval, proven practices and exceptions can go into plain documents that assistants supporting project instructions can read. Each managed agent or skill needs separate permission and checks.
-- **Restore just one skill.** Records stay on your PC, separated by user and project. You control which skills can learn and which are observation-only. A conflict or failed test leaves the current version in place for review. Each skill has its own rollback history.
+The manager stores your preferences separately from the original skills on your Windows PC. Each user and project has separate records. You choose which skills can learn and which are observation-only. The manager checks permissions and results for each agent and skill separately. It distinguishes your requests from the choices an agent makes on its own.
 
 Save the original skill first. Ten edits to one task still count as one task. For routine feedback, the manager waits for enough independent tasks and evidence of what worked before suggesting changes. In the manual review process below, you select rules to test, review the differences after the tests pass and approve the update before it takes effect.
 
