@@ -2,36 +2,23 @@
 
 <h1 align="center">Agent &amp; Skill Evolution Manager</h1>
 
-<p align="center">Teach your AI how you work. Keep those improvements across updates.</p>
+<p align="center">You finally got your AI to work the way you want. Will a skill update undo it?</p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/agent-skill-evolution-manager/blob/main/README.ko.md">한국어</a></p>
 
 <p align="center"><a href="https://github.com/iamh90/agent-skill-evolution-manager/releases/tag/v0.6.0">Download v0.6.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#a-worked-example">Summary demo</a></p>
 
-Do you have to teach every new assistant the same preferences? Have you ever put off a skill update because it might undo your changes?
-
-Agent & Skill Evolution Manager keeps your preferences separate from the author’s releases on your Windows PC. You can reuse proven ways of working across agents and skills and try new versions without giving up your changes.
-
-- **Fewer reminders.** Recurring feedback you authorize becomes a suggestion. Once tested and approved, it can guide future tasks. One-off experiments stay with the task.
-- **Take your preferences with you.** Once you approve the changes, another assistant that supports project instructions can read the same guidance and exceptions. Each managed agent or skill still needs permission and its own checks.
-- **Your changes survive updates.** Merge new features with your rules. If they conflict, the current version stays in place and you can inspect the differences.
-- **Catch regressions early.** Run tests on a copy first. A failing test blocks the update before it can disrupt your work.
-- **Roll back one skill.** Each skill has its own version history. Restore one without changing the others.
-- **Control over your data.** Keep records on your PC, separated by user and project. Choose which skills may learn and which to monitor without changing them.
+Agent & Skill Evolution Manager saves your approved preferences separately on your Windows PC. It tests each update on a copy first, so you can take the author’s new features and keep your changes.
 
 ## A worked example
 
-| Before | Now |
-| --- | --- |
-| Summarize this. Lead with the conclusion and keep it short. | Summarize this. |
+You’ve taught your summary skill to **lead with the conclusion**.
 
-The shorter request used to get an explanation about the weather first. Now it gets straight to the same answer as the longer one. **The event has moved to Sunday. The venue is unchanged.**
+The author adds a “Notice summary” heading. After the update, **you get the new heading and the first sentence still gives you the conclusion.**
 
-The demo uses simulated feedback from three independent tasks. After tests and a simulated approval, the skill applies the preference to a new notice. The answers use preset sentences. No model runs.
+A later update would put the background first. The manager blocks it. You keep the heading and the conclusion still comes first.
 
-### Does the preference survive a skill update?
-
-The first two updates kept both the author’s new heading and your preference for a short answer. The third would have put the weather first. The manager blocked it while the calendar reminder updated normally. Rolling back just the summary skill kept the answer short and left the calendar on its new version.
+> This offline demo uses a fictional notice and preset replies. The preference comes from simulated feedback on three independent tasks, followed by tests and a simulated approval. No model runs.
 
 ### Try an offline update
 
@@ -45,7 +32,9 @@ pwsh -NoProfile -File .\asem.ps1 demo --offline --home "$PWD\demo-output"
 
 > 文本总结保留简短结论，日历提醒独立更新成功
 
-**Verify the rollback** Compare the full checksums under **之前** (target version) and **之后** (restored version) in the same run. They should match. Values can differ between runs.
+**Check the preference** Before approval, “Summarize this” starts with the weather. Asking for the conclusion first gives a short answer. After approval the short request alone gets that same answer on the new notice. The terminal shows “活动改到周日，地点不变。” (“The event has moved to Sunday. The venue is unchanged.”)
+
+**Check the updates and rollback** The first two updates keep the heading and the concise answer. A conflict blocks the third. Rolling back the summary skill keeps the answer short and leaves the calendar reminder on its new version. Compare the full checksums under **之前** (target version) and **之后** (restored version) in the same run. They should match. Values can differ between runs.
 
 **Read the report** Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. **需核对** means the update is on hold for review. **已更新** means the file was written. You still need to check whether the host application can load it.
 
@@ -72,6 +61,10 @@ pwsh -NoProfile -File .\asem.ps1 agent-demo --offline --history
 The separate reader test removes the temporary manager and database before the next task. Automatic discovery and execution depend on the assistant and its configuration.
 
 ## From feedback to an update
+
+- **Repeat yourself less.** The manager distinguishes your requests from the assistant’s choices. One-off experiments stay with the task.
+- **Switch assistants.** With your approval, proven practices and exceptions can go into plain documents that assistants supporting project instructions can read. Each managed agent or skill needs separate permission and checks.
+- **Restore just one skill.** Records stay on your PC, separated by user and project. You control which skills can learn and which are observation-only. A conflict or failed test leaves the current version in place for review. Each skill has its own rollback history.
 
 Save the original skill first. Ten edits to one task still count as one task. For routine feedback, the manager waits for enough independent tasks and evidence of what worked before suggesting changes. In the manual review process below, you select rules to test, review the differences after the tests pass and approve the update before it takes effect.
 
