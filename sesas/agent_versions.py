@@ -184,6 +184,8 @@ def transition(db,p,op,external,apply,*,norm=None,dry_run=False):
         require(t['mode'] in ('review','auto'),'该目标只允许观察或建议',3)
         rid=p['rule']
         r=db.need('rule',rid)
+        from .working import adoption
+        adoption(db,t,r,op,dry_run)
         if any(e.get('preference') for e in r['proof'].values()):
             require(not db.get('pref_offer',rid,{}).get('state') in ('暂缓','拒绝'),
                     '须先单独重新审阅已暂缓或拒绝的建议',3)
@@ -286,6 +288,9 @@ def transition(db,p,op,external,apply,*,norm=None,dry_run=False):
             test['passed']=False
             test['failures'].append('行为经验需要独立正例和保持原行为的反例，声明例外时须验证例外')
     cost=test['comparison']
+    if improve:
+        from .working import check_budget
+        check_budget(db,t,r,cost)
     if op=='auto':
         related=[x for x in examples if x['split']=='holdout' and applies(r,x['area'],x['flags'])
                  and 'output' in x['expect']]

@@ -36,27 +36,69 @@ def private(text):
             or SECRET.search(text) or SENSITIVE.search(text)))
 
 
-def location(text,subject='notice'):
+def _span(text,subject):
     if len(text)>8192 or len(text.splitlines())>128 or PROTECTED.search(text):
-        return None
-    lines=_lines(text)
-    find=NOTICE if subject=='notice' else DEADLINE
-    pos=[i for i,v in enumerate(lines) if find.match(v)]
-    if len(pos)!=1 or len(lines)<2:
-        return None
-    return 'first' if not pos[0] else 'last' if pos[0]==len(lines)-1 else 'middle'
+        return
+    lines=text.splitlines()
+    valid=[i for i,x in enumerate(lines) if x.strip()]
+    if len(valid)<2 or any(s in text for s in ('~~~','```')):
+        return
+    hits=[]
+    for i in valid:
+        line=lines[i].strip()
+        if subject=='notice':
+            m=re.fullmatch(r'\*\*((?:免责)?声明[：:]?)\*\*(.*)',line)
+            if m:
+                line=m[1]+m[2]
+        if (NOTICE if subject=='notice' else DEADLINE).match(line):
+            hits.append((i,line))
+    if len(hits)!=1:
+        return
+    start,title=hits[0]
+    end=start+1
+    if subject=='notice' and re.fullmatch(r'(?:免责)?声明[：:]?',title):
+        # 独立标题必须与说明一起移动。只接受有独立段落边界的正文。
+        while end<len(lines) and not lines[end].strip():
+            end+=1
+        first=end
+        while end<len(lines) and lines[end].strip() and not re.match(r'^#{1,6}\s',lines[end]):
+            end+=1
+        if first==end or (start==valid[0] and end>valid[-1]):
+            return
+    if start==valid[0] and end>valid[-1]:
+        return
+    side='first' if start==valid[0] else 'last' if end>valid[-1] else 'middle'
+    return start,end,side
+
+
+def location(text,subject='notice'):
+    span=_span(text,subject)
+    return span[2] if span else None
 
 
 def place(text,value):
-    """只移动一个完整、可辨识的独立行。没有声明时绝不编写声明。"""
+    """整体移动单行或独立标题与说明，不猜测段落边界。"""
     subject,side=value.split('-')
-    if location(text,subject) in (None,side) or len(text.splitlines())!=len(_lines(text)):
+    span=_span(text,subject)
+    if not span or span[2]==side or '\r' in text.replace('\r\n','') or (
+            '\r\n' in text and '\n' in text.replace('\r\n','')):
         return text
+    start,end,_=span
     lines=text.splitlines()
-    item=next(x for x in lines if (NOTICE if subject=='notice' else DEADLINE).match(x.strip()))
-    lines.remove(item)
-    lines.insert(0 if side=='first' else len(lines),item)
-    return ('\r\n' if '\r\n' in text else '\n').join(lines)+('\r\n' if text.endswith('\r\n') else '\n' if text.endswith('\n') else '')
+    if not lines[0].strip() or not lines[-1].strip():
+        return text
+    left,right=lines[:start],lines[end:]
+    block=lines[start:end]
+    space=[]
+    if right:
+        while right and not right[0].strip():
+            space.append(right.pop(0))
+    else:
+        while left and not left[-1].strip():
+            space.insert(0,left.pop())
+    sep='\r\n' if '\r\n' in text else '\n'
+    moved=block+space+left+right if side=='first' else left+right+space+block
+    return sep.join(moved)+(sep if text.endswith('\n') else '')
 
 
 def instruction(text,area,*,subject='',after=None):

@@ -62,6 +62,9 @@ def placement(lib,docs,t,r,p):
             (hint=='topic' and src.scope=='project') or
             (hint=='project' and src.scope=='topic' and src.scene==area['scene'])):
             locations.append(k)
+    if r.get('work_scope'):
+        hint=r['work_scope']
+        locations=[k for k in locations if lib.sources[k].scope==hint]
     effect=describe(r)
     existing=[]
     wanted=topic(normalized(effect or str(r.get('value',''))))

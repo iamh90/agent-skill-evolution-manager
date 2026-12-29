@@ -2,11 +2,13 @@
 
 <h1 align="center">Self-Evolution System for Agents and Skills</h1>
 
-<p align="center">Your agents and skills learn from feedback to catch recurring mistakes and cut down on revisions.</p>
+<p align="center">Your agents and skills can reuse edits you approve. Keep personal rules through upgrades and roll back one skill at a time.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0">Download v0.8.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#how-feedback-changes-the-next-task">Learning from feedback</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#how-feedback-changes-the-next-task">Learning from feedback</a></p>
+
+**New in v0.9.0 · Check edits before delivery.** Moving a notice three times in one article counts as one task. By default, the system can suggest placing the notice at the end after three independent articles show the same verified change. Experiments, reversals and unfinished edits don’t count. Live chat integration is off by default.
 
 <a name="a-worked-example"></a>
 
@@ -23,15 +25,15 @@ With your permission, the system turns recurring feedback into proposed rules. T
 ## What you can do
 
 - **Learn from edits.** With permission, the system can suggest a layout from changes you make across drafts. Try a suggestion first or withdraw it later.
-- **Choose what sticks.** One-off requests stay with the task. Review test results before adopting a change.
+- **Choose what sticks.** Limit learning to a project, skill or type of preference. Review test results and timing before you adopt, defer or decline each suggestion.
 - **Keep your edits through updates.** Originals and edits stay separate on your computer. The system tests merges on a copy. Conflicts or failed tests leave your version in place. Roll back any skill independently.
 - **Take your rules to another agent.** With your approval, the system saves rules and exceptions in one text file. Agents that support project instructions can read it directly.
 
 ### Try an offline update
 
-The v0.8.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
+The v0.9.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
 
-To try it, extract [self-evolution-system-for-agents-and-skills-v0.8.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.8.0/self-evolution-system-for-agents-and-skills-v0.8.0.zip) and open PowerShell 7 in the `self-evolution-system-for-agents-and-skills` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+To try it, extract [self-evolution-system-for-agents-and-skills-v0.9.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.9.0/self-evolution-system-for-agents-and-skills-v0.9.0.zip) and open PowerShell 7 in the `self-evolution-system-for-agents-and-skills` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -48,6 +50,20 @@ pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 **Read the report** Open `demo-*.html` in `demo-output/reports/` to see the state before rollback. **需核对** means the update is on hold for review. **已更新** means the file was written. You still need to check whether the host application can load it.
 
 The launcher checks `SESAS_PYTHON`, the Codex Python runtime and then your system Python. If script execution is restricted, run `python -B -X utf8 run.py --help` and pass the same subcommands. You can run directly from the extracted folder. PowerShell 5.1 requires permission to run local scripts.
+
+### Which edits carry over to the next article?
+
+Run this command in the extracted folder. Eight fictional tasks simulate edits and delivery checks in a temporary directory. The demo reads no chats and makes no model calls.
+
+~~~powershell
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --working
+~~~
+
+Look for **独立依据** (independent tasks) at 3 and **新增提醒** (repeat reminders) at 0. After simulated approval, the notice and its text move together to the end of a new article. A required placement stays intact. Withdrawing the rule restores the original order.
+
+A trusted integration must supply execution records and the actual changes. Retrieval, a matching result and independent acceptance are separate checks. Real model usage and long-term outcomes remain unverified.
+
+[Integration and scope (Chinese)](docs/经验治理.md#当前任务协作与交付核对) · [Tests and limitations (Chinese)](docs/验收.md#任务协作续测)
 
 ### Learn from edits without asking for a rating
 
@@ -81,7 +97,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **Rule review.** Merge duplicate testing requirements and keep the exception for planning discussions. A missed test calls for running the test.
 3. **History import.** Three independent tasks yield one proposal. Importing the same batch again adds nothing. Import is off by default. Authorize a source and time range, then preview the facts before saving.
 
-[Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v080) (in Chinese)
+[Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v090) (in Chinese)
 
 The separate reader test removes the temporary system and database before the next task. Automatic discovery and execution depend on the assistant and its configuration.
 
@@ -105,7 +121,7 @@ flowchart TD
 
 With authorized data from the host, you can also review an agent’s revisions and compare rework, runtime and token use.
 
-Upgrading from v0.7.0? Stop writes, back up your data and extract the new package into a separate folder. Keep using `sesas.ps1` and the `sesas` Python package. First point `--home` to a copy of your data. Keep agent and skill data separate. [Upgrade guide, including older commands](docs/plan.md#升级到-v080) (in Chinese)
+Upgrading from v0.8.0? Stop writes, back up your data and extract the new package into a separate folder. Keep using `sesas.ps1` and the `sesas` Python package. First point `--home` to a copy of your data. Keep agent and skill data separate. [Upgrade guide, including older commands](docs/plan.md#升级到-v090) (in Chinese)
 
 ## Try the agent demo
 

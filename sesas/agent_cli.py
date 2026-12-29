@@ -12,6 +12,9 @@ from .evaluate import METER_LABELS,comparison_summary
 def run(a):
     if a.cmd=='agent-demo':
         require(not a.apply and not a.digest,'离线演示无需额外授权',2)
+        if getattr(a,'working',False):
+            from .workbench import demo as work_demo
+            return work_demo()
         if a.preferences:
             from .preferences import demo as preference_demo
             return preference_demo()
@@ -50,7 +53,7 @@ def run(a):
             from .retrospective import Grant
             source,since,until,path=a.history_file
             require(a.op=='past-import','只在明确导入历史时绑定文件',3)
-            past=Grant(a.user,a.project,source,since,until,Path(path))
+            past=Grant(a.user,a.project,source,since,until,Path(path),a.history_purpose)
         host=Client(a.home,a.user,a.project,sources=sources,manuals=manuals,standards=library,past=past)
     raw=b'' if sys.stdin.isatty() else sys.stdin.buffer.read(262145)
     require(len(raw)<=262144,'输入过大，最多 256 KiB',2)
@@ -162,10 +165,40 @@ def display(result):
                  detached='分离后',document='专项正文',fields='核对内容',review='验证边界',native_pending='待核对独立文档',
                  reused='复用已有正文',subjective='主观偏好',topic_bytes='专项字节数',retired='已失效',
                  documents='正文处数',external='外部副本',other_copies='其他待核对文件',native_option='独立使用')
+    # 仅转换中文显示，结构化返回的键与条件编号不变。
+    if isinstance(result,dict) and (any(k in result for k in (
+            'routes','arms','approval_required','route','allow','turns','extra_calls'))
+            or set(result)=={'active','items'}):
+        names.update(active='协作开启',bound='绑定轮次',turns='短期记录',routes='待核去向',
+                     actions='允许动作',separate='本入口未开放',stats='计数',events='事件',
+                     stopped='已停止轮次',eligible='应核对回传的轮次',missing='缺回传数',
+                     missing_rate='缺回传比例',verified='已核对数',late='迟到',ref='方向摘要',
+                     approval_required='须另行审批',can_auto_apply='允许直接采用',matched='范围匹配',
+                     approval='批准记录',ticket='核对编号',route='去向',skill='技能',level='层级',
+                     change='建议变化',date='日期',votes='计票数',extra_calls='额外模型调用',
+                     allow='纳入',exclude='排除',max_ms='单项毫秒上限',max_tokens='单项用量上限',
+                     require_usage='要求真实用量',epoch='授权批次',grant='来源授权',budget='预算',
+                     arms='同题对照',native='原生对照',legacy='兼容对照',pairs='配对数',
+                     unpaired='未配对数',n='可比较数',delta='变化量',automatic='自动采用',
+                     decision='结论',elapsed_ms='总毫秒',input_tokens='输入用量',output_tokens='输出用量',
+                     calls='调用次数',timely='及时发现',missed='漏提取',wrong='误提取',effect='效果达标',
+                     repeated='重复动作',unnecessary='无效操作',unexecuted='未执行',partial='未完整执行',
+                     incorrect='执行错误',expired='失效经验',cross_scope='越界',skill_miss='漏调技能',
+                     wrong_skill='误调技能',conflict='冲突',repeat_question='重复询问',recurrence='后续复发',
+                     recovered='已恢复',adoptable='满足采用条件',missed_approval='遗漏审批',
+                     missed_recall='漏召回',wrong_recall='误召回',repeated_explanation='重复解释',
+                     duplicated='重复输入',wrong_cause='归因错误',extra_work='额外工作',
+                     required_approvals='必要审批',questions='询问次数',steps='操作步骤',
+                     corrections='纠正次数',rework='返工',retries='重试次数')
+        states.update(active='已开启',off='已关闭',no_change='没有变化')
     def translate(value):
         if isinstance(value,list):
             return [translate(v) for v in value]
         if isinstance(value,dict):
+            if 'pairs' in value and 'unpaired' in value and 'metrics' in value:
+                metrics=value['metrics']
+                visible={k:v for k,v in metrics.items() if v['n']}
+                value=dict(value,metrics=visible,缺少双侧记录的指标数=len(metrics)-len(visible))
             if 'document' in value and 'entry' in value:
                 value=dict(value,原生入口=value['entry'],未查阅文档的分离对照=value['detached'])
                 del value['detached']
@@ -188,8 +221,9 @@ def display(result):
                 value=dict(value,items={k:states.get(v,v) for k,v in value['items'].items()})
             labels={'replay':'隔离回放','live':'宿主实测','within':'未超限','over':'超限','unknown':'未知'}
             if 'decision' in value and isinstance(value['decision'],str):
-                value=dict(value,decision={'pass':'通过','review':'须复核','block':'已拦截'}.get(value['decision'],value['decision']))
-            return {names.get(k,k):states.get(v,v) if k in ('status','regression') else
+                value=dict(value,decision={'pass':'通过','review':'须复核','block':'已拦截',
+                      'gain':'有改善','same':'无变化','unknown':'证据不足'}.get(value['decision'],value['decision']))
+            return {names.get(k,k):states.get(v,v) if k in ('status','regression') and isinstance(v,str) else
                     labels.get(v,v) if k in ('source','cost') and isinstance(v,str) else translate(v)
                     for k,v in value.items()}
         return value

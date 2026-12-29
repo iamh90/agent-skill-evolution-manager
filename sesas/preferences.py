@@ -40,6 +40,8 @@ def entries(db,actor):
 
 
 def clear(db,actor,rule=None):
+    from .working import clean
+    clean(db,actor,rule)
     if rule is not None:
         index(db,actor,rule,drop=True)
     for kind in ('pref_offer','pref_link','pref_turn','pref_session','pref_clue','pref_correction'):
@@ -77,6 +79,8 @@ def close(db,actor):
 def expire(db,today):
     if db.get('meta','pref_purged')==today.isoformat() or not next(db.rows('pref_grant'),None):
         return
+    from .working import expire as expire_work
+    expire_work(db,today)
     db.put('meta','pref_purged',today.isoformat())
     for kind in ('pref_turn','pref_session','pref_clue','pref_link'):
         for k,r in list(db.rows(kind)):
@@ -118,12 +122,18 @@ def suggestion(key,value):
 
 
 def grant(client,db,t,p):
-    require(set(p)<={'id','sources','area','directory'} and t['enabled'] and t['mode'] in ACTIVE
+    require(set(p)<={'id','sources','area','areas','directory'} and t['enabled'] and t['mode'] in ACTIVE
             and t['access'] in ('owned','partner','context') and p['area'] in t['areas'],
             '只允许明确授权给已登记的可学习目标和场景',3)
     sources=sorted(names(p['sources']))
     require(sources and set(sources)<=set(SOURCES),'未识别的来源',2)
     g=dict(id=t['id'],sources=sources,area=p['area'],generation=t['generation'])
+    if 'areas' in p:
+        rows=p['areas']
+        require('Codex' in sources and type(rows) is list and 1<=len(rows)<=24
+                and p['area'] in rows and all(a in t['areas'] for a in rows)
+                and len({sha(a) for a in rows})==len(rows),'扩展场景需逐项登记并明确授权',3)
+        g['areas']=sorted(rows,key=sha)
     if 'Codex' in sources:
         from .dialogue import directory
         g['directory']=directory(p['directory'])
@@ -163,6 +173,15 @@ def submit(client,db,p,*,hook=None):
     if p.get('cause')!='缺失' or p.get('temporary') is True or p.get('forced') is True:
         return dict(status='redirected',reason='先核对条件、执行与已有规范')
     a=g['area']
+    work=None
+    scope=db.get('work_scope',t['id'])
+    if scope is not None:
+        from .working import _live,permits
+        context={'领域':a['domain'],'能力':a['ability'],'场景':a['scene'],'来源':source,
+                 '层级':'偏好','技能':t['id'] if t['kind']=='skill' else '无'}
+        if not _live(scope,g) or not all(permits(scope,context,k) for k in ('读取','学习','生成')):
+            return dict(status='off')
+        work=dict(epoch=scope['epoch'],context=context)
     def snapshot(actor,area):
         return versions.plan(db,actor,area,client._external)['snapshot']
     found=learning.attributed(db,dict(step=a['ability'],actor=t['id'],receipts=[p['receipt']]),
@@ -170,7 +189,8 @@ def submit(client,db,p,*,hook=None):
     if not found:
         return dict(status='ambiguous')
     rec,_=found
-    if rec['revision']<=g['since'] or rec['area']!=a or not rec['success']:
+    if (rec['revision']<=g['since'] or rec['area']!=a or not rec['success']
+            or work and rec['revision']<=work['epoch']):
         return SKIP
     before,after,text=p['before'],p['after'],p.get('text','')
     if any(signals.private(x) or signals.PROTECTED.search(x) for x in (before,after,text)):
@@ -216,18 +236,19 @@ def submit(client,db,p,*,hook=None):
         return dict(status='unknown',difference=diff)
     if key=="layout":
         diff["before"]=signals.location(before,value.split("-")[0])
-    return link(client,db,t,rec,p['receipt'],p['artifact'],match,source,diff,sha([client.vault.owner,_lines(before)]),
-                saved=p.get('saved_steps') if source=='流程' else None)
+    artifact=sha([label(p['artifact']),'手工反馈']) if work else p['artifact']
+    return link(client,db,t,rec,p['receipt'],artifact,match,source,diff,sha([client.vault.owner,_lines(before)]),
+                saved=p.get('saved_steps') if source=='流程' else None,work=work)
 
 
-def link(client,db,t,rec,receipt,artifact,match,source,diff,before_hash,*,saved=None):
+def link(client,db,t,rec,receipt,artifact,match,source,diff,before_hash,*,saved=None,work=None):
     key,value,remember=match
     today=client.today()
     actor=t['id']
     area=rec['area']
     raw=rec['root']
     root=db.get('root_link',raw,raw)
-    lane=sha([client.vault.owner,actor,area,label(artifact)])
+    lane=sha([client.vault.owner,actor,area,artifact if work else label(artifact)])
     old=db.get('pref_link',lane)
     if old:
         root=old['root']
@@ -237,6 +258,11 @@ def link(client,db,t,rec,receipt,artifact,match,source,diff,before_hash,*,saved=
     rid=sha([actor,'personal',area,key,value,flags])
     if db.get('ban',rid) or db.get('ban','revision:'+sha([actor,'personal',area,key,value])):
         return dict(status='revoked')
+    existing=db.get('topic',rid) or db.get('rule',rid)
+    level=work['context']['层级'] if work else '偏好'
+    if existing and any(x.get('work',{}).get('context',{}).get('层级','偏好')!=level
+                        for x in existing['proof'].values()):
+        return dict(status='已覆盖待核对范围')
     if db.get('pref_offer',rid,{}).get('state')=='拒绝':
         return SKIP
     if old and old['rule']==rid and (not remember or old['remember']):
@@ -246,6 +272,9 @@ def link(client,db,t,rec,receipt,artifact,match,source,diff,before_hash,*,saved=
     # 同根任务中的终稿修正优先，不把之前被推翻的要求留在待学队列。
     for kind,k,r in list(entries(db,actor)):
         if r['origin']!=actor or r['area']!=area or r['key']!=key or rid==k:
+            continue
+        if any(x.get('work',{}).get('context',{}).get('层级','偏好')!=level
+               for x in r['proof'].values()):
             continue
         if key=='layout' and r['value'].split('-')[0]!=value.split('-')[0]:
             continue
@@ -268,6 +297,8 @@ def link(client,db,t,rec,receipt,artifact,match,source,diff,before_hash,*,saved=
     summary=suggestion(key,value)
     meta=dict(preference=True,source=source,date=today.isoformat(),before_hash=before_hash,
               revision=sha([lane,rid,root]),motive=None,difference=diff['types'],saved_steps=saved)
+    if work:
+        meta['work']=work
     if key=='layout':
         meta.update(subject=value.split('-')[0],before=diff.get('before'),after=value.split('-')[1])
     result=learning.feedback(db,dict(receipts=[receipt],step=area['ability'],actor=actor,
@@ -351,7 +382,7 @@ def request(client,op,p,apply,digest):
             test=versions.transition(db,dict(id=t['id'],rule=rid),'enable',client._external,False,dry_run=True)
             require(test['status']=='accepted','试用须先通过独立用例和成本核对',5)
             r=db.need('rule',rid)
-            require(r['origin']==t['id'] and r['area']==g['area'] and p.get('input')
+            require(r['origin']==t['id'] and r['area'] in g.get('areas',[g['area']]) and p.get('input')
                     and not signals.private(p['input']),'仅试用同场景的合成输入',3)
             flags=names(p.get('flags',[]))
             old=db.need('version',t['head'])

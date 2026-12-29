@@ -27,6 +27,7 @@ class Grant:
     since:str
     until:str
     reader:object
+    purpose:str='初始化'
 
     def rows(self,client,p):
         require((self.user,self.project)==client._partition and
@@ -139,7 +140,8 @@ def _blind(db,t,row,root):
         require(not any(root in r.get('proof',{}) for _,r in db.rows(group)),
                 '学习内容不能再次充当独立保留组',5)
     key=sha([t['id'],root])
-    family='盲题'+key[:20]
+    # 内部摘要可能偶然长得像电话号码。固定字母表保留原 80 位信息量。
+    family='盲题'+key[:20].translate(str.maketrans('0123456789','ghijklmnop'))
     c=example(dict(id=t['id'],area=row['area'],family=family,expect={'output':event['expected']},
                    **event['at_time']),t)
     require(not any(all(c[k]==other[k] for k in ('area','input','flags','mandatory'))
@@ -182,11 +184,67 @@ def _learn(db,t,row,root,today):
                 reason=data.get('reason',data['note']),exceptions=data.get('except',[]))
 
 
+def _families(db,valid,denied,t,purpose):
+    """只沿本批可信来源和已存匿名指纹查重。旧版的双向引用是长度为二的环。"""
+    from collections import defaultdict
+    graph=defaultdict(set)
+    for r,a,b in valid:
+        if (a in denied or b in denied or (r.get('reliable') is True and r.get('verified') is True
+                and r.get('state')=='允许' and r.get('area') in t['areas']
+                and r.get('kind') in ('learn','error') and (purpose!='回测' or r['kind']=='error')
+                and r.get('version')==db.need('version',t['head'])['author'])):
+            graph[a].add(b)
+            graph[b].add(a)
+    groups={}
+    consumed=set()
+    for node in list(graph):
+        if node in groups:
+            continue
+        group=set()
+        todo=[node]
+        existing=False
+        while todo:
+            a=todo.pop()
+            if a in group:
+                continue
+            group.add(a)
+            todo.extend(graph[a]-group)
+            prior=db.get('past_seen',a)
+            if prior is True:
+                denied.add(a)
+            elif isinstance(prior,str):
+                todo.append(prior)
+                existing=True
+        key=min(group)
+        if group & denied:
+            denied.update(group)
+        if existing:
+            consumed.add(key)
+        for a in group:
+            groups[a]=key
+    return groups,consumed
+
+
+def _remember_family(db,groups,consumed,denied):
+    families={}
+    for node,key in groups.items():
+        if key in consumed and node not in denied:
+            families.setdefault(key,[]).append(node)
+    for group in families.values():
+        group.sort()
+        for a,b in zip(group,group[1:]+group[:1]):
+            if db.get('past_seen',a)!=b:
+                db.put('past_seen',a,b)
+
+
 def intake(client,db,p):
-    require(set(p)=={'id','authorized','source','since','until'} and p['authorized'] is True
+    purpose=p.get('purpose','初始化')
+    require(set(p)-{'purpose'}=={'id','authorized','source','since','until'} and p['authorized'] is True
             and isinstance(client.past,Grant),'历史来源需逐次单独授权',3)
     t=db.need('target',p['id'])
     require(t['enabled'] and t['mode'] in ACTIVE and t['access']!='closed','仅观察、禁学或未接入',3)
+    require(purpose in ('初始化','补漏','回测','长期趋势') and purpose==client.past.purpose,
+            '本次授权未覆盖所选历史用途',3)
     rows,basis=client.past.rows(client,p)
     accepted=[]
     cases=[]
@@ -214,10 +272,22 @@ def intake(client,db,p):
         except (Block,ValueError,KeyError,TypeError):
             counts['rejected']+=1
     # 被禁止的来源或任务只保留停用指纹，不能由重放或后续授权重新启用。
-    for key in tuple(denied):
-        linked=db.get('past_seen',key)
-        if isinstance(linked,str):
-            denied.add(linked)
+    groups,consumed=_families(db,valid,denied,t,purpose)
+    if purpose=='长期趋势':
+        # 仅给出本次授权窗口内的去重规模，既不记学习票，也不修改原有证据。
+        roots=set()
+        for row,root,origin in valid:
+            if (row.get('kind') not in ('learn','error') or row.get('state')!='允许'
+                    or row.get('verified') is not True or row.get('reliable') is not True
+                    or row.get('area') not in t['areas'] or root in denied or origin in denied
+                    or db.get('past_seen',root) is True or db.get('past_seen',origin) is True):
+                counts['rejected']+=1
+            elif groups.get(root,root) in roots:
+                counts['duplicate']+=1
+            else:
+                roots.add(groups.get(root,root))
+        return dict(id=t['id'],purpose=purpose,basis=basis,counts=counts,independent=len(roots),
+                    added=0,accepted=[],cases=[],executed=False)
     for key in denied:
         db.put('past_seen',key,True)
         case=db.get('blind_root',key)
@@ -230,11 +300,15 @@ def intake(client,db,p):
         if root in denied or origin in denied:
             counts['rejected']+=1
             continue
-        if db.get('past_seen',origin) or db.get('past_seen',root):
+        if groups.get(root,root) in consumed or db.get('past_seen',origin) or db.get('past_seen',root):
             counts['duplicate']+=1
             continue
         try:
             kind=row['kind']
+            require(purpose!='回测' or kind=='error','回测只生成盲测样例',3)
+            if purpose=='补漏':
+                require(not any(root in item.get('proof',{}) for group in ('topic','rule')
+                            for _,item in db.rows(group)),'已有依据不补学',3)
             require(kind in ('learn','error') and set(row)==fields|{kind}
                     and row['verified'] is True and row['reliable'] is True and row['state']=='允许'
                     and area(row['area']) in t['areas'] and label(row['version'])==row['version']
@@ -247,8 +321,8 @@ def intake(client,db,p):
         except (Block,TypeError,KeyError,ValueError,AttributeError):
             counts['rejected']+=1
             continue
-        db.put('past_seen',origin,root)
-        db.put('past_seen',root,origin)
+        consumed.add(groups[root])
+    _remember_family(db,groups,consumed,denied)
     return dict(id=t['id'],basis=basis,accepted=accepted,cases=cases,counts=counts,
                 added=len(accepted)+len(cases),excluded=len(denied),executed=False)
 

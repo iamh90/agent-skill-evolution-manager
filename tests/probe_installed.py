@@ -42,6 +42,42 @@ def exercise():
         def checked(*args,database=db):
             q=cli(*args,database=database)[0]
             return cli(*args,'--apply','--digest',q['digest'],database=database)[0]
+        work=cli('agent-demo','--offline','--working')[0]
+        assert len(work['合成任务'])==8 and work['独立依据']==3 and work['撤回恢复']
+        assert not work['额外模型调用'] and work['实际宿主用量'] is None
+        assert all((program/'sesas'/name).is_file() for name in
+                   ('working.py','work_routes.py','work_session.py'))
+        print('安装版交付核对、例外与撤回通过。')
+        # 独立用户和脱敏项目，核实安装版实际读入、预览和显示，未配置任何真实宿主。
+        work_db=root/'演示资料'
+        def app(op,**fields):
+            return cli('agent',op,'--user','测试甲','--project','排版',content=fields,database=work_db)[0]
+        def setup(op,**fields):
+            preview=app(op,**fields)
+            return cli('agent',op,'--user','测试甲','--project','排版','--apply','--digest',
+                       preview['digest'],content=fields,database=work_db)[0]
+        area=dict(domain='写作',ability='排版',scene='简讯')
+        ctx=dict(领域='写作',能力='排版',场景='简讯',技能='无',来源='要求',层级='偏好')
+        actor='稿件校验'
+        setup('register',id=actor,name=actor,kind='agent',platform='local',access='owned',
+              author='初版',mode='review',areas=[area],confirm=False)
+        setup('pref-grant',id=actor,area=area,sources=['Codex','要求'],directory=str(root))
+        setup('work-scope',id=actor,mode='隔离试用',allow=[{'全部':True}],exclude=[],
+              actions=['读取','学习','生成','测试'],budget=dict(max_ms=120000,max_tokens=65536,require_usage=False))
+        assert app('work-check',id=actor,context=ctx)['matched']
+        assert not app('work-queue',id=actor)['items']
+        data=dict(id=actor,context=ctx,authorized=True,rows=[dict(root='试题',path=path,conditions='同版本',
+                  metrics=dict(effect=path=='working',regression=False,elapsed_ms=1000,input_tokens=64,output_tokens=16))
+                  for path in ('native','working')])
+        assert app('work-compare',**data)['arms']['native']['decision']=='gain'
+        result=subprocess.run([sys.executable,'-B','-X','utf8','run.py','agent','work-compare',
+               '--user','测试甲','--project','排版','--home',str(work_db)],cwd=program,env=env,
+               input=json.dumps(data).encode(),capture_output=True,timeout=20,
+               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        view=result.stdout.decode('utf8')
+        assert result.returncode==0 and all(s in view for s in ('有改善','未配对数','原生对照','证据不足','退化')),(
+                view[-300:],result.stderr.decode('utf-8','replace')[-300:])
+        print('安装版中文范围、专项列表、对照计量与未验提示通过。')
         silent=cli('agent-demo','--offline','--preferences')[0]
         assert silent['合成任务']==12 and silent['独立候选']==2 and not silent['重复通知']
         assert silent['采用前']==silent['撤回后']!=silent['模拟批准后']

@@ -11,7 +11,7 @@ while($null -ne $dir){
 }
 if([IO.Path]::GetFileName($target) -ne 'self-evolution-system-for-agents-and-skills'){throw '程序目录名须为 self-evolution-system-for-agents-and-skills。'}
 $files=@('sesas.ps1','run.py','install.ps1','requirements.lock','README.md','skill/self-evolution-system-for-agents-and-skills/SKILL.md')
-$files+=@('__init__','__main__','signals','preferences','dialogue','reflection','experiments','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'sesas/'+$_+'.py'}
+$files+=@('__init__','__main__','signals','preferences','dialogue','trials','working','work_routes','work_session','workbench','reflection','experiments','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'sesas/'+$_+'.py'}
 $files+=@('CHANGELOG.md','plan.md','research.md','经验治理.md','验收.md') | ForEach-Object {'docs/'+$_}
 $optional=@('续测.md','candidate.log','reference.log','regression.log','ps51.log','demo.log','host-check.log','cli-invocation.log',
             'perf-before.log','perf-after.log','perf-large.log','perf-workload.log','perf-workload-before.log','previous-release.log','installed-flow.log','perf-queue.log',

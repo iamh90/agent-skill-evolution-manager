@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import preferences, signals
+from . import preferences, signals, working
 from .agent_versions import plan
 from .core import require, sha
 from .evaluate import unique_fields
@@ -43,14 +43,15 @@ def receive(client,actor,event,*,verified=None):
         g=t and preferences.active(db,t)
         if not g or 'Codex' not in g['sources']:
             return {}
+        scope=db.get('work_scope',actor)
     name=event.get('hook_event_name')
-    if name not in EVENTS or directory(event.get('cwd'))!=g['directory']:
+    if name not in (working.EVENTS if scope else EVENTS) or directory(event.get('cwd'))!=g['directory']:
         return {}
     session=event.get('session_id')
     if not isinstance(session,str) or not session:
         return {}
     turn=event.get('turn_id')
-    if name!='SessionStart' and (not isinstance(turn,str) or not turn):
+    if name not in ('SessionStart','SessionEnd') and (not isinstance(turn,str) or not turn):
         return {}
     session_key=sha([client.vault.owner,actor,session,g['since']])
     row_key=sha([session_key,turn])
@@ -60,6 +61,10 @@ def receive(client,actor,event,*,verified=None):
             return {}
         t=db.need('target',actor)
         preferences.expire(db,client.today())
+        if scope!=db.get('work_scope',actor):
+            return {}
+        if scope is not None:
+            return working.event(client,db,actor,g,scope,event)
         events=db.get('pref_host',actor,{})
         events[name]=today
         db.put('pref_host',actor,events)
@@ -133,7 +138,8 @@ def main():
             with client.vault.open() as db:
                 target=db.get('target',args.id)
                 grant=target and preferences.active(db,target)
-            if grant and 'Codex' in grant['sources']:
+                scope=db.get('work_scope',args.id)
+            if grant and 'Codex' in grant['sources'] and (scope is None or working._live(scope,grant)):
                 data=sys.stdin.buffer.read(262145)
                 if len(data)<=262144:
                     result=receive(client,args.id,json.loads(data.decode('utf-8-sig'),object_pairs_hook=unique_fields))

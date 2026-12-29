@@ -2,11 +2,13 @@
 
 <h1 align="center">에이전트 및 스킬<br> 자가 진화 시스템</h1>
 
-<p align="center">피드백을 바탕으로 에이전트와 스킬이 계속 진화해 같은 실수와 반복 수정을 줄입니다.</p>
+<p align="center">에이전트와 스킬이 승인한 수정 사항을 다음 작업에도 적용합니다. 업데이트할 때 개인 설정을 유지하고, 문제가 생긴 스킬만 이전 버전으로 되돌릴 수 있습니다.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0">v0.8.0 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#피드백으로-달라지는-다음-작업">피드백 반영 예시</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">v0.9.0 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#피드백으로-달라지는-다음-작업">피드백 반영 예시</a></p>
+
+**v0.9.0의 새 기능 · 작업 완료 전 확인**　글 한 편에서 안내문을 세 번 옮겨도 한 건으로 셉니다. 기본 설정에서는 서로 다른 글 세 편에서 안내문을 끝으로 옮긴 사실이 확인되면 같은 배치를 제안할 수 있습니다. 일회성 시도, 번복한 요청, 반영되지 않은 수정은 제외합니다. 실제 대화 연동은 기본적으로 꺼져 있습니다.
 
 <a name="실행-예시"></a>
 
@@ -23,15 +25,15 @@
 ## 주요 기능
 
 - **수정 내역에서 선호 찾기**　허용한 원고에서 반복한 수정 사항을 바탕으로 배치 방식을 제안합니다. 먼저 시험해 보고 나중에 개별적으로 철회할 수 있습니다.
-- **학습 범위 선택**　일회성 요청은 해당 작업에만 적용합니다. 계속 쓸 규칙은 테스트 결과를 보고 결정합니다.
+- **학습 범위 선택**　프로젝트, 스킬 또는 선호 유형별로 범위를 정하고 테스트 결과와 소요 시간을 확인한 뒤 제안별로 적용, 보류 또는 거절할 수 있습니다.
 - **업데이트 시 수정 사항 유지**　원본과 수정 사항은 내 컴퓨터에 따로 저장합니다. 복사본에서 병합을 테스트하고 충돌이나 테스트 실패 시 현재 버전을 유지합니다. 스킬별로 이전 버전으로 되돌릴 수 있습니다.
 - **다른 에이전트에서 재사용**　사용자가 승인하면 규칙과 예외를 한 문서에 저장합니다. 프로젝트 지침을 지원하는 에이전트는 바로 읽을 수 있습니다.
 
 ### 오프라인으로 업데이트 체험하기
 
-v0.8.0 배포본의 **텍스트 요약** 데모에서는 피드백으로 달라진 답변과 업데이트 및 복원 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하며 승인 과정은 모의로 진행합니다. AI 모델을 호출하지 않습니다.
+v0.9.0 배포본의 **텍스트 요약** 데모에서는 피드백으로 달라진 답변과 업데이트 및 복원 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하며 승인 과정은 모의로 진행합니다. AI 모델을 호출하지 않습니다.
 
-직접 실행하려면 Windows에서 [self-evolution-system-for-agents-and-skills-v0.8.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.8.0/self-evolution-system-for-agents-and-skills-v0.8.0.zip) 의 압축을 풀고 `self-evolution-system-for-agents-and-skills` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
+직접 실행하려면 Windows에서 [self-evolution-system-for-agents-and-skills-v0.9.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.9.0/self-evolution-system-for-agents-and-skills-v0.9.0.zip) 의 압축을 풀고 `self-evolution-system-for-agents-and-skills` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -48,6 +50,20 @@ pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 **보고서 확인** `demo-output/reports/` 폴더의 `demo-*.html` 파일을 열면 복원 전 상태를 볼 수 있습니다. **需核对**는 검토를 위해 업데이트를 보류했다는 뜻이고, **已更新**은 파일을 갱신했다는 뜻입니다. 외부 앱에서 해당 파일을 불러올 수 있는지는 별도로 확인해야 합니다.
 
 실행 스크립트는 `SESAS_PYTHON` 에 지정된 경로, Codex에 포함된 Python, 시스템 Python 순서로 확인합니다. 스크립트 실행이 제한된 환경에서는 `python -B -X utf8 run.py --help` 로 명령을 확인할 수 있습니다. 압축을 푼 폴더에서 바로 실행할 수 있습니다. PowerShell 5.1에서는 로컬 스크립트 실행 권한이 필요합니다.
+
+### 다음 글에는 어떤 수정이 반영될까요?
+
+압축을 푼 폴더에서 아래 명령을 실행하세요. 임시 폴더에서 가상 작업 8건의 수정과 검토 과정을 재현합니다. 실제 대화를 읽거나 모델을 호출하지 않습니다.
+
+~~~powershell
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --working
+~~~
+
+중국어 출력에서 **独立依据**(독립 작업 수)는 3, **新增提醒**(반복 알림 수)은 0입니다. 모의 승인 후 새 글에서는 안내문 제목과 본문이 함께 맨 뒤로 이동합니다. 위치가 정해진 글은 그대로 두며, 규칙을 철회하면 원래 순서로 돌아갑니다.
+
+실제로 연동하려면 신뢰할 수 있는 연동 도구가 실행 기록과 수정 전후 결과를 제공해야 합니다. 경험을 찾았는지, 결과에 반영했는지, 검증을 통과했는지 따로 확인합니다. 실제 모델 사용량과 장기 효과는 아직 검증하지 않았습니다.
+
+[연동 및 범위 설정(중국어)](docs/经验治理.md#当前任务协作与交付核对) · [검증 결과와 한계(중국어)](docs/验收.md#任务协作续测)
 
 ### 평가를 남기지 않아도 수정한 내용에서 선호를 찾을 수 있습니다
 
@@ -81,7 +97,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **규칙 정리**　중복된 검수 규칙을 합치고 계획만 논의할 때의 예외는 유지합니다. 검수를 빠뜨렸다면 누락된 검수를 안내합니다.
 3. **기존 기록 활용**　서로 다른 작업 세 건에서 제안 하나를 만듭니다. 같은 기록을 다시 가져와도 추가되는 항목이 없습니다. 가져오기는 기본적으로 꺼져 있습니다. 매번 출처와 기간을 지정해 허용하고 저장 전에 내용을 검토할 수 있습니다.
 
-[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v080) (중국어)
+[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v090) (중국어)
 
 별도의 검증에서는 임시 관리 프로그램과 데이터베이스를 제거한 뒤 문서만으로 다음 작업을 수행합니다. 실제 비서의 자동 탐색과 실행 여부는 제품과 설정에 따라 달라집니다.
 
@@ -105,7 +121,7 @@ flowchart TD
 
 연동 프로그램이 허용된 데이터를 제공하면 에이전트의 수정 과정과 재작업 횟수, 실행 시간, 토큰 사용량을 비교할 수 있습니다.
 
-v0.7.0에서 업그레이드할 때는 쓰기 작업을 중지하고 데이터를 백업한 뒤 새 패키지를 별도 폴더에 풀어 주세요. 실행 스크립트 `sesas.ps1` 과 파이썬 패키지 `sesas` 는 그대로 사용합니다. 먼저 `--home` 으로 기존 데이터의 복사본을 지정하세요. 에이전트와 스킬의 데이터는 따로 관리합니다. [이전 명령어 및 업그레이드 안내](docs/plan.md#升级到-v080) (중국어)
+v0.8.0에서 업그레이드할 때는 쓰기 작업을 중지하고 데이터를 백업한 뒤 새 패키지를 별도 폴더에 풀어 주세요. 실행 스크립트 `sesas.ps1` 과 파이썬 패키지 `sesas` 는 그대로 사용합니다. 먼저 `--home` 으로 기존 데이터의 복사본을 지정하세요. 에이전트와 스킬의 데이터는 따로 관리합니다. [이전 명령어 및 업그레이드 안내](docs/plan.md#升级到-v090) (중국어)
 
 ## 에이전트 데모 실행하기
 

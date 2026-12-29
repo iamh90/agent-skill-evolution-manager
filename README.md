@@ -2,11 +2,13 @@
 
 <h1 align="center">智能体与技能<br>自进化系统</h1>
 
-<p align="center">让智能体和技能从你的反馈中持续进化，少犯同样的错，少改几遍稿。</p>
+<p align="center">智能体和技能可以沿用你批准的修改。升级时保留个人设置，发现问题可以单独回滚。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0">下载 v0.8.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#自进化如何减少返工">自进化示例</a></p>
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">下载 v0.9.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#自进化如何减少返工">自进化示例</a></p>
+
+**v0.9.0 新增交付核对**　同一篇文章改了三次，只算一个任务。只有三篇不同文章都要求把声明放在文末，且修改有据可查，才会按默认门槛提出建议。临时试排、改口和没有完成的修改不计入。真实会话接入默认关闭。
 
 <a name="实际运行示例"></a>
 
@@ -23,15 +25,15 @@
 ## 可以用它做什么
 
 - **从实际修改中发现习惯**　对获准的稿件，系统能从你反复调整声明位置的操作中提出建议。可以先试用，也能逐条撤回。
-- **控制学习范围**　你可以先看测试结果。临时尝试只限当次。
+- **控制学习范围**　可以只选一个项目、一项技能或一类偏好。按条查看建议、暂缓或拒绝，采用前核对测试和耗时。
 - **升级保留修改**　原版和你的修改在本机分开保存。先在副本上合并测试，冲突或测试失败就保留当前版。可单独回滚任一技能。
 - **换智能体也能用**　经你批准，规则和例外写入一份普通文档，支持项目指令的智能体可直接查阅。
 
 ### 先试一次离线更新
 
-v0.8.0 下载包用**文本总结**演示反馈如何改变下次回答，以及技能升级和回滚。演示使用虚构通知、预设回答和模拟审批，不调用模型。
+v0.9.0 下载包用**文本总结**演示反馈如何改变下次回答，以及技能升级和回滚。演示使用虚构通知、预设回答和模拟审批，不调用模型。
 
-想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.8.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.8.0/self-evolution-system-for-agents-and-skills-v0.8.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.9.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.9.0/self-evolution-system-for-agents-and-skills-v0.9.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -50,6 +52,20 @@ pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 启动脚本优先查找 `SESAS_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 
 演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/self-evolution-system-for-agents-and-skills/SKILL.md)。
+
+### 哪些修改会影响下一篇文章
+
+在解压目录运行下方命令。八个虚构任务模拟了写稿、修改和交付核对。演示在临时目录运行，不读取聊天、不调用模型。
+
+~~~powershell
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --working
+~~~
+
+应看到「独立依据」为 3，「新增提醒」为 0。模拟批准后，新稿的声明连同说明一起移到文末，必须保留原位置的稿件不变。撤回后恢复原顺序。
+
+实际接入需要受信任的工具提供执行记录和修改前后的结果。系统能分开检查有没有找到经验、成果是否符合要求、验收是否通过。真实模型用量和长期效果尚未验证。
+
+[接入与范围](docs/经验治理.md#当前任务协作与交付核对) · [测试与限制](docs/验收.md#任务协作续测)
 
 ### 没有写反馈，也能发现偏好吗？
 
@@ -83,7 +99,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **整理规范。** 两份验收要求合为一份，保留“仅讨论方案时除外”。如果只是漏做验收，就提示补做。
 3. **用历史任务起步。** 三次独立任务形成一条建议，同批资料再次导入时新增为零。历史导入默认关闭，每次须限定来源和时间，预览后再决定是否入库。
 
-[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v080)
+[文档迁移与撤回](docs/经验治理.md#独立文档与迁移) · [独立读取测试](docs/验收.md#独立文档与跨智能体迁移) · [升级与回退](docs/plan.md#升级到-v090)
 
 独立读取测试会移除临时自进化系统和资料库，验证只靠文档能否完成下一项任务。真实助手能否自动发现、读取并执行，取决于它支持的入口和配置。
 
@@ -107,7 +123,7 @@ flowchart TD
 
 你还可以查看智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
 
-从 v0.7.0 升级时，先停写、备份资料，再把新包解压到独立目录。程序目录和管理技能仍为 `self-evolution-system-for-agents-and-skills` ，继续使用 `sesas.ps1` 和 Python 包 `sesas` ，可运行 `python -B -X utf8 -m sesas --help` 。默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。先用 `--home` 指向旧库副本核对，智能体资料仍需单独指定。从更早版本升级还需核对[命令更名与升级步骤](docs/plan.md#升级到-v080)。
+从 v0.8.0 升级时，先停写、备份资料，再把新包解压到独立目录。程序目录和管理技能仍为 `self-evolution-system-for-agents-and-skills` ，继续使用 `sesas.ps1` 和 Python 包 `sesas` ，可运行 `python -B -X utf8 -m sesas --help` 。默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。先用 `--home` 指向旧库副本核对，智能体资料仍需单独指定。从更早版本升级还需核对[命令更名与升级步骤](docs/plan.md#升级到-v090)。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
@@ -126,7 +142,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --revisions
 
 自进化系统不会自动读取聊天或文件。真实使用需要接入程序提供获准的修改摘要和实际结果。手改要有可靠的本人保存记录。没有用量记录时，真实模型成本仍未知。
 
-[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](sesas/revisions.py) · [升级与回退](docs/plan.md#升级到-v080)
+[接入与反馈依据](docs/经验治理.md#连续修改与采用证据) · [本机执行示例](sesas/revisions.py) · [升级与回退](docs/plan.md#升级到-v090)
 
 **再试同一智能体的用户隔离。**
 

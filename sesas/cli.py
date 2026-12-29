@@ -56,6 +56,8 @@ def parse():
                    help='明确获准读取的技能编号与 SKILL.md 绝对路径，可重复')
     p.add_argument('--standard',action='append',nargs=4,metavar=('别名','范围','场景','文件'),
                    help='绑定获准读取的规范，范围 global/project/topic/skill，场景可用 *')
+    p.add_argument('--history-purpose',choices=['初始化','补漏','回测','长期趋势'],default='初始化',
+                   help='历史用途须与本次脱敏输入中的用途相同')
     p.add_argument('--history-file',nargs=4,metavar=('来源','起日','止日','脱敏文件'),
                    help='仅为本次预览或导入指定脱敏资料与日期，不扫描会话')
     p.add_argument('--write-standard',action='append',metavar='别名',help='仅允许本次审阅的指定文件写回')
@@ -63,6 +65,7 @@ def parse():
     p=add('agent-demo','离线对比两位用户实际执行的结果')
     p.add_argument('--offline',action='store_true',required=True)
     modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--working',action='store_true',help='演示当前任务的合成回传、交付核验和独立任务采用')
     modes.add_argument('--preferences',action='store_true',help='回放十二项无主动纠正的合成任务、试用及撤回')
     modes.add_argument('--history',action='store_true',help='演示按范围预览历史和隔离盲题')
     modes.add_argument('--native',action='store_true',help='演示旧编号、独立正文与退出保留')

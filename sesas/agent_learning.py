@@ -29,15 +29,32 @@ def record(db, t, p, today):
     return dict(status='recorded',id=t['id'],receipt=receipt)
 
 
+def _history_key(db,original,known):
+    if original in known:
+        return known[original]
+    keys=set()
+    node=original
+    while isinstance(node,str) and node not in keys:
+        keys.add(node)
+        node=db.get('past_seen',node)
+    value=None if node is True else min(keys)
+    for key in keys:
+        known[key]=value
+    return value
+
+
 def evidence(db,r):
     tasks=set()
     names_used=set()
     actors=set()
     explicit=False
     threshold=3
+    known={}
     for original,e in r['proof'].items():
-        if e.get('recorded') and db.get('past_seen',original) is True:
-            continue
+        if e.get('recorded'):
+            original=_history_key(db,original,known)
+            if original is None:
+                continue
         t=db.get('target',e['id'])
         if not t or t['mode'] not in ACTIVE or e['generation']!=t['generation']:
             continue

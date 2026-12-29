@@ -25,6 +25,10 @@ class Client:
 
     invoke=invoke
 
+    def task(self,actor,event,**binding):
+        from .work_session import start
+        return start(self,actor,event,**binding)
+
     def dispatch(self,query,group,payload,handlers,*,capture=False,role='主'):
         from .discovery import dispatch
         return dispatch(self,query,group,payload,handlers,capture=capture,role=role)
@@ -66,6 +70,9 @@ class Client:
     def request(self, action, payload=None, *, apply=False, digest=''):
         p={} if payload is None else payload
         require(type(p) is dict and type(apply) is bool,'参数必须为 JSON 对象',2)
+        if action.startswith('work-'):
+            from .working import request
+            return request(self,action,p,apply,digest)
         if action.startswith('pref-'):
             from .preferences import request
             return request(self,action,p,apply,digest)

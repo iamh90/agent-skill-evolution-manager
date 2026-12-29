@@ -1,6 +1,26 @@
 # Self-Evolution System for Agents and Skills（智能体与技能自进化系统） · 更新日志
 
-当前下载版本为 [v0.8.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0)。上一版为 [v0.7.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0)。历史版本包括[v0.6.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.6.0)、 [v0.2.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.4)。
+当前下载版本为 [v0.9.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0)。上一版为 [v0.8.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.8.0)。历史版本包括 [v0.7.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.7.0)、[v0.6.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.6.0)、 [v0.2.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.5.4)。
+
+## 2026年12月30日 · v0.9.0
+
+### 新增
+
+1. 交付前核对
+   1. 在支持的接入程序中，可以把同一任务的多次修改合成一份简短结论。缺少执行依据的修改会留待核对，临时尝试和沉默不会被当成长期偏好。日常接入默认关闭。
+   2. 可以组合选择要处理的场景、技能和来源，单独排除不参与学习的内容。整理历史时可以限定为补漏、回测或只看趋势。
+   3. 技能、流程和规范建议可以逐项查看、暂缓或拒绝。需要继续处理时，可沿用已核实的修改依据，写入前仍要核对差异并批准。
+   4. 可以分别查看下次任务是否找到了经验、是否按要求完成、验收是否通过。效果和耗时按同一任务比较，缺少实际用量时会标明证据不足。
+2. 整版隔离验证
+   1. 可以先在独立副本中比较文档修改前后的结果。相同版本重复提交会复用结果，关键用例退化时保留原版。
+   2. 可以预览一次修改影响的文件，再单独撤销。发现同一文件后来又改过时会停止恢复。
+
+### 修复
+
+1. 调整声明位置时，能辨认的加粗标题和独立标题会连同说明一起移动。分段不清时保留原稿。
+2. 修复部分历史错误样例因内部编号被误判为敏感内容而无法生成回测题的问题。
+3. 同一任务的多个选择可以分开核对。改口后，其他已经确认的修改不会跟着失效。
+4. 同一条历史经验经多个分支转述时只计算一次。仅观察时不再把未提交结论计入漏报。
 
 ## 2026年12月29日 · v0.8.0
 
