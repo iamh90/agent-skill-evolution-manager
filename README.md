@@ -2,13 +2,11 @@
 
 <h1 align="center">智能体与技能<br>自进化系统</h1>
 
-<p align="center">智能体和技能可以沿用你批准的修改。升级时保留个人设置，发现问题可以单独回滚。</p>
+<p align="center">让智能体从你的反馈中持续进化，少犯同样的错，少改几遍稿。</p>
 
 <p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">下载 v0.9.0</a> · <a href="#管理自己的技能">管理自己的技能</a><br><a href="#体验智能体进化">智能体演示</a> · <a href="#自进化如何减少返工">自进化示例</a></p>
-
-**v0.9.0 新增交付核对**　同一篇文章改了三次，只算一个任务。只有三篇不同文章都要求把声明放在文末，且修改有据可查，才会按默认门槛提出建议。临时试排、改口和没有完成的修改不计入。真实会话接入默认关闭。
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">下载 v0.9.0</a> · <a href="docs/CHANGELOG.md">更新日志</a> · <a href="#先试一次离线更新">快速开始</a></p>
 
 <a name="实际运行示例"></a>
 
@@ -18,7 +16,7 @@
 
 **换个技能，也不用从头调。** 你多次把列表标题调小、组间留白加大。同一项目里，另一个获准的设计技能从初稿就沿用了这套排版。
 
-经你授权，系统从多次任务的反馈中归纳改进建议。通过测试并经你批准后，才用于同类任务。
+真实会话接入默认关闭。经你授权，系统从多次任务的反馈中归纳改进建议。通过测试并经你批准后，才用于同类任务。
 
 *两例均用模拟反馈和测试页面验证。系统提供规则，接入工具检查并调整布局。*
 

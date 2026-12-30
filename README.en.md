@@ -2,13 +2,11 @@
 
 <h1 align="center">Self-Evolution System for Agents and Skills</h1>
 
-<p align="center">Your agents and skills can reuse edits you approve. Keep personal rules through upgrades and roll back one skill at a time.</p>
+<p align="center">Your agents learn from your feedback so you spend less time correcting the same mistakes and revising drafts.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="#manage-your-own-skills">Manage your skills</a><br><a href="#try-the-agent-demo">Agent demo</a> · <a href="#how-feedback-changes-the-next-task">Learning from feedback</a></p>
-
-**New in v0.9.0 · Check edits before delivery.** Moving a notice three times in one article counts as one task. By default, the system can suggest placing the notice at the end after three independent articles show the same verified change. Experiments, reversals and unfinished edits don’t count. Live chat integration is off by default.
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="docs/CHANGELOG.md">Changelog (Chinese)</a> · <a href="#try-an-offline-update">Quick start</a></p>
 
 <a name="a-worked-example"></a>
 
@@ -18,7 +16,7 @@
 
 **Switch skills without starting over.** You keep making list headings smaller and adding space between groups. Another approved design skill on the project does both in its first draft.
 
-With your permission, the system turns recurring feedback into proposed rules. They apply to similar tasks only after tests pass and you approve.
+Live chat integration is off by default. With your permission, the system turns recurring feedback into proposed rules. They apply to similar tasks only after tests pass and you approve.
 
 *We used simulated feedback and test pages. The system supplied the rules. Connected tools checked and adjusted the layout.*
 

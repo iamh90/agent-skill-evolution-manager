@@ -2,13 +2,11 @@
 
 <h1 align="center">에이전트 및 스킬<br> 자가 진화 시스템</h1>
 
-<p align="center">에이전트와 스킬이 승인한 수정 사항을 다음 작업에도 적용합니다. 업데이트할 때 개인 설정을 유지하고, 문제가 생긴 스킬만 이전 버전으로 되돌릴 수 있습니다.</p>
+<p align="center">에이전트가 사용자의 피드백을 반영해 같은 실수를 줄입니다. 초안을 여러 번 고쳐야 하는 일도 줄어듭니다.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">v0.9.0 다운로드</a> · <a href="#내-skill-관리하기">내 Skill 관리</a><br><a href="#에이전트-데모-실행하기">에이전트 데모</a> · <a href="#피드백으로-달라지는-다음-작업">피드백 반영 예시</a></p>
-
-**v0.9.0의 새 기능 · 작업 완료 전 확인**　글 한 편에서 안내문을 세 번 옮겨도 한 건으로 셉니다. 기본 설정에서는 서로 다른 글 세 편에서 안내문을 끝으로 옮긴 사실이 확인되면 같은 배치를 제안할 수 있습니다. 일회성 시도, 번복한 요청, 반영되지 않은 수정은 제외합니다. 실제 대화 연동은 기본적으로 꺼져 있습니다.
+<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">v0.9.0 다운로드</a> · <a href="docs/CHANGELOG.md">변경 기록(중국어)</a> · <a href="#오프라인으로-업데이트-체험하기">빠른 시작</a></p>
 
 <a name="실행-예시"></a>
 
@@ -18,7 +16,7 @@
 
 **스킬을 바꿔도 같은 수정을 반복할 필요가 없습니다.** 여러 목록 화면에서 제목 글자 크기를 줄이고 그룹 사이 여백을 넓혔습니다. 같은 프로젝트에서 승인한 다른 디자인 스킬도 첫 시안부터 이 기준을 반영했습니다.
 
-시스템은 사용자가 허용한 여러 작업에서 반복되는 피드백을 바탕으로 규칙을 제안합니다. 테스트와 사용자 승인을 거쳐 비슷한 작업에 적용합니다.
+실제 대화 연동은 기본적으로 꺼져 있습니다. 시스템은 사용자가 허용한 여러 작업에서 반복되는 피드백을 바탕으로 규칙을 제안합니다. 테스트와 사용자 승인을 거쳐 비슷한 작업에 적용합니다.
 
 *모의 피드백과 테스트 페이지를 사용했습니다. 시스템이 제공한 규칙에 따라 연동 도구가 배치를 점검하고 조정했습니다.*
 
