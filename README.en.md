@@ -2,9 +2,11 @@
 
 <h1 align="center">Self-Evolution System for Agents and Skills</h1>
 
-<p align="center">Your agents learn from your feedback so you spend less time correcting the same mistakes and revising drafts.<br>Built for Codex first. You can reuse written rules in other agents. Automatic learning requires separate integration and permission.</p>
+<p align="center">Turn recurring feedback into rules you can test, reuse on similar tasks and withdraw later.<br>Designed for Windows with Codex as the primary integration. You can take your written rules to another agent.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
+
+**Current limitations.** By default, the system does not read conversations or learn automatically. Learning from daily tasks requires your permission and a tool that can verify feedback and results. Demos use synthetic data. Real-world model usage and long-term benefits remain unverified. The interface and detailed guides are in Chinese.
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="docs/CHANGELOG.md">Changelog (Chinese)</a> · <a href="#try-an-offline-update">Quick start</a></p>
 
@@ -16,7 +18,7 @@
 
 **Switch skills without starting over.** You keep making list headings smaller and adding space between groups. Another approved design skill on the project does both in its first draft.
 
-Live chat integration is off by default. With your permission, the system turns recurring feedback into proposed rules. They apply to similar tasks only after tests pass and you approve.
+With your permission, the system turns recurring feedback into proposed rules. They apply to similar tasks only after tests pass and you approve.
 
 *We used simulated feedback and test pages. The system supplied the rules. Connected tools checked and adjusted the layout.*
 
@@ -25,7 +27,7 @@ Live chat integration is off by default. With your permission, the system turns 
 - **Learn from edits.** With permission, the system can suggest a layout from changes you make across drafts. Try a suggestion first or withdraw it later.
 - **Choose what sticks.** Limit learning to a project, skill or type of preference. Review test results and timing before you adopt, defer or decline each suggestion.
 - **Keep your edits through updates.** Originals and edits stay separate on your computer. The system tests merges on a copy. Conflicts or failed tests leave your version in place. Roll back any skill independently.
-- **Keep your rules.** With your approval, the system saves rules and exceptions in plain text. You can still read and edit them after you stop using the system.
+- **Keep your rules.** With your approval, the system saves rules and exceptions in plain text. You can still read and edit them after you stop using the system. Copies outside the system’s control remain in place when you withdraw a rule.
 
 ### Try an offline update
 
