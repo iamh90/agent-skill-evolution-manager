@@ -2,7 +2,7 @@
 
 <h1 align="center">Self-Evolution System for Agents and Skills</h1>
 
-<p align="center">Your agents learn from your feedback so you spend less time correcting the same mistakes and revising drafts.</p>
+<p align="center">Your agents learn from your feedback so you spend less time correcting the same mistakes and revising drafts.<br>Built for Codex first. You can reuse written rules in other agents. Automatic learning requires separate integration and permission.</p>
 
 <p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
 
@@ -25,7 +25,7 @@ Live chat integration is off by default. With your permission, the system turns 
 - **Learn from edits.** With permission, the system can suggest a layout from changes you make across drafts. Try a suggestion first or withdraw it later.
 - **Choose what sticks.** Limit learning to a project, skill or type of preference. Review test results and timing before you adopt, defer or decline each suggestion.
 - **Keep your edits through updates.** Originals and edits stay separate on your computer. The system tests merges on a copy. Conflicts or failed tests leave your version in place. Roll back any skill independently.
-- **Take your rules to another agent.** With your approval, the system saves rules and exceptions in one text file. Agents that support project instructions can read it directly.
+- **Keep your rules.** With your approval, the system saves rules and exceptions in plain text. You can still read and edit them after you stop using the system.
 
 ### Try an offline update
 
@@ -81,7 +81,9 @@ Live input is off by default. You authorize each source separately. The system c
 
 ## Keep your guidance when you switch assistants
 
-Suppose you usually want a one-line delivery summary, but ask for the full report on occasion. Store the rule and its exception together in a plain Markdown file. The project instructions tell the assistant when to read it. Keep the relative paths and adapt the entry file for the next assistant.
+**Reuse your rules.** Suppose you want a one-line summary unless you ask for the full report. Keep the rule and its exception together. If your next agent supports project instructions, keep the relative paths and tell the agent when to read the document. Ask for a status update, then for details. Check both responses.
+
+**Keep learning from feedback.** For Codex, the system includes a management skill in Chinese and an optional connection to task events. Developers can connect other agents through the [Python API or local JSON commands](docs/经验治理.md#智能体本机接入指南) (guide in Chinese). For automatic learning, the new platform must provide verifiable feedback and execution results with your permission.
 
 Try these commands separately after extracting the package. They use temporary files and synthetic tasks and leave your instructions and chat history alone.
 
@@ -97,7 +99,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 
 [Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v090) (in Chinese)
 
-The separate reader test removes the temporary system and database before the next task. Automatic discovery and execution depend on the assistant and its configuration.
+After we removed the temporary system and database, a standalone test program passed the same six tests in both the original and the new directory. Each agent still needs live testing to confirm that it finds the documents, follows the rules and learns from feedback.
 
 ## From feedback to an update
 
