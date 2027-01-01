@@ -23,7 +23,7 @@ def exercise():
         console_encoding='cp'+run(unpack,shell,'-NoProfile','-NonInteractive','-Command','[Console]::OutputEncoding.CodePage').strip()
         def ps(at,script,*args):
             return run(at,shell,'-NoProfile','-NonInteractive','-File',at/script,*args)
-        program=root/'中文 临时路径'/'self-evolution-system-for-agents-and-skills'
+        program=root/'中文 临时路径'/'sesas'
         assert '将复制' in ps(unpack,'install.ps1','-Destination',program)
         assert not program.exists()
         assert '已安装程序' in ps(unpack,'install.ps1','-Destination',program,'-Apply')

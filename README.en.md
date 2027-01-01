@@ -1,16 +1,19 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iamh90/self-evolution-system-for-agents-and-skills/main/docs/logo.svg" alt="" width="68" height="68"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/sesas/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">Self-Evolution System for Agents and Skills</h1>
+<h1 align="center">SESAS</h1>
+<p align="center">Self-Evolution System for Agents and Skills</p>
 
 <p align="center">Turn recurring feedback into rules you can test, reuse on similar tasks and withdraw later.<br>Designed for Windows with Codex as the primary integration. You can take your written rules to another agent.</p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/sesas/blob/main/README.ko.md">한국어</a></p>
 
 **Current limitations.** By default, the system does not read conversations or learn automatically. Learning from daily tasks requires your permission and a tool that can verify feedback and results. Demos use synthetic data. Real-world model usage and long-term benefits remain unverified. The interface and detailed guides are in Chinese.
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="docs/CHANGELOG.md">Changelog (Chinese)</a> · <a href="#try-an-offline-update">Quick start</a></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="docs/CHANGELOG.md">Changelog (Chinese)</a> · <a href="#try-an-offline-update">Quick start</a></p>
 
 <a name="a-worked-example"></a>
+
+**Version note.** Current source uses sesas for the installation directory and management skill. The original v0.9.0 archive keeps the previous name. Follow its bundled instructions for installation and removal. The data directory is unchanged.
 
 ## How feedback changes the next task
 
@@ -33,7 +36,7 @@ With your permission, the system turns recurring feedback into proposed rules. T
 
 The v0.9.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
 
-To try it, extract [self-evolution-system-for-agents-and-skills-v0.9.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.9.0/self-evolution-system-for-agents-and-skills-v0.9.0.zip) and open PowerShell 7 in the `self-evolution-system-for-agents-and-skills` folder on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+To try it, extract [sesas-v0.9.0.zip](https://github.com/iamh90/sesas/releases/download/v0.9.0/sesas-v0.9.0.zip) and open PowerShell 7 in the folder containing sesas.ps1 on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -158,7 +161,7 @@ Regressions and hard limits block adoption. A significant cost increase requires
 
 ## Manage your own skills
 
-Run the system directly or use the optional [management skill](skill/self-evolution-system-for-agents-and-skills/SKILL.md) for Chinese instructions in Codex.
+Run the system directly or use the optional [management skill](skill/sesas/SKILL.md) for Chinese instructions in Codex.
 
 1. Keep a separate data directory on the same volume as the skills, outside all skill discovery paths. Run `scan` first, then preview `adopt`. Verify the original source commit before allowing upgrades. A local baseline alone supports recovery.
 2. Review each instance's learning and update permissions separately. A single trial or a repeated edit does not establish a preference. Ordinary suggestions default to three independent tasks. Sharing a method within a domain requires at least five tasks across two matching skills. Explicit requests to remember a change still require review and tests.

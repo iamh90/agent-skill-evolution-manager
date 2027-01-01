@@ -97,7 +97,7 @@ class EndToEnd(Managed):
     @unittest.skipUnless(os.name=='nt','Windows only')
     def test_A25_windows(self):
         shell=shutil.which('pwsh') or shutil.which('powershell')
-        target=self.root/'程序 空格'/'self-evolution-system-for-agents-and-skills'
+        target=self.root/'程序 空格'/'sesas'
         def run(file,*args,ok=True):
             r=subprocess.run([shell,'-NoProfile','-NonInteractive','-File',str(file),*map(str,args)],
                              capture_output=True,timeout=45,env=dict(os.environ,SESAS_PYTHON=sys.executable))

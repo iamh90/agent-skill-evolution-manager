@@ -9,8 +9,8 @@ while($null -ne $dir){
     if(!$Remove -and $dir.Name -in @('skills','.system','plugins','plugin-cache')){throw '请将程序安装到技能扫描范围之外。'}
     $dir=$dir.Parent
 }
-if([IO.Path]::GetFileName($target) -ne 'self-evolution-system-for-agents-and-skills'){throw '程序目录名须为 self-evolution-system-for-agents-and-skills。'}
-$files=@('sesas.ps1','run.py','install.ps1','requirements.lock','README.md','skill/self-evolution-system-for-agents-and-skills/SKILL.md')
+if([IO.Path]::GetFileName($target) -ne 'sesas'){throw '程序目录名须为 sesas。'}
+$files=@('sesas.ps1','run.py','install.ps1','requirements.lock','README.md','skill/sesas/SKILL.md')
 $files+=@('__init__','__main__','signals','preferences','dialogue','trials','working','work_routes','work_session','workbench','reflection','experiments','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'sesas/'+$_+'.py'}
 $files+=@('CHANGELOG.md','plan.md','research.md','经验治理.md','验收.md') | ForEach-Object {'docs/'+$_}
 $optional=@('续测.md','candidate.log','reference.log','regression.log','ps51.log','demo.log','host-check.log','cli-invocation.log',
@@ -32,7 +32,7 @@ foreach($reportLink in [regex]::Matches($guide,'\]\((docs/preview/reports/demo-[
     if($rel -notin $files){$files+=$rel}
 }
 function Remove-SesasEmptyDirectories([string]$Root){
-    foreach($rel in @('docs/preview/reports','docs/preview','docs','skill/self-evolution-system-for-agents-and-skills','skill','sesas','.')){
+    foreach($rel in @('docs/preview/reports','docs/preview','docs','skill/sesas','skill','sesas','.')){
         $folder=[IO.Path]::GetFullPath((Join-Path $Root $rel))
         if((Test-Path -LiteralPath $folder -PathType Container) -and !(Get-ChildItem -LiteralPath $folder -Force)){
             [IO.Directory]::Delete($folder)

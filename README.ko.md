@@ -1,16 +1,19 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iamh90/self-evolution-system-for-agents-and-skills/main/docs/logo.svg" alt="" width="68" height="68"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/sesas/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">에이전트 및 스킬<br> 자가 진화 시스템</h1>
+<h1 align="center">SESAS</h1>
+<p align="center">에이전트 및 스킬 자가 진화 시스템<br>Self-Evolution System for Agents and Skills</p>
 
 <p align="center">반복되는 수정 요청을 규칙으로 정리해 비슷한 작업에 다시 활용하세요. 규칙은 테스트하거나 철회할 수 있습니다.<br>Windows용으로 설계했으며 Codex를 우선 지원합니다. 규칙 문서는 다른 에이전트로 옮길 수 있습니다.</p>
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <b>한국어</b></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/sesas/blob/main/README.en.md">English</a> · <b>한국어</b></p>
 
 **현재 제약 사항**　기본 설정에서는 대화를 읽거나 자동으로 학습하지 않습니다. 일상 업무에서 학습하려면 사용자 허가와 함께 피드백과 실행 결과를 검증할 수 있는 도구를 연동해야 합니다. 데모는 가상 데이터를 사용합니다. 실제 모델 사용량과 장기 효과는 아직 검증하지 않았습니다. 사용자 인터페이스와 상세 문서는 중국어로 제공됩니다.
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">v0.9.0 다운로드</a> · <a href="docs/CHANGELOG.md">변경 기록(중국어)</a> · <a href="#오프라인으로-업데이트-체험하기">빠른 시작</a></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.0">v0.9.0 다운로드</a> · <a href="docs/CHANGELOG.md">변경 기록(중국어)</a> · <a href="#오프라인으로-업데이트-체험하기">빠른 시작</a></p>
 
 <a name="실행-예시"></a>
+
+**버전 안내**　현재 소스의 설치 폴더와 관리 스킬 이름은 sesas입니다. 기존 v0.9.0 배포 파일은 이전 이름을 사용하므로 설치와 제거는 동봉된 설명서를 따르세요. 데이터 폴더는 변경되지 않습니다.
 
 ## 피드백으로 달라지는 다음 작업
 
@@ -33,7 +36,7 @@
 
 v0.9.0 배포본의 **텍스트 요약** 데모에서는 피드백으로 달라진 답변과 업데이트 및 복원 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하며 승인 과정은 모의로 진행합니다. AI 모델을 호출하지 않습니다.
 
-직접 실행하려면 Windows에서 [self-evolution-system-for-agents-and-skills-v0.9.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.9.0/self-evolution-system-for-agents-and-skills-v0.9.0.zip) 의 압축을 풀고 `self-evolution-system-for-agents-and-skills` 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
+직접 실행하려면 Windows에서 [sesas-v0.9.0.zip](https://github.com/iamh90/sesas/releases/download/v0.9.0/sesas-v0.9.0.zip) 의 압축을 풀고 sesas.ps1 파일이 있는 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -158,7 +161,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline
 
 ## 내 Skill 관리하기
 
-시스템을 직접 실행하거나 Codex에서 [관리 스킬](skill/self-evolution-system-for-agents-and-skills/SKILL.md)을 추가해 중국어로 사용할 수 있습니다.
+시스템을 직접 실행하거나 Codex에서 [관리 스킬](skill/sesas/SKILL.md)을 추가해 중국어로 사용할 수 있습니다.
 
 1. 관리할 Skill과 같은 드라이브에 별도의 데이터 폴더를 마련하세요. Skill 검색 경로는 피하세요. `scan` 으로 확인한 후 `adopt` 로 미리 보세요. 원본 커밋을 확인해야 업데이트를 허용할 수 있습니다.
 2. 학습 권한과 업데이트 권한을 Skill별로 설정하세요. 같은 작업을 반복해서 수정해도 한 번으로 계산합니다. 일반 제안의 기본 기준은 서로 다른 작업 3개입니다. 같은 분야에서 공유하려면 관련 Skill이 2개 이상이고 서로 다른 작업이 5개 이상이어야 합니다. 명시적으로 기억해 달라고 요청해도 검토와 테스트는 필요합니다.

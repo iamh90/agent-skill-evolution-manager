@@ -148,7 +148,7 @@ def capture(home,event):
     info=dict(task=task,kind=typ)
     if typ=='UserPromptSubmit':
         prompt=event.get('prompt','')
-        if (any(name in prompt.casefold() for name in MANAGER_IDS) or
+        if (any(name in prompt.casefold() for name in MANAGER_IDS if name != MANAGER_ID) or
                 re.search(r'(?<![\w.-])(?:sesas|asem|skillevo)(?:\.ps1)?(?=\s|$)',prompt,re.I)):
             return
         names=set(re.findall(r'(?<!\w)\$([\w.-]+)',prompt))

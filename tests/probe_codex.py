@@ -81,8 +81,8 @@ def run(root):
         skill=home/'skills'/name
         skill.mkdir(parents=True)
         (skill/'SKILL.md').write_text(f'---\nname: {name}\ndescription: fixture-v1\n---\nOffline.\n',encoding='utf8')
-    manager=ROOT/'skill'/'self-evolution-system-for-agents-and-skills'/'SKILL.md'
-    optional=home/'skills'/'self-evolution-system-for-agents-and-skills'
+    manager=ROOT/'skill'/'sesas'/'SKILL.md'
+    optional=home/'skills'/'sesas'
     optional.mkdir()
     (optional/'SKILL.md').write_bytes(manager.read_bytes())
     assert version.startswith('codex-cli ')
@@ -113,7 +113,7 @@ def run(root):
         hooks(data,home,'install',True,q['digest'])
         def listed(ask,n):
             skills=ask('skills/list',dict(cwds=[str(work)],forceReload=True),n)['data'][0]
-            entry=[x for x in skills['skills'] if x['name']=='self-evolution-system-for-agents-and-skills']
+            entry=[x for x in skills['skills'] if x['name']=='sesas']
             assert len(entry)==1 and '保留个人优化' in entry[0]['description'] and Path(entry[0]['path']).resolve()==(optional/'SKILL.md').resolve()
             return {x['name']:x['description'] for x in skills['skills'] if x['name'].startswith('sesas-demo-')}
         with server(exe,work,env) as ask:

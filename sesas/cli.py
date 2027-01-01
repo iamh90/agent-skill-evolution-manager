@@ -38,7 +38,7 @@ def parse():
     base.add_argument('--apply',action='store_true',help='执行已授权写入')
     base.add_argument('--digest',help='当前预览的完整摘要')
     parser=Arguments(prog='sesas',parents=[base],formatter_class=argparse.RawDescriptionHelpFormatter,
-                     description=f'{PRODUCT_NAME}\n默认只预览，演示请运行 demo --offline')
+                     description=f'SESAS · {PRODUCT_NAME}\n默认只预览，演示请运行 demo --offline')
     sub=parser.add_subparsers(dest='cmd',required=True,metavar='命令')
     def add(name,desc,*args):
         p=sub.add_parser(name,help=desc,description=desc,parents=[base])

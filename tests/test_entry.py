@@ -7,7 +7,7 @@ class Entry(Managed):
     def setUp(self):
         super().setUp()
         self.i=self.bind()
-        self.target=self.root/'程序 路径'/'self-evolution-system-for-agents-and-skills'
+        self.target=self.root/'程序 路径'/'sesas'
         self.env=dict(os.environ,SESAS_PYTHON=sys.executable,SESAS_HOME=str(self.home),SESAS_ID=self.i,
                       SESAS_WRAPPER=str(ROOT/'sesas.ps1'),SESAS_TARGET=str(self.target))
         self.env.pop('PYTHONIOENCODING',None)
@@ -89,7 +89,7 @@ exit $LASTEXITCODE"""
         self.assertEqual(other.read_text(encoding='utf8'),'仅保留此项')
 
     def test_C121_program_outside_skills(self):
-        self.target=self.root/'.agents'/'skills'/'self-evolution-system-for-agents-and-skills'
+        self.target=self.root/'.agents'/'skills'/'sesas'
         self.env['SESAS_TARGET']=str(self.target)
         self.env['SESAS_SETUP']=str(ROOT/'install.ps1')
         self.shell('pwsh','& $env:SESAS_SETUP -Destination $env:SESAS_TARGET -Apply',status=1)

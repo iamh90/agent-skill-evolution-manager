@@ -49,7 +49,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --preferences
 
 ## 升级到 v0.7.0
 
-本版正式名称为 Self-Evolution System for Agents and Skills（智能体与技能自进化系统）。仓库、解压目录、安装目录和管理技能标识都使用 `self-evolution-system-for-agents-and-skills` 。
+本版正式名称为 Self-Evolution System for Agents and Skills（智能体与技能自进化系统）。仓库、解压目录、安装目录和管理技能标识都使用 `sesas` 。
 
 1. 先在旧版中停用已启用的接入和计划任务，处理积压反馈，备份程序、资料库和已授权的独立文档。不要同时运行两个写入者。
 2. 把新包解压到独立位置。原来使用 `asem.ps1` 、`python -m asem` 、`from asem` 或 `ASEM_PYTHON` 的地方分别改用 `sesas.ps1` 、`python -m sesas` 、`from sesas` 或 `SESAS_PYTHON` 。新版不安装旧命令别名。旧程序的卸载仍使用随旧版安装的脚本。

@@ -124,7 +124,7 @@ Set-Acl -LiteralPath $env:SESAS_FIXTURE -AclObject $acl"""
 
     def test_C102_program_identity_in_source(self):
         file=self.live/'SKILL.md'
-        for name in ('SELF-EVOLUTION-SYSTEM-FOR-AGENTS-AND-SKILLS','AGENT-SKILL-EVOLUTION-MANAGER','SKILL-EVOLUTION-MANAGER'):
+        for name in ('SESAS','SELF-EVOLUTION-SYSTEM-FOR-AGENTS-AND-SKILLS','AGENT-SKILL-EVOLUTION-MANAGER','SKILL-EVOLUTION-MANAGER'):
             with self.subTest(name=name):
                 file.write_bytes(self.body.replace(b'name: demo',b'name: '+name.encode()))
                 with self.assertRaises(Block):

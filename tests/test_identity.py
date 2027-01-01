@@ -35,12 +35,12 @@ class Identity(Managed):
             self.assertEqual(list(new.iterdir()),[])
 
     def test_H02_cannot_adopt_manager_or_bypass_by_copying(self):
-        for folder in ('self-evolution-system-for-agents-and-skills','agent-skill-evolution-manager','skill-evolution-manager'):
+        for folder in ('sesas','self-evolution-system-for-agents-and-skills','agent-skill-evolution-manager','skill-evolution-manager'):
             self.assertTrue(protected(self.root/folder/'data'))
             with self.assertRaises(Block):
                 writable(self.db,self.root/folder)
-        p=ROOT/'skill'/'self-evolution-system-for-agents-and-skills'/'SKILL.md'
-        self.assertEqual(metadata(p.read_bytes())['name'],'self-evolution-system-for-agents-and-skills')
+        p=ROOT/'skill'/'sesas'/'SKILL.md'
+        self.assertEqual(metadata(p.read_bytes())['name'],'sesas')
         (self.live/'SKILL.md').write_bytes(p.read_bytes())
         with self.assertRaisesRegex(Block,'不能接管自身'):
             adopt(self.db,self.live)
@@ -66,6 +66,9 @@ class Identity(Managed):
 
     def test_H05_legacy_marker_upgrade_import_and_rollback(self):
         self.legacy_roundtrip(PREVIOUS_START,PREVIOUS_END)
+
+    def test_sesas_long_name_snapshot(self):
+        self.legacy_roundtrip(b'<!-- self-evolution-system-for-agents-and-skills:', b'<!-- /self-evolution-system-for-agents-and-skills -->')
 
     def test_M01_previous_product_snapshot(self):
         self.legacy_roundtrip(b'<!-- agent-skill-evolution-manager:',b'<!-- /agent-skill-evolution-manager -->')
@@ -174,7 +177,8 @@ class Identity(Managed):
         self.assertEqual(NAME_ZH,'智能体与技能自进化系统')
         self.assertEqual(NAME_EN,'Self-Evolution System for Agents and Skills')
         self.assertEqual(PRODUCT_NAME,NAME_EN+'（'+NAME_ZH+'）')
-        self.assertEqual(MANAGER_ID,'-'.join(NAME_EN.lower().split()))
+        self.assertEqual(MANAGER_ID,'sesas')
+        self.assertEqual(LONG_ID,'-'.join(NAME_EN.lower().split()))
         self.assertEqual(DATA_DIRECTORY,'SelfEvolutionSystemForAgentsAndSkills')
         skill=(ROOT/'skill'/MANAGER_ID/'SKILL.md').read_text(encoding='utf-8-sig')
         self.assertIn(PRODUCT_NAME,skill)
@@ -188,5 +192,6 @@ class Identity(Managed):
             if doc in ('README.en.md','README.ko.md') and not page.exists():
                 continue
             header=page.read_text(encoding='utf-8-sig').splitlines()[:5]
+            self.assertIn('SESAS',' '.join(header))
             self.assertIn(expected,' '.join(header).replace('<br>',''))
             self.assertNotIn('智能体与技能进化管理器',' '.join(header))

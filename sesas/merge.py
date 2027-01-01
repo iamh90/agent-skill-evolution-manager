@@ -408,6 +408,7 @@ BLOCK_END=('<!-- /'+MANAGER_ID+' -->').encode()
 PREVIOUS_START=b'<!-- skillevo:'
 PREVIOUS_END=b'<!-- /skillevo -->'
 PRIOR_MARKERS=(
+    (('<!-- '+LONG_ID+':').encode(),('<!-- /'+LONG_ID+' -->').encode()),
     (('<!-- '+PRIOR_ID+':').encode(),('<!-- /'+PRIOR_ID+' -->').encode()),
     (PREVIOUS_START,PREVIOUS_END),
 )

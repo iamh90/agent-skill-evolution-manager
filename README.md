@@ -1,16 +1,19 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iamh90/self-evolution-system-for-agents-and-skills/main/docs/logo.svg" alt="" width="68" height="68"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/iamh90/sesas/main/docs/logo.svg" alt="" width="68" height="68"></p>
 
-<h1 align="center">智能体与技能<br>自进化系统</h1>
+<h1 align="center">SESAS</h1>
+<p align="center">智能体与技能自进化系统<br>Self-Evolution System for Agents and Skills</p>
 
 <p align="center">把反复提出的修改要求整理成可测试、可撤回的规则，供智能体在下次同类任务中沿用。<br>面向 Windows，优先适配 Codex。换智能体时可带走规则文档。</p>
 
-<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/blob/main/README.ko.md">한국어</a></p>
+<p align="center"><b>简体中文</b> · <a href="https://github.com/iamh90/sesas/blob/main/README.en.md">English</a> · <a href="https://github.com/iamh90/sesas/blob/main/README.ko.md">한국어</a></p>
 
 **当前限制**　安装后默认不读取对话，也不会自动学习。要从日常任务中学习，需授权并接入能核实反馈和执行结果的工具。演示使用虚构数据，实际模型用量和长期效果尚未验证。程序提示和详细文档以中文为主。
 
-<p align="center"><a href="https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/tag/v0.9.0">下载 v0.9.0</a> · <a href="docs/CHANGELOG.md">更新日志</a> · <a href="#先试一次离线更新">快速开始</a></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.0">下载 v0.9.0</a> · <a href="docs/CHANGELOG.md">更新日志</a> · <a href="#先试一次离线更新">快速开始</a></p>
 
 <a name="实际运行示例"></a>
+
+**名称与版本**　当前源码使用 sesas 作为安装目录和管理技能标识。v0.9.0 原发行包沿用旧名称，请按包内说明安装和卸载。个人资料目录不变。
 
 ## 自进化如何减少返工
 
@@ -33,7 +36,7 @@
 
 v0.9.0 下载包用**文本总结**演示反馈如何改变下次回答，以及技能升级和回滚。演示使用虚构通知、预设回答和模拟审批，不调用模型。
 
-想亲自验证时，下载 [self-evolution-system-for-agents-and-skills-v0.9.0.zip](https://github.com/iamh90/self-evolution-system-for-agents-and-skills/releases/download/v0.9.0/self-evolution-system-for-agents-and-skills-v0.9.0.zip) ，解压后进入 `self-evolution-system-for-agents-and-skills` 目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
+想亲自验证时，下载 [sesas-v0.9.0.zip](https://github.com/iamh90/sesas/releases/download/v0.9.0/sesas-v0.9.0.zip) ，解压后进入含 sesas.ps1 的程序目录。使用 Windows、PowerShell 7、Python 3.12 和 Git，无须安装第三方 Python 包。
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -51,7 +54,7 @@ pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
 
 启动脚本优先查找 `SESAS_PYTHON` 指定的解释器，再尝试 Codex 自带的 Python 和系统命令。脚本受限时可直接使用 `python -B -X utf8 run.py --help` 查看命令。Windows PowerShell 5.1 入口需要系统允许执行本地脚本。
 
-演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/self-evolution-system-for-agents-and-skills/SKILL.md)。
+演示只使用虚构数据，不会接管现有技能、采集对话或开启后台任务。需要中文操作时可另行接入 [管理技能](skill/sesas/SKILL.md)。
 
 ### 哪些修改会影响下一篇文章
 
@@ -125,7 +128,7 @@ flowchart TD
 
 你还可以查看智能体的连续修改记录和效果复核功能。经授权接入后，可检查建议是否减少返工，以及耗时和模型用量如何变化。
 
-从 v0.8.0 升级时，先停写、备份资料，再把新包解压到独立目录。程序目录和管理技能仍为 `self-evolution-system-for-agents-and-skills` ，继续使用 `sesas.ps1` 和 Python 包 `sesas` ，可运行 `python -B -X utf8 -m sesas --help` 。默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。先用 `--home` 指向旧库副本核对，智能体资料仍需单独指定。从更早版本升级还需核对[命令更名与升级步骤](docs/plan.md#升级到-v090)。
+从 v0.8.0 升级时，先停写、备份资料，再把新包解压到独立目录。本分支的程序目录和管理技能改为 `sesas` ，继续使用 `sesas.ps1` 和 Python 包 `sesas` ，可运行 `python -B -X utf8 -m sesas --help` 。默认技能资料目录为 `SelfEvolutionSystemForAgentsAndSkills` 。先用 `--home` 指向旧库副本核对，智能体资料仍需单独指定。从更早版本升级还需核对[命令更名与升级步骤](docs/plan.md#升级到-v090)。
 
 [版本变化](docs/CHANGELOG.md) · [数据与版本](docs/plan.md) · [登记经验](docs/经验治理.md) · [验证方法](docs/验收.md) · [设计参考](docs/research.md)
 
@@ -363,7 +366,7 @@ $inputData | .\sesas.ps1 collaborate --home $data
 
 ## 安装与退出
 
-希望另存程序时，选择一个不存在、末级名称为 `self-evolution-system-for-agents-and-skills` 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
+希望另存程序时，选择一个不存在、末级名称为 `sesas` 的独立程序目录。程序和资料库分开存放。下列命令先预览，核对后追加 `-Apply` 。
 
 ~~~powershell
 .\install.ps1 -Destination $program
