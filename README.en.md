@@ -3,40 +3,123 @@
 <h1 align="center">SESAS</h1>
 <p align="center">Self-Evolution System for Agents and Skills</p>
 
-<p align="center">Turn recurring feedback into rules you can test, reuse on similar tasks and withdraw later.<br>Designed for Windows with Codex as the primary integration. You can take your written rules to another agent.</p>
+<p align="center"><strong>Memory helps agents remember you. Experience helps them understand you. With each improvement, they get easier to work with.</strong></p>
+
+<p align="center">SESAS helps your agents and skills learn from everyday work, so you can spend less time repeating instructions and revising results.</p>
 
 <p align="center"><a href="https://github.com/iamh90/sesas/blob/main/README.md">简体中文</a> · <b>English</b> · <a href="https://github.com/iamh90/sesas/blob/main/README.ko.md">한국어</a></p>
 
-**Current limitations.** By default, the system does not read conversations or learn automatically. Learning from daily tasks requires your permission and a tool that can verify feedback and results. Demos use synthetic data. Real-world model usage and long-term benefits remain unverified. The interface and detailed guides are in Chinese.
+**Current limitations.** Designed for Windows, with Codex as the primary integration. By default, the system does not read conversations or learn automatically. Learning from daily tasks requires your permission and a tool that can verify feedback and results. Demos use synthetic data. Real-world model usage and long-term benefits remain unverified. The interface and detailed guides are in Chinese.
 
-<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.0">Download v0.9.0</a> · <a href="docs/CHANGELOG.md">Changelog (Chinese)</a> · <a href="#try-an-offline-update">Quick start</a></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.1">Download v0.9.1</a> · <a href="docs/CHANGELOG.md">Changelog (Chinese)</a> · <a href="#try-an-offline-update">Quick start</a></p>
 
 <a name="a-worked-example"></a>
 
-**Version note.** Current source uses sesas for the installation directory and management skill. The original v0.9.0 archive keeps the previous name. Follow its bundled instructions for installation and removal. The data directory is unchanged.
+## From memory to experience to better decisions
 
-## How feedback changes the next task
+Long-term memory can help agents such as Codex recall preferences, project context and past work. Remembering a request is only part of the job. The agent also needs to apply it at the right time and recognize exceptions.
 
-**The agent spots the problem first.** You’ve flagged hidden Submit buttons on several mobile forms. On the next one, your agent moves the button above the bottom menu before review.
+SESAS builds a **personal experience library** from task records, edits and outcomes you authorize. It turns recurring feedback into rules, skills and workflows you can test, reuse and withdraw.
 
-**Switch skills without starting over.** You keep making list headings smaller and adding space between groups. Another approved design skill on the project does both in its first draft.
+| | 🧠 Memory | 💡 Experience library |
+|---|---|---|
+| Purpose | Recall the past | Improve future work |
+| Preferences | Remember what you like | Identify how to meet your requirements |
+| Mistakes | Recall what went wrong | Investigate causes and test a fix |
+| Workflow | Provide context | Refine the steps and decisions |
+| Application | Retrieve relevant information | Apply proven practices through rules and skills |
+| Maintenance | Update what is remembered | Evaluate, revise or roll back changes |
 
-With your permission, the system turns recurring feedback into proposed rules. They apply to similar tasks only after tests pass and you approve.
+The two can work together. This comparison describes their roles. Memory features and integration options vary by platform.
 
-*We used simulated feedback and test pages. The system supplied the rules. Connected tools checked and adjusted the layout.*
+## How your agents get to know you
 
-## What you can do
+**Design.** You keep reducing list heading sizes and adding space between groups. After testing and approval, another authorized design skill can use that layout in its first draft for the same project. Other projects keep their own styles.
 
-- **Learn from edits.** With permission, the system can suggest a layout from changes you make across drafts. Try a suggestion first or withdraw it later.
-- **Choose what sticks.** Limit learning to a project, skill or type of preference. Review test results and timing before you adopt, defer or decline each suggestion.
-- **Keep your edits through updates.** Originals and edits stay separate on your computer. The system tests merges on a copy. Conflicts or failed tests leave your version in place. Roll back any skill independently.
-- **Keep your rules.** With your approval, the system saves rules and exceptions in plain text. You can still read and edit them after you stop using the system. Copies outside the system’s control remain in place when you withdraw a rule.
+**Development.** You expect regression tests after every change. If that instruction already exists, check whether the agent read it in time, ran the tests and saved the results before adding another rule.
+
+**Writing.** You prefer the conclusion first. Save that preference alongside the exception to show the full report when you ask for details.
+
+**Troubleshooting.** Keep the conditions, failed attempts and verification steps alongside a successful fix. Next time, check that the same conditions apply before reusing it.
+
+*These are illustrative scenarios. The design example uses simulated feedback and test pages. The connected tool makes the layout changes.*
+
+## Same request, different result
+
+Three independent tasks provided feedback to lead with a short conclusion. The offline demo runs tests and simulates approval before repeating the same request.
+
+| | Before | After |
+|---|---|---|
+| Request | Summarize this. | Summarize this. |
+| Reply | Rain is forecast for Saturday, so the organizers have changed the schedule. The event moves to Sunday at the same venue. | The event moves to Sunday at the same venue. |
+| To get a short answer | Ask again | No reminder needed |
+
+An explicit request for the original still returns the original. The example uses fictional notices and scripted answers. It makes no model calls.
+
+## How agents and skills improve together
+
+- **Preferences and collaboration.** Scope each preference to its project and context. Skills update independently and can share a practice when it applies and sharing is authorized.
+- **Agents and tools.** Review step order, tool choices and confirmation points. Learning cannot grant new permissions or remove required approvals.
+- **Instructions and review.** Start with a few useful practices. Reuse existing guidance and investigate duplication, conflicts, outdated rules or skipped steps.
+- **Portability.** Keep frequent requirements in native instructions, detailed practices and exceptions in independent documents, and evidence, versions, tests and recovery records in the personal library.
+
+### What counts as evidence?
+
+| What happens | How SESAS treats it |
+|---|---|
+| “Make this heading smaller just this once” or “Try another style” | Check the scope. A trial does not change a lasting preference. |
+| Ten edits to a page within one task | Count one task. |
+| The same request across independent tasks | Suggest a change when the evidence is sufficient. |
+| “Remember this fix” | Skip the count threshold only. Testing and approval still apply. |
+| You move on without commenting | Do not infer approval. |
+| You change your mind or withdraw a rule | Correct or disable it and prevent rollback from restoring it. |
+
+The default minimum is **3 independent tasks** for an individual suggestion, or **5 independent tasks across at least 2 agents or skills in the same field** for sharing. Counts cannot establish effectiveness or permission. Review weekly or when enough evidence accumulates, then reassess monthly. No change is a valid outcome.
+
+### Is the improvement worth it?
+
+Authorized feedback → investigate causes → propose a change → compare on copies → adopt with permission → check later outcomes. SESAS adjusts instructions, skills and execution strategies without retraining the underlying model.
+
+Compare the same tasks under the same permissions. Check requirements met, first-pass acceptance, errors, omissions, repeated explanations, rework, elapsed time and token use. A critical regression or hard budget breach blocks adoption. If quality improves at a significant extra cost, the current version stays active pending review. Missing usage data remains unverified.
+
+### Keep your edits when the author ships an update
+
+Merge upstream and personal changes against their common base on a copy. Conflicts or failed tests leave the current version in place. Roll back summarization without rolling back a calendar skill.
+
+### You choose what can be learned
+
+Combine projects, domains, skills, instructions and preferences, with explicit exclusions. Users and projects stay separate. Reading, learning, testing, sharing and adoption have distinct permissions. Observe, try, defer, reject, pause or withdraw changes.
+
+### Using other agents
+
+| Environment | What carries over |
+|---|---|
+| Codex on Windows | Primary integration, with a Chinese management skill and optional task events |
+| Your own or open-source agents | Python API or local JSON commands |
+| Agents with project instructions | Move written practices, adapt the entry point and verify behavior |
+| Restricted or closed platforms | Only supported context and output checks are available. Internal behavior cannot be rewritten directly. |
+
+### One assistant, two users
+
+Run this in the extracted sesas directory described below. The demo uses temporary data and simulated approval.
+
+~~~powershell
+pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline
+~~~
+
+| Stage | User A | User B |
+|---|---|---|
+| Before and during review | Passed. Details available. | Passed. Details available. |
+| After approval | Passed. | Passed. Details available. |
+| After pausing | Passed. Details available. | Passed. Details available. |
+
+**Upgrading.** In v0.9.1 the archive root, installation folder and management skill are all named sesas. Your data directory stays the same. Extract to a fresh location, back up your data and test on a copy. Uninstall older versions with their original scripts.
 
 ### Try an offline update
 
-The v0.9.0 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
+The v0.9.1 **summarization** demo shows how feedback changes the next reply, then walks through an update and rollback. It uses a fictional notice, preset replies and simulated approval, with no model calls.
 
-To try it, extract [sesas-v0.9.0.zip](https://github.com/iamh90/sesas/releases/download/v0.9.0/sesas-v0.9.0.zip) and open PowerShell 7 in the folder containing sesas.ps1 on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
+To try it, extract [sesas-v0.9.1.zip](https://github.com/iamh90/sesas/releases/download/v0.9.1/sesas-v0.9.1.zip) and open PowerShell 7 in the sesas folder containing sesas.ps1 on Windows. You need Python 3.12 and Git. No third-party Python packages are required.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -102,7 +185,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **Rule review.** Merge duplicate testing requirements and keep the exception for planning discussions. A missed test calls for running the test.
 3. **History import.** Three independent tasks yield one proposal. Importing the same batch again adds nothing. Import is off by default. Authorize a source and time range, then preview the facts before saving.
 
-[Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v090) (in Chinese)
+[Migration and withdrawal](docs/经验治理.md#独立文档与迁移) · [Independent reader test](docs/验收.md#独立文档与跨智能体迁移) · [Upgrade guide](docs/plan.md#升级到-v091) (in Chinese)
 
 After we removed the temporary system and database, a standalone test program passed the same six tests in both the original and the new directory. Each agent still needs live testing to confirm that it finds the documents, follows the rules and learns from feedback.
 
@@ -126,7 +209,7 @@ flowchart TD
 
 With authorized data from the host, you can also review an agent’s revisions and compare rework, runtime and token use.
 
-Upgrading from v0.8.0? Stop writes, back up your data and extract the new package into a separate folder. Keep using `sesas.ps1` and the `sesas` Python package. First point `--home` to a copy of your data. Keep agent and skill data separate. [Upgrade guide, including older commands](docs/plan.md#升级到-v090) (in Chinese)
+Upgrading from v0.9.0 or v0.8.0? Stop writes, back up your data and extract the new package into a separate folder. Keep using `sesas.ps1` and the `sesas` Python package. First point `--home` to a copy of your data. Keep agent and skill data separate. [Upgrade guide, including older commands](docs/plan.md#升级到-v091) (in Chinese)
 
 ## Try the agent demo
 
