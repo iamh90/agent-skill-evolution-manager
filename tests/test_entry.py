@@ -74,10 +74,14 @@ exit $LASTEXITCODE"""
 
     def test_C119_installed_document_links(self):
         self.install()
-        readme=(self.target/'README.md').read_text(encoding='utf8')
-        for link in markdown_links(readme):
-            if not link.startswith(('http','#')):
-                self.assertTrue((self.target/link.split('#')[0]).is_file(),link)
+        for page in ('README.md','README.zh-CN.md','README.ko.md','README.en.md'):
+            with self.subTest(page=page):
+                self.assertEqual((self.target/page).read_bytes(),(ROOT/page).read_bytes())
+                readme=(self.target/page).read_text(encoding='utf8')
+                for link in markdown_links(readme):
+                    if not link.startswith(('http','#')):
+                        self.assertTrue((self.target/link.split('#')[0]).is_file(),link)
+        self.assertEqual((self.target/'docs/logo.svg').read_bytes(),(ROOT/'docs/logo.svg').read_bytes())
         self.assertTrue((self.target/'docs'/'CHANGELOG.md').is_file())
 
     def test_C120_unowned_files(self):

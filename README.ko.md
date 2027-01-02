@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iamh90/sesas/main/docs/logo.svg" alt="" width="68" height="68"></p>
+<p align="center"><img src="docs/logo.svg" alt="" width="68" height="68"></p>
 
 <h1 align="center">SESAS</h1>
 <p align="center">에이전트 및 스킬 자가 진화 시스템<br>Self-Evolution System for Agents and Skills</p>
@@ -7,11 +7,11 @@
 
 <p align="center">SESAS는 에이전트와 스킬이 일상 업무에서 경험을 쌓고 작업 방식을 개선하도록 돕습니다. 같은 지시를 반복하거나 결과물을 다시 손보는 일을 줄여 보세요.</p>
 
-<p align="center"><a href="https://github.com/iamh90/sesas/blob/main/README.md">简体中文</a> · <a href="https://github.com/iamh90/sesas/blob/main/README.en.md">English</a> · <b>한국어</b></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>한국어</b></p>
 
 **현재 제약 사항**　Windows 환경에서 Codex를 우선 지원합니다. 기본 설정에서는 대화를 읽거나 자동으로 학습하지 않습니다. 일상 업무에서 학습하려면 사용자 허가와 함께 피드백과 실행 결과를 검증할 수 있는 도구를 연동해야 합니다. 데모는 가상 데이터를 사용합니다. 실제 모델 사용량과 장기 효과는 아직 검증하지 않았습니다. 사용자 인터페이스와 상세 문서는 중국어로 제공됩니다.
 
-<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.1">v0.9.1 다운로드</a> · <a href="docs/CHANGELOG.md">변경 기록(중국어)</a> · <a href="#오프라인으로-업데이트-체험하기">빠른 시작</a></p>
+<p align="center"><a href="https://github.com/iamh90/sesas/releases/tag/v0.9.2">v0.9.2 다운로드</a> · <a href="docs/CHANGELOG.md">변경 기록(중국어)</a> · <a href="#오프라인으로-업데이트-체험하기">빠른 시작</a></p>
 
 <a name="실행-예시"></a>
 
@@ -113,13 +113,13 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline
 | 승인 후 | 검사 통과. | 검사 통과. 상세 내역 확인 가능. |
 | 일시 중지 후 | 검사 통과. 상세 내역 확인 가능. | 검사 통과. 상세 내역 확인 가능. |
 
-**업그레이드 안내**　v0.9.1의 압축 해제 폴더, 설치 폴더, 관리 스킬 이름은 모두 sesas입니다. 개인 데이터 폴더는 바뀌지 않습니다. 새 위치에 압축을 풀고 데이터를 백업한 후 복사본으로 확인하세요. 이전 버전은 해당 버전에 포함된 스크립트로 제거하세요.
+**업그레이드 안내**　v0.9.2의 압축 해제 폴더, 설치 폴더, 관리 스킬 이름은 모두 sesas입니다. 개인 데이터 폴더는 바뀌지 않습니다. 새 위치에 압축을 풀고 데이터를 백업한 후 복사본으로 확인하세요. 이전 버전은 해당 버전에 포함된 스크립트로 제거하세요.
 
 ### 오프라인으로 업데이트 체험하기
 
-v0.9.1 배포본의 **텍스트 요약** 데모에서는 피드백으로 달라진 답변과 업데이트 및 복원 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하며 승인 과정은 모의로 진행합니다. AI 모델을 호출하지 않습니다.
+v0.9.2 배포본의 **텍스트 요약** 데모에서는 피드백으로 달라진 답변과 업데이트 및 복원 과정을 확인할 수 있습니다. 가상의 공지와 미리 준비한 답변을 사용하며 승인 과정은 모의로 진행합니다. AI 모델을 호출하지 않습니다.
 
-직접 실행하려면 Windows에서 [sesas-v0.9.1.zip](https://github.com/iamh90/sesas/releases/download/v0.9.1/sesas-v0.9.1.zip) 의 압축을 풀고 sesas.ps1 파일이 있는 sesas 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
+직접 실행하려면 Windows에서 [sesas-v0.9.2.zip](https://github.com/iamh90/sesas/releases/download/v0.9.2/sesas-v0.9.2.zip) 의 압축을 풀고 sesas.ps1 파일이 있는 sesas 폴더에서 PowerShell 7을 여세요. Python 3.12와 Git이 필요하며 별도의 Python 패키지는 필요하지 않습니다.
 
 ~~~powershell
 pwsh -NoProfile -File .\sesas.ps1 demo --offline --home "$PWD\demo-output"
@@ -185,7 +185,7 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline --history
 2. **규칙 정리**　중복된 검수 규칙을 합치고 계획만 논의할 때의 예외는 유지합니다. 검수를 빠뜨렸다면 누락된 검수를 안내합니다.
 3. **기존 기록 활용**　서로 다른 작업 세 건에서 제안 하나를 만듭니다. 같은 기록을 다시 가져와도 추가되는 항목이 없습니다. 가져오기는 기본적으로 꺼져 있습니다. 매번 출처와 기간을 지정해 허용하고 저장 전에 내용을 검토할 수 있습니다.
 
-[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v091) (중국어)
+[문서 이전과 철회](docs/经验治理.md#独立文档与迁移) · [독립 실행 검증](docs/验收.md#独立文档与跨智能体迁移) · [업그레이드 안내](docs/plan.md#升级到-v092) (중국어)
 
 임시 시스템과 데이터베이스를 제거한 뒤 독립 프로그램으로 테스트한 결과, 원래 폴더와 새 폴더에서 동일한 6개 항목을 모두 통과했습니다. 실제 에이전트가 자동으로 문서를 찾고 규칙을 적용하며 피드백을 학습하는지는 플랫폼별로 확인해야 합니다.
 
@@ -209,7 +209,7 @@ flowchart TD
 
 연동 프로그램이 허용된 데이터를 제공하면 에이전트의 수정 과정과 재작업 횟수, 실행 시간, 토큰 사용량을 비교할 수 있습니다.
 
-v0.9.0 또는 v0.8.0에서 업그레이드할 때는 쓰기 작업을 중지하고 데이터를 백업한 뒤 새 패키지를 별도 폴더에 풀어 주세요. 실행 스크립트 `sesas.ps1` 과 파이썬 패키지 `sesas` 는 그대로 사용합니다. 먼저 `--home` 으로 기존 데이터의 복사본을 지정하세요. 에이전트와 스킬의 데이터는 따로 관리합니다. [이전 명령어 및 업그레이드 안내](docs/plan.md#升级到-v091) (중국어)
+v0.9.1, v0.9.0 또는 v0.8.0에서 업그레이드할 때는 쓰기 작업을 중지하고 데이터를 백업한 뒤 새 패키지를 별도 폴더에 풀어 주세요. 실행 스크립트 `sesas.ps1` 과 파이썬 패키지 `sesas` 는 그대로 사용합니다. 먼저 `--home` 으로 기존 데이터의 복사본을 지정하세요. 에이전트와 스킬의 데이터는 따로 관리합니다. [이전 명령어 및 업그레이드 안내](docs/plan.md#升级到-v092) (중국어)
 
 ## 에이전트 데모 실행하기
 
@@ -252,4 +252,4 @@ pwsh -NoProfile -File .\sesas.ps1 agent-demo --offline
 
 데모는 가상 데이터를 사용합니다. 대화를 수집하거나 Codex 후크와 예약 작업을 등록하지 않으며 모델도 호출하지 않습니다. 개인 데이터베이스와 보고서, 백업 파일은 Git에 올리지 마세요. 프로그램과 상세 문서는 중국어로 제공됩니다.
 
-[사용 방법](README.md) · [데이터와 복구](docs/plan.md) · [테스트](docs/验收.md) · [변경 기록](docs/CHANGELOG.md)
+[사용 방법(중국어)](README.zh-CN.md) · [데이터와 복구](docs/plan.md) · [테스트](docs/验收.md) · [변경 기록](docs/CHANGELOG.md)

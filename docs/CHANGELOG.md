@@ -1,13 +1,14 @@
 # SESAS · Self-Evolution System for Agents and Skills（智能体与技能自进化系统） · 更新日志
 
-当前下载版本为 [v0.9.1](https://github.com/iamh90/sesas/releases/tag/v0.9.1)。上一版为 [v0.9.0](https://github.com/iamh90/sesas/releases/tag/v0.9.0)。历史版本包括 [v0.8.0](https://github.com/iamh90/sesas/releases/tag/v0.8.0)、[v0.7.0](https://github.com/iamh90/sesas/releases/tag/v0.7.0)、[v0.6.0](https://github.com/iamh90/sesas/releases/tag/v0.6.0)、 [v0.2.0](https://github.com/iamh90/sesas/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/sesas/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/sesas/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/sesas/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/sesas/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/sesas/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/sesas/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/sesas/releases/tag/v0.5.4)。
+当前下载版本为 [v0.9.2](https://github.com/iamh90/sesas/releases/tag/v0.9.2)。上一版为 [v0.9.1](https://github.com/iamh90/sesas/releases/tag/v0.9.1)。历史版本包括 [v0.9.0](https://github.com/iamh90/sesas/releases/tag/v0.9.0)、[v0.8.0](https://github.com/iamh90/sesas/releases/tag/v0.8.0)、[v0.7.0](https://github.com/iamh90/sesas/releases/tag/v0.7.0)、[v0.6.0](https://github.com/iamh90/sesas/releases/tag/v0.6.0)、 [v0.2.0](https://github.com/iamh90/sesas/releases/tag/v0.2.0)、[v0.3.0](https://github.com/iamh90/sesas/releases/tag/v0.3.0)、[v0.4.0](https://github.com/iamh90/sesas/releases/tag/v0.4.0)、[v0.5.0](https://github.com/iamh90/sesas/releases/tag/v0.5.0)、[v0.5.1](https://github.com/iamh90/sesas/releases/tag/v0.5.1)、[v0.5.2](https://github.com/iamh90/sesas/releases/tag/v0.5.2)、[v0.5.3](https://github.com/iamh90/sesas/releases/tag/v0.5.3) 和 [v0.5.4](https://github.com/iamh90/sesas/releases/tag/v0.5.4)。
 
-## 2027年1月2日 · v0.9.1
+## 2027年1月2日 · v0.9.2
 
 ### 优化
 
 1. 下载包解压后的顶层目录、安装目录和管理技能统一使用 sesas，保留原有中英文全名。个人资料目录不变，仍可识别旧版管理标记。
-2. 中文、英文、韩文首页增加记忆库与经验库的对比，用同一条总结请求和两位用户的不同偏好说明如何验证、采用和撤回经验。
+2. 英文、简体中文和韩文首页增加记忆库与经验库的对比，用同一条总结请求和两位用户的不同偏好说明如何验证、采用和撤回经验。
+3. 首页默认显示英文，语言栏固定按英文、简体中文、韩文排列。下载包和安装目录都能离线切换这三份说明。
 
 ## 2026年12月30日 · v0.9.0
 

@@ -10,7 +10,7 @@ while($null -ne $dir){
     $dir=$dir.Parent
 }
 if([IO.Path]::GetFileName($target) -ne 'sesas'){throw '程序目录名须为 sesas。'}
-$files=@('sesas.ps1','run.py','install.ps1','requirements.lock','README.md','skill/sesas/SKILL.md')
+$files=@('sesas.ps1','run.py','install.ps1','requirements.lock','README.md','README.zh-CN.md','README.ko.md','README.en.md','docs/logo.svg','skill/sesas/SKILL.md')
 $files+=@('__init__','__main__','signals','preferences','dialogue','trials','working','work_routes','work_session','workbench','reflection','experiments','agent_adapters','agent_cli','agent_learning','agent_policy','agent_public','agent_store','agent_versions','agents','archive','cli','coordination','core','demo','discovery','standards','standard_changes','native','retrospective','revisions','evaluate','experience','host','learning','merge','release','report','restore') | ForEach-Object {'sesas/'+$_+'.py'}
 $files+=@('CHANGELOG.md','plan.md','research.md','经验治理.md','验收.md') | ForEach-Object {'docs/'+$_}
 $optional=@('续测.md','candidate.log','reference.log','regression.log','ps51.log','demo.log','host-check.log','cli-invocation.log',
@@ -26,7 +26,9 @@ if('docs/demo.log' -in $files){
     $files+='docs/preview/reports/'+$name
 }
 # 安装当前说明直接引用的演示和摘要，兼容旧版演示日志。
-$guide=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Raw -Encoding UTF8
+$guide=($files | Where-Object {$_ -like 'README*.md'} | ForEach-Object {
+    Get-Content -LiteralPath (Join-Path $PSScriptRoot $_) -Raw -Encoding UTF8
+}) -join [Environment]::NewLine
 foreach($reportLink in [regex]::Matches($guide,'\]\((docs/preview/reports/demo-[0-9a-f]{8}\.(?:html|json))\)')){
     $rel=$reportLink.Groups[1].Value
     if($rel -notin $files){$files+=$rel}
@@ -92,4 +94,4 @@ try{
         Remove-SesasEmptyDirectories $stage
     }
 }
-"已安装程序和中文说明，未更改任何技能或宿主设置。$target"
+"已安装程序和英文、简体中文、韩文说明，未更改任何技能或宿主设置。$target"

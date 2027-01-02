@@ -172,6 +172,20 @@ class Identity(Managed):
                         prior.replace(b'up',b'down'),prior+b'\n'):
             self.assertFalse(same_output({'SKILL.md':(changed,mode)},out))
 
+    def test_M05_english_home_and_language_switches(self):
+        from sesas import NAME_EN
+        pages=[('README.md','English'),('README.zh-CN.md','简体中文'),('README.ko.md','한국어')]
+        for name,label in pages:
+            with self.subTest(page=name):
+                header=(ROOT/name).read_text('utf-8-sig').splitlines()[:20]
+                nav=[line for line in header if all(text in line for _,text in pages)]
+                expected=' · '.join(f'<b>{text}</b>' if text==label else f'<a href="{file}">{text}</a>'
+                                    for file,text in pages)
+                self.assertEqual(nav,[f'<p align="center">{expected}</p>'])
+                if name=='README.md':
+                    self.assertIn(f'<p align="center">{NAME_EN}</p>',header)
+        self.assertIn('[English](README.md)',(ROOT/'README.en.md').read_text('utf-8-sig'))
+
     def test_M04_product_names_are_independent_of_explanations(self):
         from sesas import NAME_ZH,NAME_EN,PRODUCT_NAME
         self.assertEqual(NAME_ZH,'智能体与技能自进化系统')
@@ -185,12 +199,10 @@ class Identity(Managed):
         self.assertTrue((ROOT/'sesas.ps1').is_file())
         self.assertFalse((ROOT/'asem.ps1').exists())
         self.assertFalse((ROOT/'asem').exists())
-        for doc,expected in [('README.md',NAME_ZH),('README.en.md',NAME_EN),
+        for doc,expected in [('README.md',NAME_EN),('README.zh-CN.md',NAME_ZH),
                              ('README.ko.md','에이전트 및 스킬 자가 진화 시스템'),
                              ('docs/CHANGELOG.md',PRODUCT_NAME)]:
             page=ROOT/doc
-            if doc in ('README.en.md','README.ko.md') and not page.exists():
-                continue
             header=page.read_text(encoding='utf-8-sig').splitlines()[:5]
             self.assertIn('SESAS',' '.join(header))
             self.assertIn(expected,' '.join(header).replace('<br>',''))
